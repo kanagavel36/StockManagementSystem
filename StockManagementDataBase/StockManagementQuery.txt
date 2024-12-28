@@ -1,0 +1,334 @@
+-- Drop the database if it exists
+IF EXISTS (SELECT name FROM sys.databases WHERE name = 'Stock')
+BEGIN
+    DROP DATABASE Stock;
+END
+
+-- Drop county_master table if it exists
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[county_master]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE [dbo].[county_master];
+END;
+
+-- Drop state_master table if it exists
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[state_master]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE [dbo].[state_master];
+END;
+
+-- Drop city_master table if it exists
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[city_master]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE [dbo].[city_master];
+END;
+
+-- Drop Address table if it exists
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Address]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE [dbo].[Address];
+END;
+
+-- Drop tables if they exist and recreate them
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[User]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE [User];
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Master_UserType]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Master_UserType;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[UserPreference]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE UserPreference;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[User_Role]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE User_Role;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Role]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Role;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[RoleClaimMapping]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE RoleClaimMapping;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Claim]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Claim;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Master_DateFormat]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Master_DateFormat;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Master_TimeZone]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Master_TimeZone;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Stock]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Stock;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[StockFavorite]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE StockFavorite;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[CustomerStock]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE CustomerStock;
+END
+
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Master_StockStatusType]') AND type IN (N'U'))
+BEGIN
+    DROP TABLE Master_StockStatusType;
+END
+
+
+------------------------------------------------------------------------------------------
+
+-- Create the Stock database
+CREATE DATABASE Stock;
+GO
+
+-- Use the Stock database
+USE Stock;
+GO
+
+-- Creating the county_master table
+CREATE TABLE county_master (
+    Id INT IDENTITY PRIMARY KEY,
+    County VARCHAR(255)
+);
+
+-- Creating the state_master table
+CREATE TABLE state_master (
+    Id INT IDENTITY PRIMARY KEY,
+    State VARCHAR(255),
+    CountyId INT,
+    FOREIGN KEY (CountyId) REFERENCES county_master(Id)
+);
+
+-- Creating the city_master table
+CREATE TABLE city_master (
+    Id INT IDENTITY PRIMARY KEY,
+    City VARCHAR(255),
+    StateId INT,
+    FOREIGN KEY (StateId) REFERENCES state_master(Id)
+);
+
+-- Creating the Address table
+CREATE TABLE Address (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Content VARCHAR(255),
+    CityId INT,
+    StateId INT,
+    CountryId INT, 
+    Pincode VARCHAR(20),
+    FOREIGN KEY (CityId) REFERENCES city_master(Id),
+    FOREIGN KEY (StateId) REFERENCES state_master(Id),
+    FOREIGN KEY (CountryId) REFERENCES county_master(Id) -- Assuming the countryId is referencing county_master for the sake of this example
+);
+
+
+-- Creating Master_UserType Table
+CREATE TABLE Master_UserType (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserType VARCHAR(50)
+);
+
+
+-- Creating UserPreference Table
+CREATE TABLE UserPreference (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    DateDisplayFormat VARCHAR(50),
+    TimeZone VARCHAR(50)
+);
+
+-- Creating User Table
+CREATE TABLE [User] (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name VARCHAR(255),
+    MobileNumber VARCHAR(20),
+    Email VARCHAR(255),
+    Salary DECIMAL(18,2),
+    UserTypeId INT FOREIGN KEY REFERENCES Master_UserType(Id),
+    PreferenceId INT FOREIGN KEY REFERENCES UserPreference(Id),
+    AddressId INT FOREIGN KEY REFERENCES Address(Id),
+    [UpdatedBy] VARCHAR(255),
+    UpdatedDate DATETIME,
+    [Password] VARCHAR(255),
+    IsActive BIT
+);
+
+
+
+
+-- Creating Role Table
+CREATE TABLE Role (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name VARCHAR(50),
+    IsActive BIT
+);
+
+-- Creating User_Role Table
+CREATE TABLE User_Role (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT FOREIGN KEY REFERENCES [User](Id),
+    RoleId INT FOREIGN KEY REFERENCES Role(Id),
+    IsActive BIT
+);
+
+-- Creating Claim Table
+CREATE TABLE Claim (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name VARCHAR(100),
+    Description VARCHAR(255),
+    IsActive BIT
+);
+
+-- Creating RoleClaimMapping Table
+CREATE TABLE RoleClaimMapping (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    RoleId INT FOREIGN KEY REFERENCES Role(Id),
+    ClaimId INT FOREIGN KEY REFERENCES Claim(Id),
+    IsActive BIT
+);
+
+
+
+-- Creating Master_DateFormat Table
+CREATE TABLE Master_DateFormat (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Format VARCHAR(50)
+);
+
+-- Creating Master_TimeZone Table
+CREATE TABLE Master_TimeZone (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Timezone VARCHAR(50),
+	Country VARCHAR(100)
+);
+
+-- Creating Stock Table
+CREATE TABLE Stock (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ActualPrice DECIMAL(18,2),
+    SellingPrice DECIMAL(18,2),
+    Quantity INT,
+    StockDisplayContent VARCHAR(255),
+    UpdatedDate DATETIME,
+    IsActive BIT
+);
+
+-- Creating StockFavorite Table
+CREATE TABLE StockFavorite (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    StockId INT FOREIGN KEY REFERENCES Stock(Id),
+    CustomerId INT FOREIGN KEY REFERENCES [User](Id),
+    IsFavorite BIT
+);
+
+-- Creating Master_StockStatusType Table
+CREATE TABLE Master_StockStatusType (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Type VARCHAR(50)
+);
+
+
+-- Creating CustomerStock Table
+CREATE TABLE CustomerStock (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    StockId INT FOREIGN KEY REFERENCES Stock(Id),
+    CustomerId INT FOREIGN KEY REFERENCES [User](Id),
+    OrderedDate DATETIME,
+    ExpectedDate DATETIME,
+    SellingDate DATETIME,
+    Quantity INT,
+    TypeId INT FOREIGN KEY REFERENCES Master_StockStatusType(Id),
+    IsOrder BIT,
+    IsSelled BIT
+);
+
+
+
+----------------------------------------------------------------------------------
+INSERT INTO county_master (County)
+VALUES ('Los Angeles County'),
+       ('Cook County'),
+       ('Miami-Dade County'),
+       ('Harris County'),
+       ('King County');
+INSERT INTO state_master (State, CountyId)
+VALUES ('California', 1),  -- Los Angeles County belongs to California
+       ('Illinois', 2),    -- Cook County belongs to Illinois
+       ('Florida', 3),     -- Miami-Dade County belongs to Florida
+       ('Texas', 4),       -- Harris County belongs to Texas
+       ('Washington', 5);  -- King County belongs to Washington
+
+INSERT INTO city_master (City, StateId)
+VALUES ('Los Angeles', 1),   -- Los Angeles belongs to California
+       ('Chicago', 2),        -- Chicago belongs to Illinois
+       ('Miami', 3),          -- Miami belongs to Florida
+       ('Houston', 4),        -- Houston belongs to Texas
+       ('Seattle', 5);        -- Seattle belongs to Washington
+
+
+
+
+-- Insert data into Master_UserType
+INSERT INTO Master_UserType (UserType) VALUES ('Admin'), ('Employee'), ('Customer');
+
+
+
+-- Insert data into Master_DateFormat
+INSERT INTO Master_DateFormat (Format) VALUES
+('yyyy-MM-dd'),
+('dd-MM-yyyy'),
+('MM/dd/yyyy'),
+('dd/MM/yyyy'),
+('MMMM dd, yyyy');
+
+
+-- Insert data into Master_TimeZone
+INSERT INTO Master_TimeZone (Timezone, Country) VALUES
+('+5:30', 'India'),
+('+11:30', 'Norfolk Island'),
+('-12:20', 'International Date Line West'),
+('+9:00', 'Japan'),
+('-8:00', 'United States (Pacific Time)'),
+('+0:00', 'United Kingdom'),
+('+1:00', 'Germany'),
+('+2:00', 'South Africa'),
+('-5:00', 'United States (Eastern Time)'),
+('-3:00', 'Brazil'),
+('+8:00', 'China'),
+('+10:00', 'Australia');
+
+
+-- Insert data into Master_StockStatusType
+INSERT INTO Master_StockStatusType (Type) VALUES
+('Order Placed'),
+('Order Completed'),
+('Unavailable');
+
+---------------------------------------------------------------------------
+SELECT * FROM Master_UserType;
+SELECT * FROM Master_DateFormat;
+SELECT * FROM Master_TimeZone;
+SELECT * FROM Master_StockStatusType;
+
+
+
+
+
