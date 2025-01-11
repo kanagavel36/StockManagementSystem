@@ -1,5 +1,282 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿@model List<Claim>
+
+<style>
+    /* Global styles (adjust as needed) */
+    body {
+        font-family: sans-serif;
+        color: #343a40; /* Dark gray, good contrast on light backgrounds */
+    }
+
+    /* Tab Styles */
+    .nav-tabs {
+        border-bottom: 1px solid #007bff; /* Blue border bottom for tabs */
+    }
+
+        .nav-tabs .nav-link {
+            color: #007bff; /* Initial tab text is blue */
+            background-color: #f0f8ff; /* Light blue background for inactive tabs */
+            border: 1px solid transparent;
+            border-bottom: none;
+            padding: 0.75rem 1rem;
+            opacity: 1 !important; /* Ensure text is visible */
+            transition: background-color 0.3s, color 0.3s; /* Transition for a smooth effect */
+        }
+
+            .nav-tabs .nav-item .nav-link:hover,
+            .nav-tabs .nav-link.active {
+                color: #fff; /* White text on hover/active */
+                background-color: #0056b3; /* Darker blue background for hover/active */
+                border-color: #0056b3 #0056b3 #fff; /* Adjust border color on active*/
+                opacity: 1 !important;
+            }
+
+            .nav-tabs .nav-link:focus, .nav-tabs .nav-link:active {
+                outline: none !important;
+                box-shadow: none !important;
+                color: #fff;
+                background-color: #0056b3; /* Darker blue background on focus and active*/
+                opacity: 1 !important;
+            }
+
+
+    /* Form styles */
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #007bff; /* Blue border for input fields*/
+        border-radius: 0.25rem;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    .btn {
+        display: inline-block;
+        font-weight: 400;
+        color: #fff; /* White text for button */
+        text-align: center;
+        vertical-align: middle;
+        cursor: pointer;
+        background-color: #007bff; /* Initial blue for the button*/
+        border: 1px solid #007bff; /* blue border*/
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        border-radius: 0.25rem;
+        transition: background-color 0.3s;
+    }
+
+        .btn:hover {
+            background-color: #0056b3; /* Darker blue for button hover*/
+            border-color: #0056b3;
+        }
+
+    /* Message */
+    #messageContainer {
+        display: none;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px;
+        color: white;
+    }
+
+    /* Loading */
+    #loadingIndicator {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .text-danger {
+        color: red;
+    }
+</style>
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <!-- Tab 1: List Claims -->
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="listClaim-tab" data-bs-toggle="tab" data-bs-target="#listClaim" type="button" role="tab" aria-controls="listClaim" aria-selected="true">List Claim</button>
+    </li>
+
+    <!-- Tab 2: Add Claim -->
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="addClaim-tab" data-bs-toggle="tab" data-bs-target="#addClaim" type="button" role="tab" aria-controls="addClaim" aria-selected="false">Add Claim</button>
+    </li>
+
+    <!-- Tab 3: Edit Claim -->
+    <li class="nav-item edit-claim-menu-item" role="presentation" style="display:none;">
+        <button class="nav-link" id="editClaim-tab" data-bs-toggle="tab" data-bs-target="#editClaim" type="button" role="tab" aria-controls="editClaim" aria-selected="false">Edit Claim</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+    <!-- Tab 1: List Claim -->
+    <div class="tab-pane fade show active" id="listClaim" role="tabpanel" aria-labelledby="listClaim-tab">
+        <div id="claimListContainer">
+            <div id="grid"></div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Add Claim -->
+    <div class="tab-pane fade" id="addClaim" role="tabpanel" aria-labelledby="addClaim-tab">
+        <!-- Add Claim form will be loaded here by jQuery -->
+        @await Html.PartialAsync("/Shared/_AddClaimPartial.cshtml", new Claim())
+    </div>
+
+    <!-- Tab 3: Edit Claim -->
+    <div class="tab-pane fade" id="editClaim" role="tabpanel" aria-labelledby="editClaim-tab">
+        <!-- Edit Claim form will be loaded here by jQuery -->
+    </div>
+</div>
+
+<div id="messageContainer"></div>
+<div id="loadingIndicator">Loading...</div>
+
+<script>
+    $(document).ready(function () {
+
+        //  Reusable AJAX Function for Requests.
+        function makeAjaxRequest(url, type, data, successCallback) {
+            $('#loadingIndicator').show();
+            $.ajax({
+                url: url,
+                type: type,
+                data: data,
+                success: function (response) {
+                    $('#loadingIndicator').hide();
+                    successCallback(response);
+                },
+                error: function (xhr, status, error) {
+                    $('#loadingIndicator').hide();
+                    console.error("Ajax Error:", error);
+                    showMessage("Error performing action. Please try again later. ", "error");
+                }
+            });
+        }
+
+        // Display message to user
+        function showMessage(message, type) {
+            var messageDiv = $('#messageContainer');
+            messageDiv.text(message);
+            messageDiv.css('background', type === 'success' ? '#4CAF50' : '#f44336');
+            messageDiv.fadeIn();
+            setTimeout(function () { messageDiv.fadeOut(); }, 3000);
+        }
+
+        //  Load the claim list from server and update the ui
+        function refreshClaimList() {
+            makeAjaxRequest('@Url.Action("ListClaimsJson", "Claim")', "GET", null, function (data) {
+                $("#grid").kendoGrid({
+                    dataSource: {
+                        data: data,
+                        schema: {
+                            model: {
+                                id: "id",
+                                fields: {
+                                    name: { type: "string" },
+                                    description: { type: "string" }
+                                }
+                            }
+                        }
+                    },
+                    sortable: true,
+                    pageable: {
+                        pageSize: 10,
+                        pageSizes: [10, 20, 50, "all"],
+                        previousNext: true,
+                        numeric: true,
+                    },
+                    columns: [
+                        { field: "name", title: "Name" },
+                        { field: "description", title: "Description" },
+                        {
+                            template: function (dataItem) {
+                                return '<button class="editClaimBtn btn btn-sm btn-outline-primary" data-claimid="' + dataItem.id + '">Edit</button>';
+                            },
+                            title: "Actions",
+                            width: 180,
+                            attributes: { style: "text-align: center" },
+                        }
+                    ]
+
+                });
+            });
+        }
+
+        // Handle form submissions
+        function handleFormSubmit(form, url, refreshList) {
+            var submitButton = form.find('button[type="submit"]');
+            submitButton.prop('disabled', true);
+            makeAjaxRequest(url, 'POST', form.serialize(), function (response) {
+                submitButton.prop('disabled', false);
+                if (response.success) {
+                    showMessage(response.message, "success");
+                    if (refreshList) {
+                        refreshClaimList();
+                    }
+                    form[0].reset();
+                } else {
+                    showMessage(response.message, "error");
+                }
+            });
+        }
+
+        // Event handler for clicking the Add Claim tab
+        $('#addClaim-tab').on('click', function () {
+            // Hide List Claim Content
+            $('#listClaim').removeClass('show active');
+            // Show Add Claim Content
+            $('#addClaim').addClass('show active');
+
+        });
+
+        // Event handler for clicking the List Claim tab
+        $('#listClaim-tab').on('click', function () {
+            // Hide Add Claim Content
+            $('#addClaim').removeClass('show active');
+            // Show List Claim Content
+            $('#listClaim').addClass('show active');
+        });
+
+        // Event handler for clicking an Edit button next to a claim
+        $('#claimListContainer').on('click', '.editClaimBtn', function () {
+            var claimId = $(this).data('claimid');
+            makeAjaxRequest('@Url.Action("EditClaimPartial", "Claim")', 'GET', { claimId: claimId }, function (data) {
+                $('#editClaim').html(data);
+                $('.edit-claim-menu-item').show();
+                $('#myTab a[href="#editClaim"]').tab('show');
+                $('#editClaimForm input[type="text"]').first().focus();
+            });
+        });
+
+        // Global event listener for form submissions on dynamically loaded forms in Add Claim tab
+        $(document).on('submit', '#addClaimForm', function (e) {
+            e.preventDefault();
+            handleFormSubmit($(this), '@Url.Action("AddClaim", "Claim")', true)
+        });
+
+        // Global event listener for form submissions on dynamically loaded forms in Edit Claim tab
+        $(document).on('submit', '#editClaimForm', function (e) {
+            e.preventDefault();
+            handleFormSubmit($(this), '@Url.Action("EditClaim", "Claim")', true)
+        });
+
+        // initial load of claim list
+        refreshClaimList();
+
+    });
+</script>

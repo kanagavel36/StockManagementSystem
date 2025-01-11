@@ -1,52 +1,155 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/x-icon" href="~/images/Stock.ico">
+    <link rel="icon" type="image/x-icon" href="~/images/logo3.png">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Stock Management System">
     <meta name="keywords" content="HTML,CSS,JavaScript">
     <meta name="author" content="Kanagavel Murugan">
     <title>@ViewData["Title"]</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
     <link rel="stylesheet" href="~/css/CustomStyle.css" asp-append-version="true" />
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
           integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ=="
           crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- Kendo UI Core CSS -->
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2023.3.1114/styles/kendo.common.min.css" />
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2023.3.1114/styles/kendo.default.min.css" />
+    <style>
+        :root {
+            --bs-nav-color: darkblue; /* Example dark navbar color, pick from your CustomStyle.css */
+            --popup-bg-color: var(--bs-nav-color);
+            --text-color: white;
+        }
+
+        .profile-icon {
+            width: 2em;
+            height: 2em;
+            object-fit: contain;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .nav-link {
+            position: relative;
+            display: inline-block;
+            color: var(--text-color);
+        }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                background-color: #3498db;
+                transform: scaleX(0);
+                transform-origin: right;
+                transition: transform 0.3s ease-in-out;
+            }
+
+            .nav-link:hover::after {
+                transform: scaleX(1);
+                transform-origin: left;
+            }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        #menu {
+            z-index: 900;
+        }
+
+        .user-popup {
+            display: none;
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background-color: var(--popup-bg-color);
+            border: 1px solid color-mix(in srgb, var(--popup-bg-color) 80%, black);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            padding: 20px;
+            border-radius: 5px;
+            width: 250px;
+            color: var(--text-color);
+        }
+
+            .user-popup p {
+                margin-bottom: 8px;
+            }
+
+        .logout-button {
+            background-color: dodgerblue;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+            .logout-button:hover {
+                background-color: aqua;
+            }
+        /* Navbar Styling */
+        .navbar-nav {
+            width: 100%;
+            justify-content: space-around;
+        }
+
+    </style>
 </head>
 <body>
-    <div style="height:55px;">
+    <div class="d-flex justify-content-between align-items-center">
         <a id="Index" class="navbar-brand ms-lg-5" asp-controller="DashBoard" asp-action="Index">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS95bbKlzwFrEYCs9o4HAlrhj3-hsGRdIu-Jw&usqp=CAU"
-                 alt="family" class="img-fluid rounded-pill" style="width:50px;height:50px;">&nbsp;&nbsp;<strong>
+            <img src="~/images/logo3.png"
+                 alt="family" class="img-fluid rounded-pill" style="width:70px;height:70px;">  <strong>
                 Stock Management System
-            </strong>&nbsp;<i class="fa fa-user-clock"></i>
+            </strong>
         </a>
+        <div class="me-lg-5">
+            <img id="profileIcon" src="~/images/icon.png" alt="Profile" class="profile-icon" />
+            <div id="userPopup" class="user-popup">
+            </div>
+        </div>
     </div>
+
     <nav id="menu" class="navbar navbar-expand-xl navbar-dark bs-nav-color sticky-top">
         <div class="container-fluid">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
                     aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse justify-content-start" id="navbarSupportedContent">
-                <ul class="navbar-nav me-lg-5 my-1">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a id="DashBoard" class="nav-link active  me-4" aria-current="page" asp-controller="DashBoard" asp-action="Index"><i class="bi bi-house-fill"></i>&nbsp;DashBoard</a>
+                        <a id="DashBoard" class="nav-link active" aria-current="page" asp-controller="DashBoard" asp-action="Index"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
                     <li class="nav-item">
-                        <a id="ClaimManage" class="nav-link me-4" asp-controller="Claim" asp-action="Index"><i class="bi bi-people-fill"></i>&nbsp;Claim Manage</a>
+                        <a id="StockList" class="nav-link" aria-current="page" asp-controller="StockManage" asp-action="Index"><i class="bi bi-shop"></i> Stock List</a>
                     </li>
                     <li class="nav-item">
-                        <a id="RolesAndClaims" class="nav-link me-4" asp-controller="RoleClaim" asp-action="Index"><i class="bi bi-people-fill"></i>&nbsp;Roles & Claims</a>
+                        <a id="ClaimManage" class="nav-link" asp-controller="Claim" asp-action="Index"><i class="bi bi-clipboard-check-fill"></i> Claim Manage</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="RolesAndClaims" class="nav-link" asp-controller="RoleClaim" asp-action="Index"><i class="bi bi-shield-lock-fill"></i> Roles & Claims</a>
                     </li>
 
                     <li class="nav-item dropdown">
-                        <a id="UserManage" class="nav-link dropdown-toggle me-4" href="#" role="button" data-bs-toggle="dropdown"
+                        <a id="UserManage" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                            aria-expanded="false">
-                            <i class="fa-solid fa-file-signature"></i>&nbsp;UserManage
+                            <i class="fa-solid fa-users"></i> UserManage
                         </a>
                         <ul class="dropdown-menu border-0">
                             <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="GetAdminUsers">Admin Users</a></li>
@@ -61,24 +164,57 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a id="StockManage" class="nav-link me-4 text-white" asp-controller="Stock" asp-action="Index">Stock Manage&nbsp;<i class="fa-solid fa-right-to-bracket fa-fade"></i></a>
+                        <a id="StockManage" class="nav-link text-white" asp-controller="Stock" asp-action="Index"><i class="fa-solid fa-boxes-stacked"></i> Stock Manage</a>
                     </li>
                     <li class="nav-item">
-                        <a id="About" class="nav-link me-4" asp-controller="DashBoard" asp-action="About">About&nbsp;<i class="fa-solid fa-circle-user"></i></a>
+                        <a id="About" class="nav-link" asp-controller="DashBoard" asp-action="About"> <i class="fa-solid fa-circle-user"></i> About</a>
                     </li>
                 </ul>
             </div>
-        </div>
+        </div>+
     </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" asp-fallback-src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- Kendo UI Core JS -->
+    <script src="https://kendo.cdn.telerik.com/2023.3.1114/js/kendo.core.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#profileIcon').on('click', function (e) {
+                var popup = $('#userPopup');
+                // Mock user data - Replace with your actual user retrieval logic
+                var userDetails = {
+                    name: "John Doe",
+                    role: "Administrator"
+                };
 
+                // Populate the popup
+                var popupContent = `
+                                                     <p><strong>Name:</strong> ${userDetails.name}</p>
+                                                    <p><strong>Role:</strong> ${userDetails.role}</p>
+                                                   <a class="logout-button" href="/User/Logout">Logout</a>
+                                                  `;
+                popup.html(popupContent);
+                popup.toggle(); // Toggle visibility
+                e.stopPropagation(); // prevent event from bubbling up
+
+            });
+
+            // Close the popup when clicking outside of it
+            $(document).on('click', function (event) {
+                var popup = $('#userPopup');
+                if (popup.is(':visible') && !$(event.target).closest('#userPopup').length && !$(event.target).is('#profileIcon')) {
+                    popup.hide();
+                }
+            });
+        });
+
+    </script>
     @RenderBody()
- 
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
