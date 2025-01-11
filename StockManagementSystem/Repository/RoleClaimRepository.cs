@@ -85,41 +85,7 @@ namespace StockManagementSystem.Repository
                 throw new Exception("Error retrieving claim by ID", ex);
             }
         }
-        public void AddClaim(Claim model)
-        {
-            try
-            {
-                string procedureName = "AddClaim";
-                SqlParameter[] parameters = new SqlParameter[]
-               {
-                    new SqlParameter("@Name", SqlDbType.NVarChar){Value = model.Name},
-                    new SqlParameter("@Description", SqlDbType.NVarChar){Value = model.Description}
-                };
-                _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error adding claim", ex);
-            }
-        }
 
-        public void UpdateClaim(Claim model)
-        {
-            try
-            {
-                string procedureName = "UpdateClaim";
-                SqlParameter[] parameters = new SqlParameter[]
-                 {
-                  new SqlParameter("@Id", SqlDbType.Int) { Value = model.Id },
-                  new SqlParameter("@Name", SqlDbType.NVarChar){Value = model.Name},
-                   new SqlParameter("@Description", SqlDbType.NVarChar){Value = model.Description}
-                 };
-                _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error updating claim", ex);
-            }
-        }
+
     }
 }

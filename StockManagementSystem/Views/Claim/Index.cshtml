@@ -38,6 +38,58 @@
                 opacity: 1 !important;
             }
 
+    /* Table styles */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1rem;
+        background-color: #fff; /* White background for table */
+        border: 1px solid #007bff; /* Light blue border for the table*/
+    }
+
+        .table th, .table td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-top: 1px solid #007bff; /* Light blue borders for rows */
+        }
+
+        .table thead th {
+            vertical-align: bottom;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .table tbody + tbody {
+            border-top: 2px solid #007bff;
+        }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #e6f2ff; /* Light blue background for odd rows */
+    }
+
+    .table-action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .table-action-buttons button {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            background-color: #007bff; /* Initial blue for buttons*/
+            color: #fff; /* White text for buttons */
+            border: none;
+            transition: background-color 0.3s; /* Smooth transition on hover */
+        }
+
+            .table-action-buttons button:hover {
+                background-color: #0056b3; /* Darker blue on button hover */
+            }
 
     /* Form styles */
     .form-group {
@@ -127,14 +179,49 @@
     <!-- Tab 1: List Claim -->
     <div class="tab-pane fade show active" id="listClaim" role="tabpanel" aria-labelledby="listClaim-tab">
         <div id="claimListContainer">
-            <div id="grid"></div>
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var claim in Model)
+                        {
+                            <tr>
+                                <td>@claim.Name</td>
+                                <td>@claim.Description</td>
+                                <td>
+                                    <div class="table-action-buttons">
+                                        <button class="editClaimBtn" data-claimid="@claim.Id">Edit</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <!-- Tab 2: Add Claim -->
     <div class="tab-pane fade" id="addClaim" role="tabpanel" aria-labelledby="addClaim-tab">
         <!-- Add Claim form will be loaded here by jQuery -->
-        @await Html.PartialAsync("/Shared/_AddClaimPartial.cshtml", new Claim())
+        <form id="addClaimForm">
+            <div class="form-group">
+                <label for="claimName">Name:</label>
+                <input type="text" class="form-control" id="claimName" name="Name" required />
+                <span class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label for="claimDescription">Description:</label>
+                <textarea class="form-control" id="claimDescription" name="Description"></textarea>
+            </div>
+            <button type="submit" class="btn">Add Claim</button>
+        </form>
     </div>
 
     <!-- Tab 3: Edit Claim -->
@@ -179,41 +266,8 @@
 
         //  Load the claim list from server and update the ui
         function refreshClaimList() {
-            makeAjaxRequest('@Url.Action("ListClaimsJson", "Claim")', "GET", null, function (data) {
-                $("#grid").kendoGrid({
-                    dataSource: {
-                        data: data,
-                        schema: {
-                            model: {
-                                id: "id",
-                                fields: {
-                                    name: { type: "string" },
-                                    description: { type: "string" }
-                                }
-                            }
-                        }
-                    },
-                    sortable: true,
-                    pageable: {
-                        pageSize: 10,
-                        pageSizes: [10, 20, 50, "all"],
-                        previousNext: true,
-                        numeric: true,
-                    },
-                    columns: [
-                        { field: "name", title: "Name" },
-                        { field: "description", title: "Description" },
-                        {
-                            template: function (dataItem) {
-                                return '<button class="editClaimBtn btn btn-sm btn-outline-primary" data-claimid="' + dataItem.id + '">Edit</button>';
-                            },
-                            title: "Actions",
-                            width: 180,
-                            attributes: { style: "text-align: center" },
-                        }
-                    ]
-
-                });
+            makeAjaxRequest('@Url.Action("ListClaimsPartial", "Claim")', "GET", null, function (data) {
+                $('#claimListContainer').html(data);
             });
         }
 

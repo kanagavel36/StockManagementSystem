@@ -6,7 +6,5 @@ namespace StockManagementSystem.Repository
     {
         public List<Claim> GetAllClaims();
         public Claim GetClaimById(int claimId);
-        public void AddClaim(Claim model);
-        public void UpdateClaim(Claim model);
     }
 }

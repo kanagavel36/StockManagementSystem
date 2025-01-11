@@ -13,5 +13,5 @@ public partial class Claim
 
     public bool? IsActive { get; set; }
 
-    public virtual IList<RoleClaimMapping> RoleClaimMappings { get; set; } = new List<RoleClaimMapping>();
+    public virtual IList<RoleClaimMapping> RoleClaimMappings { get; set; } = new List<RoleClaimMapping>();//
 }

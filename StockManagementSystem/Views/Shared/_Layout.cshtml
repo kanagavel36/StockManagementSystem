@@ -14,9 +14,6 @@
           integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ=="
           crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
-    <!-- Kendo UI Core CSS -->
-    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2023.3.1114/styles/kendo.common.min.css" />
-    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2023.3.1114/styles/kendo.default.min.css" />
     <style>
         :root {
             --bs-nav-color: darkblue; /* Example dark navbar color, pick from your CustomStyle.css */
@@ -87,7 +84,7 @@
             }
 
         .logout-button {
-            background-color: dodgerblue;
+            background-color:dodgerblue;
             color: white;
             border: none;
             padding: 10px 15px;
@@ -179,8 +176,7 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <!-- Kendo UI Core JS -->
-    <script src="https://kendo.cdn.telerik.com/2023.3.1114/js/kendo.core.min.js"></script>
+
     <script>
         $(document).ready(function () {
             $('#profileIcon').on('click', function (e) {
@@ -193,10 +189,10 @@
 
                 // Populate the popup
                 var popupContent = `
-                                                     <p><strong>Name:</strong> ${userDetails.name}</p>
-                                                    <p><strong>Role:</strong> ${userDetails.role}</p>
-                                                   <a class="logout-button" href="/User/Logout">Logout</a>
-                                                  `;
+                                             <p><strong>Name:</strong> ${userDetails.name}</p>
+                                            <p><strong>Role:</strong> ${userDetails.role}</p>
+                                           <a class="logout-button" href="/User/Logout">Logout</a>
+                                          `;
                 popup.html(popupContent);
                 popup.toggle(); // Toggle visibility
                 e.stopPropagation(); // prevent event from bubbling up
