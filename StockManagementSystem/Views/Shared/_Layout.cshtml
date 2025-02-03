@@ -15,13 +15,12 @@
     <link rel="stylesheet" href="~/css/MySite.min.css" />
     <script src="~/js/MySite.min.js"></script>
 </head>
-
 <body>
     <div class="d-flex justify-content-between align-items-center">
         <a id="Index" class="navbar-brand ms-lg-5" asp-controller="DashBoard" asp-action="Index">
             <img src="~/images/logo3.png" 
-            alt="family" class="img-fluid rounded-pill" style="width:70px;height:70px;">
-            LogiStock
+            alt="family" class="img-fluid rounded-pill" style="width:70px;height:80px;">
+            <b class="mt-5">LogiStock</b>
             </a>
         <div class="me-lg-5">
             <img id="profileIcon" src="~/images/icon.png" alt="Profile" class="profile-icon" />
@@ -57,15 +56,15 @@
                             <i class="fa-solid fa-users"></i> UserManage
                         </a>
                         <ul class="dropdown-menu border-0">
-                            <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="GetAdminUsers">Admin Users</a></li>
+                            <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="Admin">Admin Users</a></li>
                             <li>
                                 <hr class="dropdown-divider bg-white">
                             </li>
-                            <li><a id="EmployeeUsers" class="dropdown-item" asp-controller="User" asp-action="GetEmployeeUsers">Employee Users</a></li>
+                            <li><a id="EmployeeUsers" class="dropdown-item" asp-controller="User" asp-action="Employee">Employee Users</a></li>
                             <li>
                                 <hr class="dropdown-divider bg-white">
                             </li>
-                            <li><a id="CustomerUsers" class="dropdown-item" asp-controller="User" asp-action="GetCustomerUsers">Customer Users</a></li>
+                            <li><a id="CustomerUsers" class="dropdown-item" asp-controller="User" asp-action="Customer">Customer Users</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">

@@ -1,0 +1,283 @@
+﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Serilog;
+using StockManagementSystem.Models;
+using StockManagementSystem.StockException;
+using System.Diagnostics;
+using Microsoft.AspNetCore.Hosting;
+using StockManagementSystem.Repository; // Add this using statement
+
+
+namespace StockManagementSystem.Controllers
+{
+
+    public class UserController : Controller
+    {
+        private readonly IWebHostEnvironment _env; // Declare the field
+        private readonly IUserRepository _userRepository;
+
+        public UserController(IWebHostEnvironment env, IUserRepository UserRepository)  // Add the constructor
+        {
+            _env = env; // Initialize the field
+            _userRepository = UserRepository;
+        }
+            public IActionResult Index()
+        {
+            return View();
+        }
+        
+            #region AboutPage
+        [HttpGet]
+        [Route("Admin")]
+        public IActionResult Admin()
+        {
+            try
+            {
+                string viewName = "Admin";
+                string folderName = "User";
+
+                string viewPath = Path.Combine(_env.ContentRootPath,
+                    "Views", folderName,
+                    viewName + ".cshtml");
+
+
+                Exception innerException = new Exception("About Page Not found");
+
+                if (!System.IO.File.Exists(viewPath))
+                {
+                    throw new StockManagementException("About Page Not Found,Please Contact Admin", innerException);
+                }
+
+                Log.Information("About page triggered");
+                return View();
+            }
+            catch (StockManagementException ex)
+            {
+                Log.Error(ex, "Error occured while About page is triggered");
+                #region setValuesToErrorViewModel
+                var errorViewModelJsonString = JsonConvert.SerializeObject(SetValuesToErrorViewModel(ex));
+                HttpContext.Session.SetString("ErrorViewModel", errorViewModelJsonString);
+                #endregion
+                return RedirectToAction("ErrorPage", "Home");
+            }
+        }
+        #endregion
+        #region AboutPage
+        [HttpGet]
+        [Route("Employee")]
+        public IActionResult Employee()
+        {
+            try
+            {
+                string viewName = "Employee";
+                string folderName = "User";
+
+                string viewPath = Path.Combine(_env.ContentRootPath,
+                    "Views", folderName,
+                    viewName + ".cshtml");
+
+
+                Exception innerException = new Exception("About Page Not found");
+
+                if (!System.IO.File.Exists(viewPath))
+                {
+                    throw new StockManagementException("About Page Not Found,Please Contact Admin", innerException);
+                }
+
+                Log.Information("About page triggered");
+                return View();
+            }
+            catch (StockManagementException ex)
+            {
+                Log.Error(ex, "Error occured while About page is triggered");
+                #region setValuesToErrorViewModel
+                var errorViewModelJsonString = JsonConvert.SerializeObject(SetValuesToErrorViewModel(ex));
+                HttpContext.Session.SetString("ErrorViewModel", errorViewModelJsonString);
+                #endregion
+                return RedirectToAction("ErrorPage", "Home");
+            }
+        }
+        #endregion
+        #region AboutPage
+        [HttpGet]
+        [Route("Customer")]
+        public IActionResult Customer()
+        {
+            try
+            {
+                string viewName = "Customer";
+                string folderName = "User";
+
+                string viewPath = Path.Combine(_env.ContentRootPath,
+                    "Views", folderName,
+                    viewName + ".cshtml");
+
+
+                Exception innerException = new Exception("About Page Not found");
+
+                if (!System.IO.File.Exists(viewPath))
+                {
+                    throw new StockManagementException("About Page Not Found,Please Contact Admin", innerException);
+                }
+
+                Log.Information("About page triggered");
+                return View();
+            }
+            catch (StockManagementException ex)
+            {
+                Log.Error(ex, "Error occured while About page is triggered");
+                #region setValuesToErrorViewModel
+                var errorViewModelJsonString = JsonConvert.SerializeObject(SetValuesToErrorViewModel(ex));
+                HttpContext.Session.SetString("ErrorViewModel", errorViewModelJsonString);
+                #endregion
+                return RedirectToAction("ErrorPage", "Home");
+            }
+        }
+        #endregion
+
+
+        #region custom Error
+        [HttpGet]
+        public IActionResult ErrorPage()
+        {
+            ErrorViewModel? errorViewModel = new ErrorViewModel();
+            var errorViewModelJsonString = HttpContext.Session.GetString("ErrorViewModel");
+            if (errorViewModelJsonString != null)
+            {
+                errorViewModel = JsonConvert.DeserializeObject<ErrorViewModel>(errorViewModelJsonString);
+            }
+            Log.Error("Errorpage action triggered");
+
+            if (errorViewModel != null)
+            {
+                errorViewModel.RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+                errorViewModel.RequestUrl = HttpContext.Request.Path.ToString();
+                errorViewModel.IsTransient = true;
+                errorViewModel.ErrorTime = DateTime.UtcNow;
+                errorViewModel.ServerName = Environment.MachineName;
+                errorViewModel.ErrorPath = HttpContext.Request.Path;
+                errorViewModel.HttpMethod = HttpContext.Request.Method;
+                errorViewModel.RequestUrl = HttpContext.Request.Path;
+                errorViewModel.ReferrerUrl = HttpContext.Request.Headers["Referer"];
+                errorViewModel.UserAgent = HttpContext.Request.Headers["User-Agent"];
+                errorViewModel.UserIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+                Log.Error(JsonConvert.SerializeObject(errorViewModel), "ErrorViewModel Message:");
+            }
+            Log.Error("Error page is display to the user");
+            return View(errorViewModel);
+        }
+        #endregion
+
+        #region default Error
+        [Route("_Error")]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            Log.Information("Error page triggered");
+            string? message = "";
+            string? routeWhereExceptionOccured = "";
+            Exception exceptionThatOccured = new Exception();
+            var exceptionFailure = HttpContext.Features.Get<IExceptionHandlerFeature>();    //It will be change(depending on frameswork)(remember that)
+
+            if (exceptionFailure != null)
+            {
+                routeWhereExceptionOccured = exceptionFailure.Path;
+                exceptionThatOccured = exceptionFailure.Error;
+
+                message = routeWhereExceptionOccured + "----" + exceptionThatOccured.Message;
+                Log.Error(exceptionFailure.ToString(), message);
+            }
+
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier, ErrorPath = routeWhereExceptionOccured, ErrorMessage = exceptionThatOccured.Message });
+        }
+
+        #endregion
+
+
+        #region ErrorViewModel
+        public ErrorViewModel SetValuesToErrorViewModel(Exception ex)
+        {
+            ErrorViewModel errorViewModel = new ErrorViewModel();
+            errorViewModel.ExceptionType = ex.GetType().ToString();
+            errorViewModel.TargetSite = ex.TargetSite?.ToString() ?? "Unknown";
+            errorViewModel.ErrorMessage = ex.Message;
+            errorViewModel.InnerExceptionMessage = ex.InnerException?.Message;
+            errorViewModel.StackTrace = ex.StackTrace;
+            errorViewModel.Source = ex.Source;
+            errorViewModel.TargetSite = ex.TargetSite?.ToString();
+            errorViewModel.HelpLink = ex.HelpLink;
+            errorViewModel.HResult = ex.HResult;
+
+            return errorViewModel;
+        }
+        #endregion
+        [HttpGet]
+        public List<User> GetAllUser(string type)
+        {
+            try
+            {
+               var a = _userRepository.GetAllUser();
+                return a;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error occured in GetAllClaims");
+                return new List<User>();
+            }
+        }
+
+        [HttpPost]
+        public void SetUserStatus(int UserId)
+        {
+            try
+            {
+                _userRepository.SetUserStatus(UserId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error occured in SetClaimStatus");
+            }
+        }
+
+        [HttpPost]
+        public IActionResult AddUSer(User user)
+        {
+            if (user == null)
+            {
+                return BadRequest(new { IsAdded = false, Message = "Request payload is empty." });
+            }
+            try
+            {
+                int userId = _userRepository.AddUser(user);
+
+                return userId switch
+                {
+                    -1 => BadRequest(new { IsAdded = false, Message = "User already exists" }),
+                    <= 0 => BadRequest(new { IsAdded = false, Message = "User added failed" }),
+                    _ => Ok(new { IsAdded = true, Message = "User added successfully" })
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error occured in AddUser");
+                return StatusCode(500, new { IsAdded = false, Message = "User added failed" });
+            }
+        }
+        public User GetUserById(int UserId)
+        {
+            try
+            {
+                return _userRepository.GetUserById(UserId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error occured in GetClaimById");
+                return new User();
+            }
+        }
+
+
+
+    }
+}

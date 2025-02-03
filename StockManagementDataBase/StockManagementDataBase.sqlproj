@@ -73,5 +73,10 @@
     <Build Include="Stored Procedure\GetAllUsers.sql" />
     <Build Include="Stored Procedure\GetAllClaims.sql" />
     <Build Include="Stored Procedure\GetClaimById.sql" />
+    <Build Include="Stored Procedure\AddClaim.sql" />
+    <Build Include="Stored Procedure\SetClaimStatus.sql" />
+    <Build Include="Stored Procedure\SetUserStatus.sql" />
+    <Build Include="Stored Procedure\AddUser.sql" />
+    <Build Include="Stored Procedure\GetUserById.sql" />
   </ItemGroup>
 </Project>

@@ -1,371 +1,109 @@
 ﻿@model List<Claim>
 @using Newtonsoft.Json
 
-<style>
-    /* Global styles (adjust as needed) */
-    body {
-        font-family: sans-serif;
-        color: #343a40; /* Dark gray, good contrast on light backgrounds */
-    }
-
-    .actions-column {
-        cursor: pointer;
-    }
-
-
-    /* Tab Styles */
-    .nav-tabs {
-        border-bottom: 1px solid #007bff; /* Blue border bottom for tabs */
-    }
-
-        .nav-tabs .nav-link {
-            color: #007bff; /* Initial tab text is blue */
-            background-color: #f0f8ff; /* Light blue background for inactive tabs */
-            border: 1px solid transparent;
-            border-bottom: none;
-            padding: 0.75rem 1rem;
-            opacity: 1 !important; /* Ensure text is visible */
-            transition: background-color 0.3s, color 0.3s; /* Transition for a smooth effect */
-        }
-
-            .nav-tabs .nav-item .nav-link:hover,
-            .nav-tabs .nav-link.active {
-                color: #fff; /* White text on hover/active */
-                background-color: #0056b3; /* Darker blue background for hover/active */
-                border-color: #0056b3 #0056b3 #fff; /* Adjust border color on active*/
-                opacity: 1 !important;
-            }
-
-            .nav-tabs .nav-link:focus, .nav-tabs .nav-link:active {
-                outline: none !important;
-                box-shadow: none !important;
-                color: #fff;
-                background-color: #0056b3; /* Darker blue background on focus and active*/
-                opacity: 1 !important;
-            }
-
-    /* Table styles */
-    .table-container {
-        overflow-x: auto;
-    }
-
-    .table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 1rem;
-        background-color: #fff; /* White background for table */
-        border: 1px solid #007bff; /* Light blue border for the table*/
-    }
-
-        .table th, .table td {
-            padding: 0.75rem;
-            vertical-align: top;
-            border-top: 1px solid #007bff; /* Light blue borders for rows */
-        }
-
-        .table thead th {
-            vertical-align: bottom;
-            border-bottom: 2px solid #007bff;
-        }
-
-        .table tbody + tbody {
-            border-top: 2px solid #007bff;
-        }
-
-    .table-striped tbody tr:nth-of-type(odd) {
-        background-color: #e6f2ff; /* Light blue background for odd rows */
-    }
-
-    .table-action-buttons {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: center;
-        align-items: center;
-    }
-
-        .table-action-buttons button {
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            background-color: #007bff; /* Initial blue for buttons*/
-            color: #fff; /* White text for buttons */
-            border: none;
-            transition: background-color 0.3s; /* Smooth transition on hover */
-        }
-
-            .table-action-buttons button:hover {
-                background-color: #0056b3; /* Darker blue on button hover */
-            }
-
-    /* Form styles */
-    .form-group {
-        margin-bottom: 1rem;
-    }
-
-    .form-control {
-        display: block;
-        width: 100%;
-        padding: 0.375rem 0.75rem;
-        font-size: 1rem;
-        line-height: 1.5;
-        color: #495057;
-        background-color: #fff;
-        background-clip: padding-box;
-        border: 1px solid #007bff; /* Blue border for input fields*/
-        border-radius: 0.25rem;
-    }
-
-    textarea.form-control {
-        min-height: 100px;
-    }
-
-    .btn {
-        display: inline-block;
-        font-weight: 400;
-        color: #fff; /* White text for button */
-        text-align: center;
-        vertical-align: middle;
-        cursor: pointer;
-        background-color: #007bff; /* Initial blue for the button*/
-        border: 1px solid #007bff; /* blue border*/
-        padding: 0.375rem 0.75rem;
-        font-size: 1rem;
-        line-height: 1.5;
-        border-radius: 0.25rem;
-        transition: background-color 0.3s;
-    }
-
-        .btn:hover {
-            background-color: #0056b3; /* Darker blue for button hover*/
-            border-color: #0056b3;
-        }
-
-    /* Message */
-    #messageContainer {
-        display: none;
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 10px;
-        color: white;
-    }
-
-    /* Loading */
-    #loadingIndicator {
-        display: none;
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-    }
-
-    .text-danger {
-        color: red;
-    }
-</style>
 <div class="container-fluid">
-    <div class="row">
+    <div class="row mt-3">
         <div class="col-1"></div>
         <div class="col-10">
-            <ul class="nav nav-tabs" id="myTab" role="tablist">
-                <!-- Tab 1: List Claims -->
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="listClaim-tab" data-bs-toggle="tab" data-bs-target="#listClaim" type="button" role="tab" aria-controls="listClaim" aria-selected="true">List Claim</button>
-                </li>
+            <!-- Kendo TabStrip -->
+            <div id="claimTabstrip">
+                <ul>
+                    <!-- Tab 1: List Claims -->
+                    <li>List Claim</li>
 
-                <!-- Tab 2: Add Claim -->
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="addClaim-tab" data-bs-toggle="tab" data-bs-target="#addClaim" type="button" role="tab" aria-controls="addClaim" aria-selected="false">Add Claim</button>
-                </li>
+                    <!-- Tab 2: Add Claim -->
+                    <li>Add Claim</li>
 
-                <!-- Tab 3: Edit Claim -->
-                <li class="nav-item edit-claim-menu-item" role="presentation" style="display:none;">
-                    <button class="nav-link" id="editClaim-tab" data-bs-toggle="tab" data-bs-target="#editClaim" type="button" role="tab" aria-controls="editClaim" aria-selected="false">Edit Claim</button>
-                </li>
-            </ul>
-
-            <div id="messageContainer"></div>
-
-            <div id="loadingIndicator">Loading...</div>
-        </div>
-        <div class="col-1"></div>
-    </div>
-    <div class="row">
-        <div class="col-1"></div>
-        <div class="col-10 mt-5">
-            <div class="tab-content" id="myTabContent">
-                <!-- Tab 1: List Claim -->
-                <div class="tab-pane fade show active" id="listClaim" role="tabpanel" aria-labelledby="listClaim-tab">
-                    <div id="claimListContainer"></div>
-                    <ul id="claimListContextMenu">
-                        <li data-action="view">View</li>
-                        <li data-action="edit">Edit</li>
-                    </ul>
+                    <!-- Tab 3: Edit Claim -->
+                    <li class="edit-claim-menu-item" style="display:none;">Edit Claim</li>
+                </ul>
+                <div>
+                    <!-- Tab 1: List Claim -->
+                    <div id="listClaim">
+                        <div id="claimListContainer"></div>
+                        <ul id="claimListContextMenu">
+                            <li data-action="view">View</li>
+                            <li data-action="edit">Edit</li>
+                            <li data-action="active">Active</li>
+                            <li data-action="inactive">InActive</li>
+                        </ul>
+                    </div>
                 </div>
-
-                <!-- Tab 2: Add Claim -->
-                <div class="tab-pane fade" id="addClaim" role="tabpanel" aria-labelledby="addClaim-tab">
-                    <!-- Add Claim form will be loaded here by jQuery -->
-                    <form id="addClaimForm">
-                        <div class="form-group">
-                            <label for="claimName">Name:</label>
-                            <input type="text" class="form-control" id="claimName" name="Name" required />
-                            <span class="text-danger"></span>
-                        </div>
-                        <div class="form-group">
-                            <label for="claimDescription">Description:</label>
-                            <textarea class="form-control" id="claimDescription" name="Description"></textarea>
-                        </div>
-                        <button type="submit" class="btn">Add Claim</button>
-                    </form>
+                <div>
+                    <!-- Tab 2: Add Claim -->
+                    <div id="addClaim">
+                        <!-- Add Claim form -->
+                        <form id="addClaimForm"></form>
+                    </div>
                 </div>
-
-                <!-- Tab 3: Edit Claim -->
-                <div class="tab-pane fade" id="editClaim" role="tabpanel" aria-labelledby="editClaim-tab">
-                    <!-- Edit Claim form will be loaded here by jQuery -->
+                <div>
+                    <!-- Tab 3: Edit Claim -->
+                    <div id="editClaim">
+                        <form id="editClaimForm"></form>
+                        <!-- Edit Claim form will be loaded here by jQuery -->
+                    </div>
                 </div>
             </div>
-            <div class="col-1"></div>
         </div>
+        <div class="col-1"></div>
     </div>
 </div>
 
 <script>
-
     $(document).ready(function () {
+        $("#claimTabstrip").kendoTabStrip();
+        $("#claimTabstrip").data("kendoTabStrip").select(0);
 
-        $.ajax({
-            url: '/api/Utility/GetData',   // URL of your server-side endpoint (adjust the path as necessary)
-            type: 'GET',                   // HTTP method
-            dataType: 'json',              // Expected data type from the server
-            success: function (response) {  // Success callback function
-                $('#result').html('Response from server: ' + JSON.stringify(response));
-            },
-            error: function (xhr, status, error) {  // Error callback function
-                // Displaying an error message
-                $('#result').html('Error: ' + error);
-            }
-        });
-
-        //  Reusable AJAX Function for Requests.
-        function makeAjaxRequest(url, type, data, successCallback) {
-            $('#loadingIndicator').show();
-            $.ajax({
-                url: url,
-                type: type,
-                data: data,
-                success: function (response) {
-                    $('#loadingIndicator').hide();
-                    successCallback(response);
-                },
-                error: function (xhr, status, error) {
-                    $('#loadingIndicator').hide();
-                    console.error("Ajax Error:", error);
-                    showMessage("Error performing action. Please try again later. ", "error");
-                }
-            });
-        }
-
-        // Display message to user
-        function showMessage(message, type) {
-            var messageDiv = $('#messageContainer');
-            messageDiv.text(message);
-            messageDiv.css('background', type === 'success' ? '#4CAF50' : '#f44336');
-            messageDiv.fadeIn();
-            setTimeout(function () { messageDiv.fadeOut(); }, 3000);
-        }
-
-        //  Load the claim list from server and update the ui
-        function refreshClaimList() {
-            makeAjaxRequest('@Url.Action("ListClaimsPartial", "Claim")', "GET", null, function (data) {
-                $('#claimListContainer').html(data);
-            });
-        }
-
-        // Handle form submissions
-        function handleFormSubmit(form, url, refreshList) {
-            var submitButton = form.find('button[type="submit"]');
-            submitButton.prop('disabled', true);
-            makeAjaxRequest(url, 'POST', form.serialize(), function (response) {
-                submitButton.prop('disabled', false);
-                if (response.success) {
-                    showMessage(response.message, "success");
-                    if (refreshList) {
-                        refreshClaimList();
-                    }
-                    form[0].reset();
-                } else {
-                    showMessage(response.message, "error");
-                }
-            });
-        }
-
-        // Event handler for clicking the Add Claim tab
-        $('#addClaim-tab').on('click', function () {
-            // Hide List Claim Content
-            $('#listClaim').removeClass('show active');
-            // Show Add Claim Content
-            $('#addClaim').addClass('show active');
-
-        });
-
-        // Event handler for clicking the List Claim tab
-        $('#listClaim-tab').on('click', function () {
-            // Hide Add Claim Content
-            $('#addClaim').removeClass('show active');
-            // Show List Claim Content
-            $('#listClaim').addClass('show active');
-        });
-
-        // Event handler for clicking an Edit button next to a claim
-        $('#claimListContainer').on('click', '.editClaimBtn', function () {
-            var claimId = $(this).data('claimid');
-            makeAjaxRequest('@Url.Action("EditClaimPartial", "Claim")', 'GET', { claimId: claimId }, function (data) {
-                $('#editClaim').html(data);
-                $('.edit-claim-menu-item').show();
-                $('#myTab a[href="#editClaim"]').tab('show');
-                $('#editClaimForm input[type="text"]').first().focus();
-            });
-        });
-
-        // Global event listener for form submissions on dynamically loaded forms in Add Claim tab
-        $(document).on('submit', '#addClaimForm', function (e) {
-            e.preventDefault();
-            handleFormSubmit($(this), '@Url.Action("AddClaim", "Claim")', true)
-        });
-
-        // Global event listener for form submissions on dynamically loaded forms in Edit Claim tab
-        $(document).on('submit', '#editClaimForm', function (e) {
-            e.preventDefault();
-            handleFormSubmit($(this), '@Url.Action("EditClaim", "Claim")', true)
-        });
-
-        // initial load of claim list
-        refreshClaimList();
-
-
-
-        $("#claimListContainer").kendoGrid({
+        var claimList = $("#claimListContainer").kendoGrid({
             dataSource: {
-                data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model)),
+                transport: {
+                    read: {
+                        url: "/claim/GetAllClaims",
+                        dataType: "json",
+                        type: "GET"
+                    }
+                },
                 schema: {
                     model: {
                         id: "Id",
                         fields: {
-                            ClaimId: { from: "Id", type: "number" },
-                            ClaimName: { from: "Name", type: "string" },
-                            ClaimDescription: { from: "Description", type: "string" }
+                            ClaimId: { from: "id", type: "number" },
+                            ClaimName: { from: "name", type: "string" },
+                            ClaimDescription: { from: "description", type: "string" },
+                            IsActive: { from: "isActive", type: "boolean" },
+                            // LastUpdated: { from: "lastUpdated", type: "datetime" }
+                            LastUpdated: {
+                                from: "lastUpdated",
+                                type: "date",
+                                parse: function (value) {
+                                    if (value instanceof Date) {
+                                        return value;
+                                    }
+                                    return new Date(value);
+                                }
+                            }
                         }
                     }
                 },
-                pageSize: 10
+                pageSize: 20,
+                filter: {
+                    field: "IsActive",
+                    value: true
+                }
             },
             sortable: true,
-            pageable: true,
+            pageable: {
+                buttonCount: 1,
+                numeric: true,
+                pageSizes: [5, 10, 20, "all"],
+                previousNext: true,
+                refresh: true
+            },
+            filterable: true,
             columns: [
                 {
                     title: "Actions",
-                    template: '<span class="k-icon k-i-more-vertical actions-column"  title="Actions"></span>',
+                    template: '<span class="k-icon k-i-more-vertical actions-column" title="Actions"></span>',
                     headerAttributes: {
                         style: "text-align: center;"
                     },
@@ -374,34 +112,69 @@
                     },
                     width: "80px"
                 },
-                { field: "ClaimId", title: "Claim ID", hidden: true },
+                { field: "ClaimId", hidden: true },
                 { field: "ClaimName", title: "Claim Name" },
-                { field: "ClaimDescription", title: "Description" }
+                { field: "ClaimDescription", title: "Description" },
+                { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
+                { field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
+                    filterable: {
+                        ui: function (element) {
+                            element.kendoDateTimePicker({
+                                format: "MM/dd/yyyy hh:mm:ss tt",
+                                timeFormat: "hh:mm:ss tt"
+                            });
+                        }
+                    }
+                }
             ],
             dataBound: function (e) {
-                // Get grid table.
                 var grid = this;
                 var gridTable = e.sender.table;
-                // Get all the action columns and add click event.
-                gridTable.find(".actions-column").on("click", function (e) {
-                    //Select the row and show the context menu
-                    var target = $(e.target);
-                    var row = target.closest("tr");
-                    grid.select(row);
-                    $("#claimListContextMenu").data("kendoContextMenu").open(target);
-
-                });
+            },
+            filterMenuInit: function (e) {
+                if (e.field === "IsActive") {
+                    var filterMenu = e.container;
+                    var isActiveFilterLabels = filterMenu.find('input[name="filters[0].value"]').parent();
+                    if (isActiveFilterLabels.length > 0) {
+                        isActiveFilterLabels.each(function () {
+                            var $label = $(this);
+                            var labelText = $label.text();
+                            if (labelText.includes("is true")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Active");
+                            }
+                            else if (labelText.includes("is false")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Inactive");
+                            }
+                        });
+                    }
+                }
             }
-        });
+        }).data("kendoGrid");
 
-        // Initialize the context menu, but only target the action column.
         $("#claimListContextMenu").kendoContextMenu({
             filter: ".actions-column",
             open: function (e) {
-                var target = e.target;
+                var target = $(e.target);
                 var grid = $("#claimListContainer").data("kendoGrid");
                 var row = target.closest("tr");
-                grid.select(row);
+                var dataItem = grid.dataItem(row);
+                var menu = this;
+
+                const handleMenuItem = (menuText, shouldShow) => {
+                    const menuItem = menu.element.find("li").filter(function () {
+                        return $(this).text() === menuText;
+                    });
+                    if (menuItem.length) {
+                        menuItem.toggle(shouldShow);
+                    }
+                };
+
+                handleMenuItem("Active", !dataItem.IsActive);
+                handleMenuItem("InActive", dataItem.IsActive);
             },
             select: function (e) {
                 var row = $(e.target).closest("tr");
@@ -409,18 +182,74 @@
                 var action = $(e.item).data("action");
 
                 if (action === "view") {
-                    // Handle View action
                     alert("Viewing Claim ID: " + dataItem.ClaimId);
-                    console.log(dataItem);
                 } else if (action === "edit") {
-                    // Handle Edit action
                     alert("Editing Claim ID: " + dataItem.ClaimId);
-                    console.log(dataItem);
+                }
+                else if (action === "active" || action === "inactive") {
+                    setClaimStatus(dataItem.ClaimId);
                 }
             }
         });
 
+        var addClaimForm = $("#addClaimForm").kendoForm({
+            size: 'large',
+            orientation: "Vertical",
+            validatable: {
+                validateOnBlur: true,
+                validationSummary: false
+            },
+            formData: {
+                ClaimId: 0,
+                ClaimName: "",
+                ClaimDescription: ""
+            },
+            items: [
+                {
+                    field: "ClaimId",
+                    label: "",  // It is mentatory for hidden field
+                    editor: function (container, options) {
+                        $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
+                    }
+                },
+                { field: "ClaimName", label: "Claim Name:", validation: { required: { message: "Claim Name is required" } } },
+                { field: "ClaimDescription", label: "Claim Description:", validation: { required: { message: "Claim Description is required" } } }
+            ],
+            submit: function (e) {
+                e.preventDefault();
+                utility().makeAjaxRequest(
+                    '@Url.Action("AddClaim", "Claim")',
+                    'POST',
+                    { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription },
+                    function (response) {
+                        if (response && response.isAdded) {
+                            $("#addClaimForm").data("kendoForm").clear();
+                            $("#claimTabstrip").data("kendoTabStrip").select(0);
+                            $("#claimListContainer").data("kendoGrid").dataSource.read();
+                        }
+                    },
+                    function (xhr, status, error) {
+                        if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'Claim already exists') {
+                    
+                        }
+                        alert(xhr.responseJSON.message);
+                    }
+                );
+            }
+        }).data("kendoForm");
+
+        function setClaimStatus(claimId) {
+            utility().makeAjaxRequest(
+                '@Url.Action("SetClaimStatus", "Claim")',
+                'POST',
+                { ClaimId: claimId },
+                function (response) {
+                    $("#claimListContainer").data("kendoGrid").dataSource.read();
+                },
+                function (xhr, status, error) {
+                    console.log(error);
+                }
+            );
+        }
     });
-
 </script>
-

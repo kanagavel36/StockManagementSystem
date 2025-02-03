@@ -8,5 +8,8 @@ namespace StockManagementSystem.Controllers
         {
             return View();
         }
+
+      
     }
+
 }

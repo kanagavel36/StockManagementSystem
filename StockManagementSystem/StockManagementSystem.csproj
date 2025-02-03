@@ -7,10 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\e\**" />
     <Compile Remove="Views\NewFolder1\**" />
+    <Compile Remove="Views\users\**" />
+    <Content Remove="Views\e\**" />
     <Content Remove="Views\NewFolder1\**" />
+    <Content Remove="Views\users\**" />
+    <EmbeddedResource Remove="Views\e\**" />
     <EmbeddedResource Remove="Views\NewFolder1\**" />
+    <EmbeddedResource Remove="Views\users\**" />
+    <None Remove="Views\e\**" />
     <None Remove="Views\NewFolder1\**" />
+    <None Remove="Views\users\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,10 +47,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CommonUtility\CommonUtility.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Views\User\" />
   </ItemGroup>
 
   <ItemGroup>

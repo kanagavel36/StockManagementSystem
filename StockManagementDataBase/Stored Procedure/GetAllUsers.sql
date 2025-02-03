@@ -1,5 +1,5 @@
 ﻿CREATE PROCEDURE GetAllUsers
 AS
 BEGIN
-    SELECT * FROM [User];
+    SELECT * FROM [User] ;
 END;

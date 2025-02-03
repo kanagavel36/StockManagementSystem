@@ -31,6 +31,7 @@ public partial class User
 
     public virtual Address? Address { get; set; }
 
+
     public virtual IList<CustomerStock> CustomerStocks { get; set; } = new List<CustomerStock>();
 
     public virtual UserPreference? Preference { get; set; }
@@ -40,4 +41,5 @@ public partial class User
     public virtual IList<UserRole> UserRoles { get; set; } = new List<UserRole>();
 
     public virtual MasterUserType? UserType { get; set; }
+    public virtual IList<UserPreference> UserPreference { get; set; } = new List<UserPreference>();
 }

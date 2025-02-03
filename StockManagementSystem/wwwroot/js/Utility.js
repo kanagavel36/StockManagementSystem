@@ -1,5 +1,5 @@
 ﻿const utility = () => {
-    const makeAjaxRequest = (url, type, data, successCallback) => {
+    const makeAjaxRequest = (url, type, data, successCallback, errorCallback) => {
         $('#loadingIndicator').show();
         $.ajax({
             url: url,
@@ -12,6 +12,9 @@
             error: (xhr, status, error) => {
                 $('#loadingIndicator').hide();
                 console.error("Ajax Error:", error);
+                if (errorCallback) {
+                    errorCallback(xhr, status, error);
+                }
             }
         });
     };

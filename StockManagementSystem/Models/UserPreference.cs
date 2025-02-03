@@ -7,9 +7,12 @@ public partial class UserPreference
 {
     public int Id { get; set; }
 
-    public string? DateDisplayFormat { get; set; }
+    public string? Name { get; set; }
 
-    public string? TimeZone { get; set; }
+    public string? MobileNumber { get; set; }
+
+    public bool? IsActive { get; set; }
+    public DateTime UpdatedDate { get; set; }
 
     public virtual IList<User> Users { get; set; } = new List<User>();
 }

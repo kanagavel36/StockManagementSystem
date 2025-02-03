@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using CommonUtility;
+using Microsoft.Data.SqlClient;
 using StockManagementSystem.DBConnect;
 using StockManagementSystem.Models;
 using System.Data;
@@ -17,33 +18,37 @@ namespace StockManagementSystem.Repository
 
         public List<Claim> GetAllClaims()
         {
-            try
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllClaims", null);
+            List<Claim> claims = new List<Claim>();
+            foreach (DataRow row in result.Rows)
             {
-                // Execute the stored procedure to get all users
-                string procedureName = "GetAllClaims";  // Stored procedure name
-                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, null);  // No parameters for this stored procedure
-
-                // Convert the DataTable to a List of User objects
-                List<Claim> claims = new List<Claim>();
-
-                foreach (DataRow row in result.Rows)
+                var claim = new Claim
                 {
-                    var claim = new Claim
-                    {
-                        Id = Convert.ToInt32(row["Id"]),  // Assuming Id is the User's primary key
-                        Name = row["Name"].ToString(),
-                        Description = row["Description"].ToString()
-                    };
-                    claims.Add(claim);
-                }
-
-                return claims;  // Return the list of users
+                    Id = Utility.NullToInt(row["Id"]),
+                    Name = Utility.NullToString(row["Name"]),
+                    Description = Utility.NullToString(row["Description"]),
+                    IsActive = Utility.NullToBool(row["IsActive"]),
+                    LastUpdated = Utility.NullToDateTime(row["LastUpdated"])
+                };
+                claims.Add(claim);
             }
-            catch (Exception ex)
-            {
-                // Handle any exceptions that occur
-                throw new Exception("Error retrieving claims", ex);
-            }
+            return claims;
+        }
+        public void SetClaimStatus(int ClaimId)
+        {
+            SqlParameter[] parameters = [
+                         new SqlParameter("@ClaimId", SqlDbType.VarChar) { Value = Utility.NullToInt(ClaimId) }
+                     ];
+           _sqlConnect.ExecuteStoredProcedureNonQuery("SetClaimStatus", parameters);
+        }
+        public int AddClaim(Claim claim)
+        {
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@Name", SqlDbType.VarChar) { Value = claim.Name ?? (object)DBNull.Value },
+                new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value }
+            ];
+            return _sqlConnect.ExecuteStoredProcedureNonQuery("AddClaim", parameters);
         }
         public Claim GetClaimById(int claimId)
         {
