@@ -20,7 +20,8 @@
 
 .dropdown-menu {
     display: none;
-    automatic ah menu hover panrapa open aganum,so athukku munnadi none nu set pannitu hover agurappa block nu set paanum padding: 10px;
+    /*automatic ah menu hover panrapa open aganum,so athukku munnadi none nu set pannitu hover agurappa block nu set paanum */
+    padding: 10px;
     background-color: #18187F;
 }
 
@@ -163,6 +164,106 @@ ul {
 .bg-breadcrumb {
     background-color: #dfe5f0;
 }
+
 .my-custom-gap {
     margin-right: 2rem;
+}
+
+:root {
+    --bs-nav-color: darkblue;
+    --popup-bg-color: var(--bs-nav-color);
+    --text-color: white;
+}
+
+.profile-icon {
+    width: 2em;
+    height: 2em;
+    object-fit: contain;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.nav-link {
+    position: relative;
+    display: inline-block;
+    color: var(--text-color);
+}
+
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: #3498db;
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .nav-link:hover::after {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+body {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+#menu {
+    z-index: 900;
+}
+
+.user-popup {
+    display: none;
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    background-color: var(--popup-bg-color);
+    border: 1px solid color-mix(in srgb, var(--popup-bg-color) 80%, black);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1001;
+    padding: 20px;
+    border-radius: 5px;
+    width: 250px;
+    color: var(--text-color);
+}
+
+    .user-popup p {
+        margin-bottom: 8px;
+    }
+
+.logout-button {
+    background-color: dodgerblue;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+}
+
+    .logout-button:hover {
+        background-color: aqua;
+    }
+/* Navbar Styling */
+.navbar-nav {
+    width: 100%;
+    justify-content: space-around;
+}
+
+/*footer*/
+.icon-gold {
+    color: gold !important;
+}
+
+.k {
+    font-family: "Jokerman", "Comic Sans MS", cursive;
 }

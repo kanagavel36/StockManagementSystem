@@ -14,16 +14,16 @@ Log.Information("Stock Management System Application Started...");
 // Add services to the container.
 
 #region Inject Service
+builder.Services.AddScoped<ISQLConnect, SQLConnect>();
 builder.Services.AddScoped<IRoleClaimRepository, RoleClaimRepository>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<ISQLConnect, SQLConnect>();
 #endregion
 
 #region session
 builder.Services.AddSession();
-
 #endregion
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllersWithViews();
 
@@ -34,6 +34,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/DashBoard/Error");
 }
+
 app.UseStaticFiles();
 app.UseSession();
 app.UseRouting();

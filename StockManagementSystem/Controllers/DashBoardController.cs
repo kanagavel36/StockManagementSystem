@@ -67,7 +67,6 @@ namespace StockManagementSystem.Controllers
             catch (StockManagementException ex)
             {
                 Log.Error(ex, "Error occured while About page is triggered");
-
                 #region setValuesToErrorViewModel
                 var errorViewModelJsonString = JsonConvert.SerializeObject(SetValuesToErrorViewModel(ex));
                 HttpContext.Session.SetString("ErrorViewModel", errorViewModelJsonString);
@@ -88,10 +87,7 @@ namespace StockManagementSystem.Controllers
             {
                 errorViewModel = JsonConvert.DeserializeObject<ErrorViewModel>(errorViewModelJsonString);
             }
-
-
             Log.Error("Errorpage action triggered");
-
 
             if (errorViewModel != null)
             {
@@ -106,16 +102,12 @@ namespace StockManagementSystem.Controllers
                 errorViewModel.ReferrerUrl = HttpContext.Request.Headers["Referer"];
                 errorViewModel.UserAgent = HttpContext.Request.Headers["User-Agent"];
                 errorViewModel.UserIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
-
                 Log.Error(JsonConvert.SerializeObject(errorViewModel), "ErrorViewModel Message:");
-
             }
             Log.Error("Error page is display to the user");
             return View(errorViewModel);
         }
         #endregion
-
-
 
         #region default Error
         [Route("_Error")]

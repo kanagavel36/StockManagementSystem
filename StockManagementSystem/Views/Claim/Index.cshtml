@@ -1,4 +1,5 @@
 ﻿@model List<Claim>
+@using Newtonsoft.Json
 
 <style>
     /* Global styles (adjust as needed) */
@@ -6,6 +7,11 @@
         font-family: sans-serif;
         color: #343a40; /* Dark gray, good contrast on light backgrounds */
     }
+
+    .actions-column {
+        cursor: pointer;
+    }
+
 
     /* Tab Styles */
     .nav-tabs {
@@ -157,84 +163,89 @@
         color: red;
     }
 </style>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-1"></div>
+        <div class="col-10">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <!-- Tab 1: List Claims -->
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="listClaim-tab" data-bs-toggle="tab" data-bs-target="#listClaim" type="button" role="tab" aria-controls="listClaim" aria-selected="true">List Claim</button>
+                </li>
 
-<ul class="nav nav-tabs" id="myTab" role="tablist">
-    <!-- Tab 1: List Claims -->
-    <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="listClaim-tab" data-bs-toggle="tab" data-bs-target="#listClaim" type="button" role="tab" aria-controls="listClaim" aria-selected="true">List Claim</button>
-    </li>
+                <!-- Tab 2: Add Claim -->
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="addClaim-tab" data-bs-toggle="tab" data-bs-target="#addClaim" type="button" role="tab" aria-controls="addClaim" aria-selected="false">Add Claim</button>
+                </li>
 
-    <!-- Tab 2: Add Claim -->
-    <li class="nav-item" role="presentation">
-        <button class="nav-link" id="addClaim-tab" data-bs-toggle="tab" data-bs-target="#addClaim" type="button" role="tab" aria-controls="addClaim" aria-selected="false">Add Claim</button>
-    </li>
+                <!-- Tab 3: Edit Claim -->
+                <li class="nav-item edit-claim-menu-item" role="presentation" style="display:none;">
+                    <button class="nav-link" id="editClaim-tab" data-bs-toggle="tab" data-bs-target="#editClaim" type="button" role="tab" aria-controls="editClaim" aria-selected="false">Edit Claim</button>
+                </li>
+            </ul>
 
-    <!-- Tab 3: Edit Claim -->
-    <li class="nav-item edit-claim-menu-item" role="presentation" style="display:none;">
-        <button class="nav-link" id="editClaim-tab" data-bs-toggle="tab" data-bs-target="#editClaim" type="button" role="tab" aria-controls="editClaim" aria-selected="false">Edit Claim</button>
-    </li>
-</ul>
+            <div id="messageContainer"></div>
 
-<div class="tab-content" id="myTabContent">
-    <!-- Tab 1: List Claim -->
-    <div class="tab-pane fade show active" id="listClaim" role="tabpanel" aria-labelledby="listClaim-tab">
-        <div id="claimListContainer">
-            <div class="table-container">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Description</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var claim in Model)
-                        {
-                            <tr>
-                                <td>@claim.Name</td>
-                                <td>@claim.Description</td>
-                                <td>
-                                    <div class="table-action-buttons">
-                                        <button class="editClaimBtn" data-claimid="@claim.Id">Edit</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            <div id="loadingIndicator">Loading...</div>
         </div>
+        <div class="col-1"></div>
     </div>
+    <div class="row">
+        <div class="col-1"></div>
+        <div class="col-10 mt-5">
+            <div class="tab-content" id="myTabContent">
+                <!-- Tab 1: List Claim -->
+                <div class="tab-pane fade show active" id="listClaim" role="tabpanel" aria-labelledby="listClaim-tab">
+                    <div id="claimListContainer"></div>
+                    <ul id="claimListContextMenu">
+                        <li data-action="view">View</li>
+                        <li data-action="edit">Edit</li>
+                    </ul>
+                </div>
 
-    <!-- Tab 2: Add Claim -->
-    <div class="tab-pane fade" id="addClaim" role="tabpanel" aria-labelledby="addClaim-tab">
-        <!-- Add Claim form will be loaded here by jQuery -->
-        <form id="addClaimForm">
-            <div class="form-group">
-                <label for="claimName">Name:</label>
-                <input type="text" class="form-control" id="claimName" name="Name" required />
-                <span class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label for="claimDescription">Description:</label>
-                <textarea class="form-control" id="claimDescription" name="Description"></textarea>
-            </div>
-            <button type="submit" class="btn">Add Claim</button>
-        </form>
-    </div>
+                <!-- Tab 2: Add Claim -->
+                <div class="tab-pane fade" id="addClaim" role="tabpanel" aria-labelledby="addClaim-tab">
+                    <!-- Add Claim form will be loaded here by jQuery -->
+                    <form id="addClaimForm">
+                        <div class="form-group">
+                            <label for="claimName">Name:</label>
+                            <input type="text" class="form-control" id="claimName" name="Name" required />
+                            <span class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="claimDescription">Description:</label>
+                            <textarea class="form-control" id="claimDescription" name="Description"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Add Claim</button>
+                    </form>
+                </div>
 
-    <!-- Tab 3: Edit Claim -->
-    <div class="tab-pane fade" id="editClaim" role="tabpanel" aria-labelledby="editClaim-tab">
-        <!-- Edit Claim form will be loaded here by jQuery -->
+                <!-- Tab 3: Edit Claim -->
+                <div class="tab-pane fade" id="editClaim" role="tabpanel" aria-labelledby="editClaim-tab">
+                    <!-- Edit Claim form will be loaded here by jQuery -->
+                </div>
+            </div>
+            <div class="col-1"></div>
+        </div>
     </div>
 </div>
 
-<div id="messageContainer"></div>
-<div id="loadingIndicator">Loading...</div>
-
 <script>
+
     $(document).ready(function () {
+
+        $.ajax({
+            url: '/api/Utility/GetData',   // URL of your server-side endpoint (adjust the path as necessary)
+            type: 'GET',                   // HTTP method
+            dataType: 'json',              // Expected data type from the server
+            success: function (response) {  // Success callback function
+                $('#result').html('Response from server: ' + JSON.stringify(response));
+            },
+            error: function (xhr, status, error) {  // Error callback function
+                // Displaying an error message
+                $('#result').html('Error: ' + error);
+            }
+        });
 
         //  Reusable AJAX Function for Requests.
         function makeAjaxRequest(url, type, data, successCallback) {
@@ -332,5 +343,84 @@
         // initial load of claim list
         refreshClaimList();
 
+
+
+        $("#claimListContainer").kendoGrid({
+            dataSource: {
+                data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model)),
+                schema: {
+                    model: {
+                        id: "Id",
+                        fields: {
+                            ClaimId: { from: "Id", type: "number" },
+                            ClaimName: { from: "Name", type: "string" },
+                            ClaimDescription: { from: "Description", type: "string" }
+                        }
+                    }
+                },
+                pageSize: 10
+            },
+            sortable: true,
+            pageable: true,
+            columns: [
+                {
+                    title: "Actions",
+                    template: '<span class="k-icon k-i-more-vertical actions-column"  title="Actions"></span>',
+                    headerAttributes: {
+                        style: "text-align: center;"
+                    },
+                    attributes: {
+                        style: "text-align: center;"
+                    },
+                    width: "80px"
+                },
+                { field: "ClaimId", title: "Claim ID", hidden: true },
+                { field: "ClaimName", title: "Claim Name" },
+                { field: "ClaimDescription", title: "Description" }
+            ],
+            dataBound: function (e) {
+                // Get grid table.
+                var grid = this;
+                var gridTable = e.sender.table;
+                // Get all the action columns and add click event.
+                gridTable.find(".actions-column").on("click", function (e) {
+                    //Select the row and show the context menu
+                    var target = $(e.target);
+                    var row = target.closest("tr");
+                    grid.select(row);
+                    $("#claimListContextMenu").data("kendoContextMenu").open(target);
+
+                });
+            }
+        });
+
+        // Initialize the context menu, but only target the action column.
+        $("#claimListContextMenu").kendoContextMenu({
+            filter: ".actions-column",
+            open: function (e) {
+                var target = e.target;
+                var grid = $("#claimListContainer").data("kendoGrid");
+                var row = target.closest("tr");
+                grid.select(row);
+            },
+            select: function (e) {
+                var row = $(e.target).closest("tr");
+                var dataItem = $("#claimListContainer").data("kendoGrid").dataItem(row);
+                var action = $(e.item).data("action");
+
+                if (action === "view") {
+                    // Handle View action
+                    alert("Viewing Claim ID: " + dataItem.ClaimId);
+                    console.log(dataItem);
+                } else if (action === "edit") {
+                    // Handle Edit action
+                    alert("Editing Claim ID: " + dataItem.ClaimId);
+                    console.log(dataItem);
+                }
+            }
+        });
+
     });
+
 </script>
+

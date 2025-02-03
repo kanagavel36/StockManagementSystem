@@ -1,6 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
 using System.Data;
-using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 namespace StockManagementSystem.DBConnect
 {
@@ -12,7 +11,7 @@ namespace StockManagementSystem.DBConnect
         {
             _configuration = configuration;
             // You can get the connection string from the config file
-            _connectionString = _configuration["ConnectionString"];
+            _connectionString = _configuration["ConnectionString"] ?? "";
         }
 
         // Private method to create and return an SQL connection
