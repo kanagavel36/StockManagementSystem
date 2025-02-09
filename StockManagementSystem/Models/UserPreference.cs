@@ -10,7 +10,8 @@ public partial class UserPreference
     public string? Name { get; set; }
 
     public string? MobileNumber { get; set; }
-
+    public String? Email { get; set; }
+    public String? Address{  get; set; }
     public bool? IsActive { get; set; }
     public DateTime UpdatedDate { get; set; }
 

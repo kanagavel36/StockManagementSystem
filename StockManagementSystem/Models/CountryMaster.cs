@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace StockManagementSystem.Models;
 
-public partial class CountyMaster
+public partial class CountryMaster
 {
     public int Id { get; set; }
 
-    public string? County { get; set; }
+    public string? country { get; set; }
 
     public virtual IList<Address> Addresses { get; set; } = new List<Address>();
 

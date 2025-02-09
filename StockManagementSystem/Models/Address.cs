@@ -19,7 +19,7 @@ public partial class Address
 
     public virtual CityMaster? City { get; set; }
 
-    public virtual CountyMaster? Country { get; set; }
+    public virtual CountryMaster? Country { get; set; }
 
     public virtual StateMaster? State { get; set; }
 

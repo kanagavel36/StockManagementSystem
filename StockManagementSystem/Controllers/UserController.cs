@@ -217,7 +217,7 @@ namespace StockManagementSystem.Controllers
         {
             try
             {
-               var a = _userRepository.GetAllUser();
+               var a = _userRepository.GetAllUser(type);
                 return a;
             }
             catch (Exception ex)
@@ -276,8 +276,5 @@ namespace StockManagementSystem.Controllers
                 return new User();
             }
         }
-
-
-
     }
 }

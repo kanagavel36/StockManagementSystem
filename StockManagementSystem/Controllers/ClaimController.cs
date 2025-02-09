@@ -23,7 +23,7 @@ namespace StockManagementSystem.Controllers
         {
             return View();
         }
-
+        
         [HttpGet]
         public List<Claim> GetAllClaims()
         {

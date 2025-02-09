@@ -23,7 +23,7 @@ public partial class User
 
     public string? UpdatedBy { get; set; }
 
-    public DateTime? UpdatedDate { get; set; }
+    public DateTime UpdatedDate { get; set; }
 
     public string? Password { get; set; }
 

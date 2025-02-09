@@ -5,20 +5,13 @@
     <div class="row mt-3">
         <div class="col-1"></div>
         <div class="col-10">
-            <!-- Kendo TabStrip -->
             <div id="userTabstrip">
                 <ul>
-                    <!-- Tab 1: List Claims -->
                     <li>User List</li>
-
-                    <!-- Tab 2: Add Claim -->
                     <li>Add User</li>
-
-                    <!-- Tab 3: Edit Claim -->
                     <li class="edit-user-menu-item" style="display:none;">Edit User</li>
                 </ul>
                 <div>
-                    <!-- Tab 1: List Claim -->
                     <div id="listUser">
                         <div id="userListContainer"></div>
                         <ul id="userListContextMenu">
@@ -30,17 +23,13 @@
                     </div>
                 </div>
                 <div>
-                    <!-- Tab 2: Add Claim -->
                     <div id="addUser">
-                        <!-- Add Claim form -->
                         <form id="addUserForm"></form>
                     </div>
                 </div>
                 <div>
-                    <!-- Tab 3: Edit Claim -->
                     <div id="editUser">
                         <form id="editUserForm"></form>
-                        <!-- Edit Claim form will be loaded here by jQuery -->
                     </div>
                 </div>
             </div>
@@ -61,7 +50,7 @@
                         url: "/user/GetAllUser",
                         dataType: "json",
                         type: "GET",
-                        data: { type: "employees" }
+                        data: { type: "employee" }
                     }
                 },
                 schema: {
@@ -72,7 +61,6 @@
                             UserName: { from: "name", type: "string" },
                             MobileNumber: { from: "mobilenumber", type: "string" },
                             IsActive: { from: "isActive", type: "boolean" },
-                            // LastUpdated: { from: "lastUpdated", type: "datetime" }
                             LastUpdated: {
                                 from: "lastUpdated",
                                 type: "date",
@@ -116,6 +104,8 @@
                 { field: "UserId", hidden: true },
                 { field: "UserName", title: "User Name" },
                 { field: "MobileNumber", title: "MobileNumber" },
+                { field: "Email", title: "Email" },
+                { field: "Address", title: "Address" },
                 { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
                 {
                     field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
@@ -189,7 +179,7 @@
                     alert("Editing User ID: " + dataItem.UserId);
                 }
                 else if (action === "active" || action === "inactive") {
-                    setClaimStatus(dataItem.UsId);
+                    setUserStatus(dataItem.UserId);
                 }
             }
         });
@@ -204,25 +194,43 @@
             formData: {
                 UserId: 0,
                 UserName: "",
-                MobileNumber: ""
+                MobileNumber: "",
+                UserTypeId: 2
             },
             items: [
                 {
                     field: "UserId",
-                    label: "",  // It is mentatory for hidden field
+                    label: "",
                     editor: function (container, options) {
                         $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
                 },
                 { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
-                { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } }
+                { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
+                {
+                    field: "UserTypeId",
+                    label: "User Type",
+                    editor: function (container, options) {
+                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                dataSource: [
+                                    { text: "Admin", value: 1 },
+                                    { text: "Employee", value: 2 },
+                                    { text: "Customer", value: 3 }
+                                ],
+                            });
+                    }
+                }
             ],
             submit: function (e) {
                 e.preventDefault();
                 utility().makeAjaxRequest(
                     '@Url.Action("AddUser", "User")',
                     'POST',
-                    { Id: e.model.UserId, Name: e.model.UserName, MobileNumber: e.model.MobileNumber },
+                    { Id: e.model.UserId, Name: e.model.UserName, MobileNumber: e.model.MobileNumber, UserTypeId: e.model.UserTypeId },
                     function (response) {
                         if (response && response.isAdded) {
                             $("#addUserForm").data("kendoForm").clear();
@@ -244,7 +252,7 @@
             utility().makeAjaxRequest(
                 '@Url.Action("SetUserStatus", "User")',
                 'POST',
-                { UserId: userId },
+                { UserId: UserId },
                 function (response) {
                     $("#userListContainer").data("kendoGrid").dataSource.read();
                 },
