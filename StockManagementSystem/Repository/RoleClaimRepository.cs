@@ -2,7 +2,10 @@
 using Microsoft.Data.SqlClient;
 using StockManagementSystem.DBConnect;
 using StockManagementSystem.Models;
+using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Security.Claims;
 using Claim = StockManagementSystem.Models.Claim;
 
@@ -11,6 +14,7 @@ namespace StockManagementSystem.Repository
     public class RoleClaimRepository : IRoleClaimRepository
     {
         private readonly ISQLConnect _sqlConnect;
+
         public RoleClaimRepository(ISQLConnect sqlConnect)
         {
             _sqlConnect = sqlConnect;
@@ -34,13 +38,15 @@ namespace StockManagementSystem.Repository
             }
             return claims;
         }
+
         public void SetClaimStatus(int ClaimId)
         {
             SqlParameter[] parameters = [
-                         new SqlParameter("@ClaimId", SqlDbType.VarChar) { Value = Utility.NullToInt(ClaimId) }
+                         new SqlParameter("@ClaimId", SqlDbType.Int) { Value = Utility.NullToInt(ClaimId) }
                      ];
-           _sqlConnect.ExecuteStoredProcedureNonQuery("SetClaimStatus", parameters);
+            _sqlConnect.ExecuteStoredProcedureNonQuery("SetClaimStatus", parameters);
         }
+
         public int AddClaim(Claim claim)
         {
             SqlParameter[] parameters =
@@ -50,23 +56,52 @@ namespace StockManagementSystem.Repository
             ];
             return _sqlConnect.ExecuteStoredProcedureNonQuery("AddClaim", parameters);
         }
+
+        public int EditClaim(Claim claim)
+        {
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@Id", SqlDbType.Int) { Value = claim.Id },
+                new SqlParameter("@Name", SqlDbType.VarChar) { Value = claim.Name ?? (object)DBNull.Value },
+                new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value },
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = claim.IsActive }
+            ];
+
+            try
+            {
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("EditClaim", parameters);
+
+                if (result != null && result.Rows.Count > 0)
+                {
+                    DataRow row = result.Rows[0];
+                    return Utility.NullToInt(row["Result"]);
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in UpdateClaim: {ex.Message}");
+                return -99;
+            }
+        }
+
+
         public Claim GetClaimById(int claimId)
         {
             try
             {
-                // Define the stored procedure name
                 string procedureName = "GetClaimById";
 
-                // Create a parameter for the stored procedure
                 SqlParameter[] parameters = new SqlParameter[]
                 {
             new SqlParameter("@ClaimId", SqlDbType.Int) { Value = claimId }
                 };
 
-                // Execute the stored procedure
                 DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
 
-                // Assuming there is only one result, as we're fetching a single claim
                 if (result.Rows.Count == 1)
                 {
                     DataRow row = result.Rows[0];
@@ -75,22 +110,159 @@ namespace StockManagementSystem.Repository
                         Id = Convert.ToInt32(row["Id"]),
                         Name = row["Name"].ToString(),
                         Description = row["Description"].ToString(),
-                        IsActive = Convert.ToBoolean(row["IsActive"]) // Add IsActive if needed
+                        IsActive = Convert.ToBoolean(row["IsActive"])
                     };
-                    return claim;  // Return the single claim
+                    return claim;
                 }
                 else
                 {
-                    return null;  // Return null if no claim is found with the given ID
+                    return null;
                 }
             }
             catch (Exception ex)
             {
-                // Log or handle the error
                 throw new Exception("Error retrieving claim by ID", ex);
             }
         }
 
+        public List<Role> GetAllRoles()
+        {
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllRoles", null);
+            List<Role> roles = new List<Role>();
+            foreach (DataRow row in result.Rows)
+            {
+                var role = new Role
+                {
+                    Id = Utility.NullToInt(row["Id"]),
+                    Name = Utility.NullToString(row["Name"]),
+                    Description = Utility.NullToString(row["Description"]),
+                    IsActive = Utility.NullToBool(row["IsActive"]),
+                    LastUpdated = Utility.NullToDateTime(row["LastUpdated"])
+                };
+                roles.Add(role);
+            }
+            return roles;
+        }
 
+        public int AddRole(Role role, string claimIds)
+        {
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@Name", SqlDbType.VarChar) { Value = role.Name ?? (object)DBNull.Value },
+        new SqlParameter("@Description", SqlDbType.VarChar) { Value = role.Description ?? (object)DBNull.Value },
+        new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = claimIds ?? (object)DBNull.Value }
+            ];
+            return _sqlConnect.ExecuteStoredProcedureNonQuery("AddRole", parameters);
+
+        }
+
+        public bool EditRole(int id, string name, string description, bool isActive, string claimIds)
+        {
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@RoleId", SqlDbType.Int) { Value = id },
+                new SqlParameter("@RoleName", SqlDbType.VarChar) { Value = name ?? (object)DBNull.Value },
+                new SqlParameter("@RoleDescription", SqlDbType.VarChar) { Value = description ?? (object)DBNull.Value },
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = isActive },
+                new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = claimIds ?? (object)DBNull.Value }
+            ];
+
+            try
+            {
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("EditRole", parameters);
+
+                if (result != null && result.Rows.Count > 0)
+                {
+                    DataRow row = result.Rows[0];
+                    // Assuming the stored procedure returns a result set with a 'RoleId' column.
+                    int roleId = Utility.NullToInt(row["RoleId"]);
+                    return roleId > 0;  // Indicate success if RoleId is greater than zero
+                }
+                else
+                {
+                    // Handle the case where the stored procedure doesn't return a result set.
+                    return false; // Or another appropriate error code
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception properly
+                Console.WriteLine($"Error in UpdateRole: {ex.Message}");
+                return false; // Or another appropriate error code for exceptions
+            }
+        }
+        public void SetRoleStatus(int roleId, bool isActive)  // Updated implementation
+        {
+            SqlParameter[] parameters = [
+                new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId },
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = isActive }
+            ];
+
+            _sqlConnect.ExecuteStoredProcedureNonQuery("SetRoleStatus", parameters);
+        }
+
+        public Role GetRoleById(int roleId)
+        {
+            try
+            {
+                string procedureName = "GetRoleById";
+
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+            new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId }
+                };
+
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
+
+                if (result.Rows.Count == 1)
+                {
+                    DataRow row = result.Rows[0];
+                    var role = new Role
+                    {
+                        Id = Convert.ToInt32(row["Id"]),
+                        Name = row["Name"].ToString(),
+                        Description = row["Description"].ToString(),
+                        IsActive = Convert.ToBoolean(row["IsActive"])
+                    };
+                    return role;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error retrieving claim by ID", ex);
+            }
+        }
+
+        public List<int> GetClaimIdsForRole(int roleId)  //Implement this new method
+        {
+            try
+            {
+                string procedureName = "GetClaimIdsForRole";
+
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+            new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId }
+                };
+
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
+
+                List<int> claimIds = new List<int>();
+                foreach (DataRow row in result.Rows)
+                {
+                    claimIds.Add(Convert.ToInt32(row["ClaimId"]));
+                }
+
+                return claimIds;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetClaimIdsForRole: {ex.Message}");
+                return new List<int>(); // Return empty list in case of error
+            }
+        }
     }
 }

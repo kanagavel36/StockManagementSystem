@@ -126,6 +126,141 @@ namespace StockManagementSystem.Repository
             {
                 // Log or handle the error
                 throw new Exception("Error retrieving User by ID", ex);
+            } 
+        }
+        public List<KeyValuePair<int, string>> GetAllCountries()
+        {
+            try
+            {
+                // Define the stored procedure name
+                string procedureName = "GetAllCountries";
+
+                // Execute the stored procedure with no parameters
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, null);
+
+                // Create a list to store the country IDs and names
+                List<KeyValuePair<int, string>> countries = new List<KeyValuePair<int, string>>();
+
+                // Iterate over the rows in the DataTable and add the country information to the list
+                foreach (DataRow row in result.Rows)
+                {
+                    int id = Convert.ToInt32(row["Id"]);
+                    string countryName = row["country"].ToString(); // Use "country" not "Name"
+
+                    countries.Add(new KeyValuePair<int, string>(id, countryName));
+                }
+
+                return countries;
+            }
+            catch (Exception ex)
+            {
+                // Log or handle the error properly (using a logger framework like Serilog or NLog is recommended)
+                Console.Error.WriteLine($"Error retrieving countries: {ex}"); // Basic logging - replace with proper logging.
+                throw; // Re-throw the exception to let the caller handle it or re-throw a custom exception.
+            }
+        }
+
+        public List<KeyValuePair<int, string>> GetStatesByCountryId(int countryId)
+        {
+            try
+            {
+                // Define the stored procedure name
+                string procedureName = "GetStatesByCountryId";
+
+                // Create a parameter for the stored procedure
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+                new SqlParameter("@CountryId", SqlDbType.Int) { Value = countryId }
+                };
+
+                // Execute the stored procedure
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
+
+                // Create a list to store the state IDs and names
+                List<KeyValuePair<int, string>> states = new List<KeyValuePair<int, string>>();
+
+                // Iterate over the rows in the DataTable and add the state information to the list
+                foreach (DataRow row in result.Rows)
+                {
+                    int id = Convert.ToInt32(row["Id"]);
+                    string stateName = row["State"].ToString(); // Use "State" not "Name"
+
+                    states.Add(new KeyValuePair<int, string>(id, stateName));
+                }
+
+                return states;
+            }
+            catch (Exception ex)
+            {
+                // Log or handle the error properly
+                Console.Error.WriteLine($"Error retrieving states for country {countryId}: {ex}");
+                throw;
+            }
+        }
+
+        public List<KeyValuePair<int, string>> GetCitiesByStateId(int stateId)
+        {
+            try
+            {
+                // Define the stored procedure name
+                string procedureName = "GetCitiesByStateId";
+
+                // Create a parameter for the stored procedure
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+                new SqlParameter("@StateId", SqlDbType.Int) { Value = stateId }
+                };
+
+                // Execute the stored procedure
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
+
+                // Create a list to store the city IDs and names
+                List<KeyValuePair<int, string>> cities = new List<KeyValuePair<int, string>>();
+
+                // Iterate over the rows in the DataTable and add the city information to the list
+                foreach (DataRow row in result.Rows)
+                {
+                    int id = Convert.ToInt32(row["Id"]);
+                    string cityName = row["City"].ToString(); // Use "City" not "Name"
+
+                    cities.Add(new KeyValuePair<int, string>(id, cityName));
+                }
+
+                return cities;
+            }
+            catch (Exception ex)
+            {
+                // Log or handle the error properly
+                Console.Error.WriteLine($"Error retrieving cities for state {stateId}: {ex}");
+                throw;
+            }
+        }
+
+        public List<KeyValuePair<int, string>> GetAllUserTypes()
+        {
+            try
+            {
+                string procedureName = "GetAllUserTypes";
+                // No parameters needed for this stored procedure.
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, null);
+
+                List<KeyValuePair<int, string>> userTypes = new List<KeyValuePair<int, string>>();
+
+                foreach (DataRow row in result.Rows)
+                {
+                    int id = Convert.ToInt32(row["Id"]);
+                    string userType = row["UserType"].ToString();
+
+                    userTypes.Add(new KeyValuePair<int, string>(id, userType));
+                }
+
+                return userTypes;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (use a proper logging framework like Serilog or NLog)
+                Console.Error.WriteLine($"Error retrieving user types: {ex}");
+                throw; // Re-throw to allow the controller to handle the error.
             }
         }
     }

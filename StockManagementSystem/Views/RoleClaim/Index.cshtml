@@ -1,5 +1,512 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿@model List<UserRole>
+@using Newtonsoft.Json
+
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-1"></div>
+        <div class="col-10">
+            <!-- Kendo TabStrip -->
+            <div id="RoleTabstrip">
+                <ul>
+                    <!-- Tab 1: List Roles -->
+                    <li>List Role</li>
+
+                    <!-- Tab 2: Add Role -->
+                    <li>Add Role</li>
+
+                    <!-- Tab 3: View Role -->
+                    <li class="view-Role-menu-item" style="display:none;">View Role</li>
+
+                    <!-- Tab 4: Edit Role -->
+                    <li class="edit-Role-menu-item" style="display:none;">Edit Role</li>
+                </ul>
+                <div>
+                    <!-- Tab 1: List Role -->
+                    <div id="listRole">
+                        <div id="RoleListContainer"></div>
+                        <ul id="RoleListContextMenu">
+                            <li data-action="view">View</li>
+                            <li data-action="edit">Edit</li>
+                            <li data-action="active">Active</li>
+                            <li data-action="inactive">Inactive</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <!-- Tab 2: Add Role -->
+                    <div id="addRole">
+                        <!-- Add Role form -->
+                        <form id="addRoleForm"></form>
+                    </div>
+                </div>
+                <div>
+                    <!-- Tab 3: View Role -->
+                    <div id="viewRole">
+                        <!-- Content will be dynamically loaded here -->
+                        <div id="viewRoleContent">
+                        </div>
+                        <div>
+                            <button id="okButton" class="k-form-submit k-button k-button-lg k-rounded-md k-button-solid k-button-solid-primary">Back</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <!-- Tab 4: Edit Role -->
+                    <div id="editRole">
+                        <form id="editRoleForm"></form>
+                        <!-- Edit Role form will be loaded here by jQuery -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-1"></div>
+</div>
+
+<style>
+    /* CSS for Add Role Page */
+    .claim-row {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap; /* Allow items to wrap to the next line */
+        margin-bottom: 15px; /* Space between rows of claims */
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+        .claim-row:last-child {
+            border-bottom: none;
+        }
+
+    .claim-switch-item {
+        display: flex;
+        align-items: center;
+        margin-right: 20px; /* Space between columns of claims */
+        margin-bottom: 10px; /* Spacing between each switch item */
+        width: calc(50% - 20px); /*  Occupy roughly half the row, adjust as needed */
+    }
+
+        .claim-switch-item label {
+            margin-right: 10px;
+            font-weight: bold;
+            display: block;
+            width: 200px; /* Fixed width for label (adjust as needed) */
+            vertical-align: middle;
+        }
+
+        .claim-switch-item .k-switch {
+            vertical-align: middle;
+            display: block;
+        }
+
+    .k-form-horizontal .k-form-field {
+        margin-bottom: 20px;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        var tabStrip = $("#RoleTabstrip").kendoTabStrip().data("kendoTabStrip");
+        tabStrip.select(0);
+
+        // Initialize Role List Grid
+        var roleList = $("#RoleListContainer").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/RoleClaim/GetAllRoles",
+                        dataType: "json",
+                        type: "GET"
+                    },
+                    parameterMap: function (options, operation) {
+                        if (operation !== "read" && options.models) {
+                            return kendo.stringify(options.models);
+                        }
+                        return options;
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "RoleId",
+                        fields: {
+                            RoleId: { from: "id", type: "number", editable: false },
+                            RoleName: { from: "name", type: "string", validation: { required: true } },
+                            RoleDescription: { from: "description", type: "string" },
+                            IsActive: { from: "isActive", type: "boolean" },
+                            LastUpdated: {
+                                from: "lastUpdated",
+                                type: "date",
+                                parse: function (value) {
+                                    if (value instanceof Date) {
+                                        return value;
+                                    }
+                                    return new Date(value);
+                                }
+                            }
+                        }
+                    }
+                },
+                pageSize: 20,
+                sort: { field: "RoleName", dir: "asc" }, // Added default sorting
+                filter: {
+                    field: "IsActive",
+                    value: true,
+                    operator: "eq"
+                }
+            },
+            sortable: true,
+            pageable: {
+                buttonCount: 1,
+                numeric: true,
+                pageSizes: [5, 10, 20, "all"],
+                previousNext: true,
+                refresh: true
+            },
+            filterable: true,
+            columns: [
+                {
+                    title: "Actions",
+                    template: '<span class="k-icon k-i-more-vertical actions-column" title="Actions"></span>',
+                    headerAttributes: {
+                        style: "text-align: center;"
+                    },
+                    attributes: {
+                        style: "text-align: center;"
+                    },
+                    width: "80px"
+                },
+                { field: "RoleId", hidden: true },
+                { field: "RoleName", title: "Role Name" },
+                { field: "RoleDescription", title: "Description" },
+                
+                { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
+                { field: "UpdatedBy", title: "UpdatedBy" },
+                {
+                    field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
+                    filterable: {
+                        ui: function (element) {
+                            element.kendoDateTimePicker({
+                                format: "MM/dd/yyyy hh:mm:ss tt",
+                                timeFormat: "hh:mm:ss tt"
+                            });
+                        }
+                    }
+                }
+            ],
+            dataBound: function (e) {
+                var grid = this;
+                var gridTable = e.sender.table;
+            },
+            filterMenuInit: function (e) {
+                if (e.field === "IsActive") {
+                    var filterMenu = e.container;
+                    var isActiveFilterLabels = filterMenu.find('input[name="filters[0].value"]').parent();
+                    if (isActiveFilterLabels.length > 0) {
+                        isActiveFilterLabels.each(function () {
+                            var $label = $(this);
+                            var labelText = $label.text();
+                            if (labelText.includes("is true")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Active");
+                            }
+                            else if (labelText.includes("is false")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Inactive");
+                            }
+                        });
+                    }
+                }
+            }
+        }).data("kendoGrid");
+
+
+        // Initialize Context Menu
+        $("#RoleListContextMenu").kendoContextMenu({
+            filter: ".actions-column",
+            open: function (e) {
+                var target = $(e.target);
+                var grid = $("#RoleListContainer").data("kendoGrid");
+                var row = target.closest("tr");
+                var dataItem = grid.dataItem(row);
+                var menu = this;
+
+                const handleMenuItem = (menuText, shouldShow) => {
+                    const menuItem = menu.element.find("li").filter(function () {
+                        return $(this).text() === menuText;
+                    });
+                    if (menuItem.length) {
+                        menuItem.toggle(shouldShow);
+                    }
+                };
+
+                handleMenuItem("Active", !dataItem.IsActive);
+                handleMenuItem("Inactive", dataItem.IsActive);
+            },
+            select: function (e) {
+                e.preventDefault(); // Prevent default action
+
+                var grid = $("#RoleListContainer").data("kendoGrid");
+                var action = $(e.item).data("action");
+                var row = $(e.target).closest("tr[data-uid]");
+                var dataItem = grid.dataItem(row);
+
+                if (action === "view") {
+                    showViewTab(dataItem);
+                } else if (action === "edit") {
+                    showEditTab(dataItem);
+                } else if (action === "active" || action === "inactive") {
+                    var isActive = (action === "active");
+                    setRoleStatus(dataItem.RoleId, isActive);
+                }
+            }
+        });
+
+        // Initialize Add Role Form
+        $("#addRoleForm").kendoForm({
+            size: 'large',
+            orientation: "Vertical",
+            validatable: {
+                validateOnBlur: true,
+                validationSummary: false
+            },
+            formData: {
+                RoleName: "",
+                RoleDescription: ""
+            },
+            items: [
+                { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
+                { field: "RoleDescription", label: "Role Description:" },
+                {
+                    field: "ClaimSwitches",
+                    label: "Claims:",
+                    editor: function (container, options) {
+                        $.ajax({
+                            url: "/Claim/GetAllClaims",
+                            type: "GET",
+                            dataType: "json",
+                            success: function (claims) {
+                                var claimRow = $('<div class="claim-row"></div>').appendTo(container);
+                                $.each(claims, function (i, claim) {
+                                    var claimDiv = $('<div class="claim-switch-item"></div>').appendTo(claimRow);
+                                    $('<label class="k-label">' + claim.name + '</label>').appendTo(claimDiv);
+                                    var switchElement = $('<input type="checkbox" data-claim-id="' + claim.id + '" />').appendTo(claimDiv);
+                                    switchElement.kendoSwitch();
+                                });
+                            }
+                        });
+                    }
+                }
+            ],
+            submit: function (e) {
+                e.preventDefault();
+                var selectedClaimIds = [];
+                $("#addRoleForm .claim-switch-item input[type='checkbox']").each(function () {
+                    var switchInstance = $(this).data("kendoSwitch");
+                    if (switchInstance && switchInstance.check()) {
+                        selectedClaimIds.push($(this).data("claim-id"));
+                    }
+                });
+                var claimIdsString = selectedClaimIds.join(",");
+                utility().makeAjaxRequest(
+                    '@Url.Action("AddRole", "RoleClaim")',
+                    'POST',
+                    {
+                        Name: e.model.RoleName,
+                        Description: e.model.RoleDescription,
+                        ClaimIds: claimIdsString
+                    },
+                    function (response) {
+                        if (response && response.isAdded) {
+                            roleList.dataSource.read();
+                            tabStrip.select(0);
+                        }
+                    },
+                    function (xhr, status, error) {
+                        alert("Error adding role: " + xhr.responseText);
+                    }
+                );
+            }
+        });
+
+        // Show View Tab
+        // Show View Tab
+        function showViewTab(dataItem) {
+            tabStrip.select(2);
+            $(".view-Role-menu-item").show();
+
+            // Load claims for the role
+            $.ajax({
+                url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
+                type: "GET",
+                dataType: "json",
+                success: function (roleClaims) {
+                    let claimNames = "";
+                    if (roleClaims && roleClaims.length > 0) {
+                        claimNames = roleClaims.map(claim => claim.name).join(', '); // Use .name (or correct claim name property)
+                    } else {
+                        claimNames = "No claims assigned to this role.";
+                    }
+
+                    // Construct the main HTML content with role details
+                    var viewContent = '<div class="container-fluid">';
+                    viewContent += '<dl class="row">';
+                    viewContent += '<dt class="col-sm-3">Role Name:</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
+                    viewContent += '<dt class="col-sm-3">Description:</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
+                    viewContent += '<dt class="col-sm-3">Status:</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
+                    viewContent += '<dt class="col-sm-3">Last Updated:</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
+                    viewContent += '<dt class="col-sm-3">Claims:</dt><dd class="col-sm-9">' + claimNames + '</dd>';
+                    viewContent += '</dl>';
+                    viewContent += '</div>';
+
+                    // Set the content of the viewRoleContent element
+                    $("#viewRoleContent").html(viewContent);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching claims:", error);
+                    $("#viewRoleContent").html("<p>Error loading claims.</p>");
+                }
+            });
+
+            $("#okButton").off("click").on("click", function () {
+                tabStrip.select(0);
+                $(".view-Role-menu-item").hide();
+            });
+        }
+
+        // Show Edit Tab
+        function showEditTab(dataItem) {
+            tabStrip.select(3);
+            $(".edit-Role-menu-item").show();
+            $("#editRoleForm").empty();
+
+            $("#editRoleForm").kendoForm({
+                size: 'large',
+                orientation: "Vertical",
+                validatable: {
+                    validateOnBlur: true,
+                    validationSummary: false
+                },
+                formData: {
+                    RoleId: dataItem.RoleId,
+                    RoleName: dataItem.RoleName,
+                    RoleDescription: dataItem.RoleDescription,
+                    IsActive: dataItem.IsActive
+                },
+                items: [
+                    {
+                        field: "RoleId",
+                        label: "",
+                        editor: function (container, options) {
+                            $('<input type="hidden" id="' + options.field + '" name="' + options.field + '" data-bind="value:' + options.field + '"/>').appendTo(container);
+                        }
+                    },
+                    { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
+                    { field: "RoleDescription", label: "Role Description:" },
+                    {
+                        field: "IsActive",
+                        label: "Is Active:",
+                        editor: function (container, options) {
+                            var switchElement = $('<input type="checkbox" id="IsActiveSwitch" name="IsActiveSwitch" data-bind="checked:IsActive"/>')
+                                .appendTo(container)
+                                .kendoSwitch({
+                                    //checked: options.model.IsActive,  //This value is bind using data-bind
+                                }).data("kendoSwitch");
+                        }
+                    },
+                    {
+                        field: "ClaimSwitches",
+                        label: "Claims:",
+                        editor: function (container, options) {
+                            container.empty();
+                            $.ajax({
+                                url: "/Claim/GetAllClaims",
+                                type: "GET",
+                                dataType: "json",
+                                success: function (allClaims) {
+                                    $.ajax({
+                                        url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
+                                        type: "GET",
+                                        dataType: "json",
+                                        success: function (roleClaims) {
+                                            var assignedClaimIds = roleClaims.map(function (rc) { return rc.claimId; });
+                                            var claimRow = $('<div class="claim-row"></div>').appendTo(container); // Create the row
+
+                                            $.each(allClaims, function (i, claim) {
+                                                var claimDiv = $('<div class="claim-switch-item"></div>').appendTo(claimRow);
+                                                $('<label class="k-label">' + claim.name + '</label>').appendTo(claimDiv);
+                                                var switchElement = $('<input type="checkbox" data-claim-id="' + claim.id + '" />').appendTo(claimDiv);
+                                                var isChecked = assignedClaimIds.indexOf(claim.id) !== -1;
+                                                switchElement.kendoSwitch({
+                                                    checked: isChecked
+                                                });
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    }
+                ],
+                submit: function (e) {
+                    e.preventDefault();
+                    var selectedClaimIds = [];
+                    $("#editRoleForm .claim-switch-item input[type='checkbox']").each(function () {
+                        var switchInstance = $(this).data("kendoSwitch");
+                        if (switchInstance && switchInstance.check()) {
+                            selectedClaimIds.push($(this).data("claim-id"));
+                        }
+                    });
+                    var claimIdsString = selectedClaimIds.join(",");
+                    utility().makeAjaxRequest(
+                        '@Url.Action("EditRole", "RoleClaim")',
+                        'POST',
+                        { id: e.model.RoleId, name: e.model.RoleName, description: e.model.RoleDescription, isActive: e.model.IsActive, claimIds: claimIdsString },
+                        function (response) {
+                            if (response && response.isUpdated) {
+                                window.location.href = '@Url.Action("Index", "RoleClaim")'; // Redirect
+                            }
+                        },
+                        function (xhr, status, error) {
+                            alert("Error updating role: " + xhr.responseText);
+                            $(".edit-Role-menu-item").hide();
+                        }
+                    );
+                }
+            });
+
+            kendo.bind($("#editRoleForm"), dataItem); // Bind the dataItem to the form
+
+        }
+
+        // Set Role Status
+        function setRoleStatus(roleId, isActive) {
+            utility().makeAjaxRequest(
+                '@Url.Action("SetRoleStatus", "RoleClaim")',
+                'POST',
+                { roleId: roleId, isActive: isActive },
+                function (response) {
+                    // Success callback
+                    if (response && response.success) {
+                        // Find the item in the data source and update it
+                        var grid = $("#RoleListContainer").data("kendoGrid");
+                        var dataSource = grid.dataSource;
+                        //var model = dataSource.get(roleId); // Assuming roleId is the unique ID
+
+                        //if (model) {
+                        //   model.set("IsActive", isActive); // Update the IsActive property
+                        //}
+                        dataSource.read(); // Refresh the entire grid data
+                    } else {
+                        alert("Failed to update role status.");  // Handle failure case
+                    }
+                },
+                function (xhr, status, error) {
+                    console.error("Error changing role status:", error);
+                    alert("Error changing role status: " + xhr.responseText);
+                }
+            );
+        }
+    });
+</script>

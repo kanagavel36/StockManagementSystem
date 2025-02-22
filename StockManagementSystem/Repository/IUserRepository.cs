@@ -8,5 +8,9 @@ namespace StockManagementSystem.Repository
         public void SetUserStatus(int UserId);
         public int AddUser(User User);
         public User GetUserById(int UserId);
+        List<KeyValuePair<int, string>> GetAllUserTypes();
+        List<KeyValuePair<int, string>> GetCitiesByStateId(int stateId);
+        List<KeyValuePair<int, string>> GetStatesByCountryId(int countryId);
+        List<KeyValuePair<int, string>> GetAllCountries();
     }
 }

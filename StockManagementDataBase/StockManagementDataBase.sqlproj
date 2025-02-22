@@ -78,5 +78,15 @@
     <Build Include="Stored Procedure\SetUserStatus.sql" />
     <Build Include="Stored Procedure\AddUser.sql" />
     <Build Include="Stored Procedure\GetUserById.sql" />
+    <Build Include="Stored Procedure\GetAllCountries.sql" />
+    <Build Include="Stored Procedure\GetStatesByCountryId.sql" />
+    <Build Include="Stored Procedure\GetCitiesByStateId.sql" />
+    <Build Include="Stored Procedure\GetAllUserTypes.sql" />
+    <Build Include="Stored Procedure\AddRole.sql" />
+    <Build Include="Stored Procedure\GetAllRoles.sql" />
+    <Build Include="Stored Procedure\SetRoleStatus.sql" />
+    <Build Include="Stored Procedure\EditClaim.sql" />
+    <Build Include="Stored Procedure\EditRole.sql" />
+    <Build Include="Stored Procedure\GetClaimIdsForRole.sql" />
   </ItemGroup>
 </Project>

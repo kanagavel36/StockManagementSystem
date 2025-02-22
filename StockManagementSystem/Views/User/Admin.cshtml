@@ -212,9 +212,7 @@
                     { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
                     { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
                     { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
-                    { field: "Address", 
-                    label: "Address",
-                              },
+                  
                     {
                         field: "UserTypeId",
                         label: "User Type",
@@ -224,11 +222,14 @@
                                 .kendoDropDownList({
                                     dataTextField: "text",
                                     dataValueField: "value",
-                                    dataSource: [
-                                        { text: "Admin", value: 1 },
-                                        { text: "Employee", value: 2 },
-                                        { text: "Customer", value: 3 }
-                                    ],
+                                    dataSource: {
+                                        transport: {
+                                            read: {
+                                                url: '@Url.Action("GetUserTypes", "User")',
+                                                dataType: "json"
+                                            }
+                                        }
+                                    },
                                 });
                         }
                     }

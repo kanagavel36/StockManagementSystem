@@ -1,0 +1,5 @@
+﻿CREATE PROCEDURE GetAllRoles
+AS
+BEGIN
+   SELECT *FROM [Role];
+END;

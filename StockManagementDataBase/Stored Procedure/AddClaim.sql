@@ -4,7 +4,7 @@
 AS
 BEGIN
     -- Check if a claim with the same Name and Description already exists
-    IF EXISTS (SELECT 1 FROM Claim WHERE Name = @Name AND Description = @Description)
+    IF EXISTS (SELECT 1 FROM Claim WHERE Name = @Name)
     BEGIN
         -- If exists, return -1
         SELECT -1 AS ClaimId;

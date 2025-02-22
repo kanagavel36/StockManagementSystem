@@ -23,31 +23,34 @@ namespace StockManagementSystem.Controllers
         {
             return View();
         }
-        
+
         [HttpGet]
-        public List<Claim> GetAllClaims()
+        public IActionResult GetAllClaims()
         {
             try
             {
-                return _roleClaimRepository.GetAllClaims();
+                var claims = _roleClaimRepository.GetAllClaims();
+                return Ok(claims);  // Return an OkObjectResult with the claims
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in GetAllClaims");
-                return new List<Claim>();
+                return StatusCode(500, new { Message = "Failed to retrieve claims." }); // Return 500 on error.
             }
         }
 
         [HttpPost]
-        public void SetClaimStatus(int ClaimId)
+        public IActionResult SetClaimStatus(int claimId)
         {
             try
             {
-                _roleClaimRepository.SetClaimStatus(ClaimId);
+                _roleClaimRepository.SetClaimStatus(claimId);
+                return Ok(new { Message = "Claim status updated successfully." }); // Return success.
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in SetClaimStatus");
+                return StatusCode(500, new { Message = "Failed to update claim status." });  // Return 500 on error.
             }
         }
 
@@ -56,7 +59,7 @@ namespace StockManagementSystem.Controllers
         {
             if (claim == null)
             {
-                return BadRequest(new { IsAdded = false, Message = "Request payload is empty." });
+                return BadRequest(new { isAdded = false, message = "Request payload is empty." });
             }
             try
             {
@@ -64,27 +67,70 @@ namespace StockManagementSystem.Controllers
 
                 return claimId switch
                 {
-                    -1 => BadRequest(new { IsAdded = false, Message = "Claim already exists" }),
-                    <= 0 => BadRequest(new { IsAdded = false, Message = "Claim added failed" }),
-                    _ => Ok(new { IsAdded = true, Message = "Claim added successfully" })
+                    -1 => BadRequest(new { isAdded = false, message = "Claim already exists" }),
+                    <= 0 => BadRequest(new { isAdded = false, message = "Claim added failed" }),
+                    _ => Ok(new { isAdded = true, message = "Claim added successfully" })
                 };
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in AddClaim");
-                return StatusCode(500, new { IsAdded = false, Message = "Claim added failed" });
+                return StatusCode(500, new { isAdded = false, message = "Claim added failed" });
             }
         }
-        public Claim GetClaimById(int claimId)
+
+        [HttpGet]
+        public IActionResult GetClaimById(int claimId)
         {
             try
             {
-                return _roleClaimRepository.GetClaimById(claimId);
+                var claim = _roleClaimRepository.GetClaimById(claimId);
+                if (claim == null)
+                {
+                    return NotFound(new { message = "Claim not found." }); // Return 404 if not found.
+                }
+                return Ok(claim); // Return the claim.
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in GetClaimById");
-                return new Claim();
+                return StatusCode(500, new { message = "Failed to retrieve claim." }); // Return 500 on error.
+            }
+        }
+
+        [HttpPost]
+        public IActionResult EditClaim(Claim claim)
+        {
+            if (claim == null)
+            {
+                return BadRequest(new { isUpdated = false, message = "Claim data is invalid." });
+            }
+
+            try
+            {
+                int result = _roleClaimRepository.EditClaim(claim);
+
+                if (result > 0)
+                {
+                    return Ok(new { isUpdated = true, message = "Claim updated successfully", ClaimId = claim.Id }); // Return success.
+                }
+                else if (result == -1)
+                {
+                    return NotFound(new { isUpdated = false, message = "Claim not found" });  // Return 404 if not found.
+                }
+                else if (result == -2)
+                {
+                    return BadRequest(new { isUpdated = false, message = "Claim Name Already Exists" }); // Return 400 if name exists.
+                }
+                else
+                {
+                    return StatusCode(500, new { isUpdated = false, message = "Failed to update claim." });  // Return 500 on error.
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error occurred in EditClaim");
+                return StatusCode(500, new { isUpdated = false, message = "Failed to update claim." }); // Return 500 on error.
             }
         }
     }
