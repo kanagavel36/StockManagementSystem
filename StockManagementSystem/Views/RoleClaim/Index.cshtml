@@ -147,7 +147,7 @@
                     }
                 },
                 pageSize: 20,
-                sort: { field: "RoleName", dir: "asc" }, // Added default sorting
+           
                 filter: {
                     field: "IsActive",
                     value: true,
@@ -178,7 +178,7 @@
                 { field: "RoleId", hidden: true },
                 { field: "RoleName", title: "Role Name" },
                 { field: "RoleDescription", title: "Description" },
-                
+
                 { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
                 { field: "UpdatedBy", title: "UpdatedBy" },
                 {
@@ -331,40 +331,64 @@
         });
 
         // Show View Tab
-        // Show View Tab
         function showViewTab(dataItem) {
             tabStrip.select(2);
             $(".view-Role-menu-item").show();
-
+            $(".edit-Role-menu-item").hide(); //Hide Edit menu item
             // Load claims for the role
             $.ajax({
                 url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
                 type: "GET",
                 dataType: "json",
                 success: function (roleClaims) {
-                    let claimNames = "";
-                    if (roleClaims && roleClaims.length > 0) {
-                        claimNames = roleClaims.map(claim => claim.name).join(', '); // Use .name (or correct claim name property)
-                    } else {
-                        claimNames = "No claims assigned to this role.";
-                    }
+                    // Fetch ALL claims to display them and show which are active for this role
+                    $.ajax({
+                        url: "/Claim/GetAllClaims",
+                        type: "GET",
+                        dataType: "json",
+                        success: function (allClaims) {
+                            var viewContent = '<div class="container-fluid">';
+                            viewContent += '<dl class="row">';
+                            viewContent += '<dt class="col-sm-3">Role Name:</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Description:</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Status:</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Last Updated:</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Claims:</dt><dd class="col-sm-9">';
 
-                    // Construct the main HTML content with role details
-                    var viewContent = '<div class="container-fluid">';
-                    viewContent += '<dl class="row">';
-                    viewContent += '<dt class="col-sm-3">Role Name:</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
-                    viewContent += '<dt class="col-sm-3">Description:</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
-                    viewContent += '<dt class="col-sm-3">Status:</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
-                    viewContent += '<dt class="col-sm-3">Last Updated:</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
-                    viewContent += '<dt class="col-sm-3">Claims:</dt><dd class="col-sm-9">' + claimNames + '</dd>';
-                    viewContent += '</dl>';
-                    viewContent += '</div>';
+                            viewContent += '<div class="claim-row">'; // Start the claim row
+                            $.each(allClaims, function (i, claim) {
+                                var claimDiv = $('<div class="claim-switch-item"></div>');
+                                $('<label class="k-label">' + claim.name + '</label>').appendTo(claimDiv); // Assuming 'name' is the correct claim name property
 
-                    // Set the content of the viewRoleContent element
-                    $("#viewRoleContent").html(viewContent);
+                                var isClaimAssigned = roleClaims.some(rc => rc.claimId === claim.id); // Check if claim is assigned
+
+                                var switchElement = $('<input type="checkbox" data-claim-id="' + claim.id + '" disabled />'); // Disabled switch
+                                switchElement.appendTo(claimDiv);
+
+                                // Create a kendoSwitch and set it as checked/unchecked, then disable it
+                                switchElement.kendoSwitch({
+                                    checked: isClaimAssigned,
+                                    enable: false // set it to disabled.
+
+                                });
+                                viewContent += claimDiv[0].outerHTML; // Append claimDiv HTML to viewContent
+
+                            });
+                            viewContent += '</div>'; // Close claim-row
+                            viewContent += '</dd>';
+                            viewContent += '</dl>';
+                            viewContent += '</div>';
+
+                            $("#viewRoleContent").html(viewContent);
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Error fetching all claims:", error);
+                            $("#viewRoleContent").html("<p>Error loading claims.</p>");
+                        }
+                    });
                 },
                 error: function (xhr, status, error) {
-                    console.error("Error fetching claims:", error);
+                    console.error("Error fetching claims for role:", error);
                     $("#viewRoleContent").html("<p>Error loading claims.</p>");
                 }
             });
@@ -379,6 +403,8 @@
         function showEditTab(dataItem) {
             tabStrip.select(3);
             $(".edit-Role-menu-item").show();
+            $(".view-Role-menu-item").hide(); //Hide View menu item
+
             $("#editRoleForm").empty();
 
             $("#editRoleForm").kendoForm({
@@ -465,7 +491,10 @@
                         { id: e.model.RoleId, name: e.model.RoleName, description: e.model.RoleDescription, isActive: e.model.IsActive, claimIds: claimIdsString },
                         function (response) {
                             if (response && response.isUpdated) {
-                                window.location.href = '@Url.Action("Index", "RoleClaim")'; // Redirect
+                                roleList.dataSource.read(); //Refresh Grid
+
+                                tabStrip.select(0); //Return to List Grid
+                                $(".edit-Role-menu-item").hide();//Hide edit Menu item
                             }
                         },
                         function (xhr, status, error) {
