@@ -152,8 +152,23 @@ namespace StockManagementSystem.Repository
         new SqlParameter("@Description", SqlDbType.VarChar) { Value = role.Description ?? (object)DBNull.Value },
         new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = claimIds ?? (object)DBNull.Value }
             ];
-            return _sqlConnect.ExecuteStoredProcedureNonQuery("AddRole", parameters);
 
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("AddRole", parameters);
+
+            if (result != null && result.Rows.Count > 0)
+            {
+                // Extract the RoleId from the DataTable
+                DataRow row = result.Rows[0];
+                int roleId = Utility.NullToInt(row["RoleId"]); // Assuming "RoleId" is the column name
+
+                return roleId;
+            }
+            else
+            {
+                // Handle the case where the stored procedure didn't return a result set
+                // This could indicate an error in the stored procedure
+                return -2; // Or another appropriate error code
+            }
         }
 
         public bool EditRole(int id, string name, string description, bool isActive, string claimIds)

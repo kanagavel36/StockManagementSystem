@@ -311,5 +311,120 @@ SELECT * FROM Master_StockStatusType;
 
 
 
+-----------------------------------------------------------------------------
+-- Inserting 10 countries into the country_master table
+INSERT INTO country_master (country) VALUES
+('United States'),
+('China'),
+('Japan'),
+('Germany'),
+('India'),
+('United Kingdom'),
+('France'),
+('Italy'),
+('Canada'),
+('Brazil');
+
+
+----------------------------------------------------------------------------------------
+-- **Important:** Make sure you have already executed the INSERT statement for `country_master`
+-- from the previous response.
+
+-- Also, make sure you TRUNCATE or DELETE FROM state_master before running this if you ran the previous version
+
+-- Inserting ALL states into state_master for each country (as completely as possible)
+
+-- United States (countryId = 1)
+INSERT INTO state_master (State, countryId) VALUES
+('Alabama', 1), ('Alaska', 1), ('Arizona', 1), ('Arkansas', 1), ('California', 1),
+('Colorado', 1), ('Connecticut', 1), ('Delaware', 1), ('Florida', 1), ('Georgia', 1),
+('Hawaii', 1), ('Idaho', 1), ('Illinois', 1), ('Indiana', 1), ('Iowa', 1),
+('Kansas', 1), ('Kentucky', 1), ('Louisiana', 1), ('Maine', 1), ('Maryland', 1),
+('Massachusetts', 1), ('Michigan', 1), ('Minnesota', 1), ('Mississippi', 1), ('Missouri', 1),
+('Montana', 1), ('Nebraska', 1), ('Nevada', 1), ('New Hampshire', 1), ('New Jersey', 1),
+('New Mexico', 1), ('New York', 1), ('North Carolina', 1), ('North Dakota', 1), ('Ohio', 1),
+('Oklahoma', 1), ('Oregon', 1), ('Pennsylvania', 1), ('Rhode Island', 1), ('South Carolina', 1),
+('South Dakota', 1), ('Tennessee', 1), ('Texas', 1), ('Utah', 1), ('Vermont', 1),
+('Virginia', 1), ('Washington', 1), ('West Virginia', 1), ('Wisconsin', 1), ('Wyoming', 1);
+
+-- China (countryId = 2) (Provinces, Autonomous Regions, Municipalities, Special Administrative Regions)
+INSERT INTO state_master (State, countryId) VALUES
+('Anhui', 2), ('Beijing', 2), ('Chongqing', 2), ('Fujian', 2), ('Gansu', 2),
+('Guangdong', 2), ('Guangxi', 2), ('Guizhou', 2), ('Hainan', 2), ('Hebei', 2),
+('Heilongjiang', 2), ('Henan', 2), ('Hong Kong', 2), ('Hubei', 2), ('Hunan', 2),
+('Inner Mongolia', 2), ('Jiangsu', 2), ('Jiangxi', 2), ('Jilin', 2), ('Liaoning', 2),
+('Macau', 2), ('Ningxia', 2), ('Qinghai', 2), ('Shaanxi', 2), ('Shandong', 2),
+('Shanghai', 2), ('Shanxi', 2), ('Sichuan', 2), ('Taiwan', 2), ('Tianjin', 2),
+('Tibet', 2), ('Xinjiang', 2), ('Yunnan', 2), ('Zhejiang', 2);
+
+-- Japan (countryId = 3) (Prefectures)
+INSERT INTO state_master (State, countryId) VALUES
+('Aichi', 3), ('Akita', 3), ('Aomori', 3), ('Chiba', 3), ('Ehime', 3),
+('Fukui', 3), ('Fukuoka', 3), ('Fukushima', 3), ('Gifu', 3), ('Gunma', 3),
+('Hiroshima', 3), ('Hokkaido', 3), ('Hyogo', 3), ('Ibaraki', 3), ('Ishikawa', 3),
+('Iwate', 3), ('Kagawa', 3), ('Kagoshima', 3), ('Kanagawa', 3), ('Kochi', 3),
+('Kumamoto', 3), ('Kyoto', 3), ('Mie', 3), ('Miyagi', 3), ('Miyazaki', 3),
+('Nagano', 3), ('Nagasaki', 3), ('Nara', 3), ('Niigata', 3), ('Oita', 3),
+('Okayama', 3), ('Okinawa', 3), ('Osaka', 3), ('Saga', 3), ('Saitama', 3),
+('Shiga', 3), ('Shimane', 3), ('Shizuoka', 3), ('Tochigi', 3), ('Tokushima', 3),
+('Tokyo', 3), ('Tottori', 3), ('Toyama', 3), ('Wakayama', 3), ('Yamagata', 3),
+('Yamaguchi', 3), ('Yamanashi', 3);
+
+-- Germany (countryId = 4) (Länder - States)
+INSERT INTO state_master (State, countryId) VALUES
+('Baden-Württemberg', 4), ('Bavaria', 4), ('Berlin', 4), ('Brandenburg', 4),
+('Bremen', 4), ('Hamburg', 4), ('Hesse', 4), ('Lower Saxony', 4),
+('Mecklenburg-Vorpommern', 4), ('North Rhine-Westphalia', 4), ('Rhineland-Palatinate', 4),
+('Saarland', 4), ('Saxony', 4), ('Saxony-Anhalt', 4), ('Schleswig-Holstein', 4),
+('Thuringia', 4);
+
+-- India (countryId = 5) (States and Union Territories)
+INSERT INTO state_master (State, countryId) VALUES
+('Andhra Pradesh', 5), ('Arunachal Pradesh', 5), ('Assam', 5), ('Bihar', 5),
+('Chhattisgarh', 5), ('Goa', 5), ('Gujarat', 5), ('Haryana', 5), ('Himachal Pradesh', 5),
+('Jharkhand', 5), ('Karnataka', 5), ('Kerala', 5), ('Madhya Pradesh', 5),
+('Maharashtra', 5), ('Manipur', 5), ('Meghalaya', 5), ('Mizoram', 5), ('Nagaland', 5),
+('Odisha', 5), ('Punjab', 5), ('Rajasthan', 5), ('Sikkim', 5), ('Tamil Nadu', 5),
+('Telangana', 5), ('Tripura', 5), ('Uttar Pradesh', 5), ('Uttarakhand', 5),
+('West Bengal', 5), ('Andaman and Nicobar Islands', 5), ('Chandigarh', 5),
+('Dadra and Nagar Haveli and Daman and Diu', 5), ('Delhi', 5), ('Jammu and Kashmir', 5),
+('Ladakh', 5), ('Lakshadweep', 5), ('Puducherry', 5);
+
+-- United Kingdom (countryId = 6) (Constituent Countries)
+INSERT INTO state_master (State, countryId) VALUES
+('England', 6), ('Scotland', 6), ('Wales', 6), ('Northern Ireland', 6);
+
+-- France (countryId = 7) (Regions)
+INSERT INTO state_master (State, countryId) VALUES
+('Auvergne-Rhône-Alpes', 7), ('Bourgogne-Franche-Comté', 7), ('Bretagne', 7),
+('Centre-Val de Loire', 7), ('Corse', 7), ('Grand Est', 7), ('Hauts-de-France', 7),
+('Île-de-France', 7), ('Normandie', 7), ('Nouvelle-Aquitaine', 7), ('Occitanie', 7),
+('Pays de la Loire', 7), ('Provence-Alpes-Côte d''Azur', 7); -- Corrected escaping
+
+-- Italy (countryId = 8) (Regions)
+INSERT INTO state_master (State, countryId) VALUES
+('Abruzzo', 8), ('Aosta Valley', 8), ('Apulia', 8), ('Basilicata', 8),
+('Calabria', 8), ('Campania', 8), ('Emilia-Romagna', 8), ('Friuli Venezia Giulia', 8),
+('Lazio', 8), ('Liguria', 8), ('Lombardy', 8), ('Marche', 8), ('Molise', 8),
+('Piedmont', 8), ('Sardinia', 8), ('Sicily', 8), ('Tuscany', 8), ('Trentino-Alto Adige/Südtirol', 8),
+('Umbria', 8), ('Veneto', 8);
+
+-- Canada (countryId = 9) (Provinces and Territories)
+INSERT INTO state_master (State, countryId) VALUES
+('Alberta', 9), ('British Columbia', 9), ('Manitoba', 9), ('New Brunswick', 9),
+('Newfoundland and Labrador', 9), ('Nova Scotia', 9), ('Ontario', 9),
+('Prince Edward Island', 9), ('Quebec', 9), ('Saskatchewan', 9),
+('Northwest Territories', 9), ('Nunavut', 9), ('Yukon', 9);
+
+-- Brazil (countryId = 10) (States)
+INSERT INTO state_master (State, countryId) VALUES
+('Acre', 10), ('Alagoas', 10), ('Amapá', 10), ('Amazonas', 10), ('Bahia', 10),
+('Ceará', 10), ('Distrito Federal', 10), ('Espírito Santo', 10), ('Goiás', 10),
+('Maranhão', 10), ('Mato Grosso', 10), ('Mato Grosso do Sul', 10), ('Minas Gerais', 10),
+('Pará', 10), ('Paraíba', 10), ('Paraná', 10), ('Pernambuco', 10), ('Piauí', 10),
+('Rio de Janeiro', 10), ('Rio Grande do Norte', 10), ('Rio Grande do Sul', 10),
+('Rondônia', 10), ('Roraima', 10), ('Santa Catarina', 10), ('São Paulo', 10),
+('Sergipe', 10), ('Tocantins', 10);
+
 
 
