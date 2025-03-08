@@ -2,6 +2,7 @@
     @CountryId INT
 AS
 BEGIN
+    SET NOCOUNT ON;
     SELECT Id, State
     FROM state_master
     WHERE countryId = @CountryId

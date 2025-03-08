@@ -5,13 +5,14 @@ using StockManagementSystem.Models;
 using System.Data;
 using User = StockManagementSystem.Models.User;
 
-namespace StockManagementSystem.Repository         
+namespace StockManagementSystem.Repository
 {
-    public class UserRepository: IUserRepository
+    public class UserRepository : IUserRepository
     {
         private readonly ISQLConnect _sqlConnect;
-        public UserRepository(ISQLConnect sqlConnect) {
-        _sqlConnect = sqlConnect;
+        public UserRepository(ISQLConnect sqlConnect)
+        {
+            _sqlConnect = sqlConnect;
         }
         public List<User> GetAllUser(string userType)
         {
@@ -29,32 +30,32 @@ namespace StockManagementSystem.Repository
                     var user = new User
                     {
                         Id = Utility.NullToInt(row["Id"]),  // Assuming Id is the User's primary key
-                        Name =Utility.NullToString(row["Name"]),
+                        Name = Utility.NullToString(row["Name"]),
                         MobileNumber = Utility.NullToString(row["MobileNumber"]),
                         Email = Utility.NullToString(row["Email"]),
                         //Salary = Utility.NullToDecimal(row["Salary"]),
                         UserTypeId = Utility.NullToInt(row["UserTypeId"]),
-                       // PreferenceId = Utility.NullToInt(row["PreferenceId"]),
-                       // AddressId = Utility.NullToInt(row["AddressId"]),
-                       // UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
+                        // PreferenceId = Utility.NullToInt(row["PreferenceId"]),
+                        // AddressId = Utility.NullToInt(row["AddressId"]),
+                        // UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
                         UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
                         //Password = Utility.NullToString(row["Password"]),
                         IsActive = Utility.NullToBool(row["IsActive"])
                     };
                     users.Add(user);
                 }
-    switch (userType.ToLower())
-        {
-            case "admin":
-                return users.Where(u => u.UserTypeId == 1).ToList();
-            case "employee":
-                return users.Where(u => u.UserTypeId == 2).ToList();
-            case "customer":
-                return users.Where(u => u.UserTypeId == 3).ToList();
-            default:
-                return users;
-        }
-      // Return the list of users
+                switch (userType.ToLower())
+                {
+                    case "admin":
+                        return users.Where(u => u.UserTypeId == 1).ToList();
+                    case "employee":
+                        return users.Where(u => u.UserTypeId == 2).ToList();
+                    case "customer":
+                        return users.Where(u => u.UserTypeId == 3).ToList();
+                    default:
+                        return users;
+                }
+                // Return the list of users
             }
             catch (Exception ex)
             {
@@ -79,7 +80,7 @@ namespace StockManagementSystem.Repository
                      new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
                        new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email?? (object)DBNull.Value },
                       new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
-                      
+
                 ];
                 return _sqlConnect.ExecuteStoredProcedureNonQuery("AddUser", parameters);
             }
@@ -126,7 +127,7 @@ namespace StockManagementSystem.Repository
             {
                 // Log or handle the error
                 throw new Exception("Error retrieving User by ID", ex);
-            } 
+            }
         }
         public List<KeyValuePair<int, string>> GetAllCountries()
         {

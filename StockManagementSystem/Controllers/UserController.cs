@@ -7,6 +7,8 @@ using StockManagementSystem.StockException;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
 using StockManagementSystem.Repository; // Add this using statement
+using System.Collections.Generic;
+using System.Linq;
 
 
 namespace StockManagementSystem.Controllers
@@ -23,12 +25,12 @@ namespace StockManagementSystem.Controllers
             _userRepository = UserRepository;
         }
         [HttpGet]
-            public IActionResult Index()
+        public IActionResult Index()
         {
             return View();
         }
-        
-            #region AboutPage
+
+        #region AboutPage
         [HttpGet]
         [Route("Admin")]
         public IActionResult Admin()
@@ -218,7 +220,7 @@ namespace StockManagementSystem.Controllers
         {
             try
             {
-               var a = _userRepository.GetAllUser(type);
+                var a = _userRepository.GetAllUser(type);
                 return a;
             }
             catch (Exception ex)
@@ -277,24 +279,50 @@ namespace StockManagementSystem.Controllers
                 return new User();
             }
         }
+
+
         [HttpGet]
-        public ActionResult<IEnumerable<KeyValuePair<int, string>>> GetCountries()
+        public ActionResult<IEnumerable<object>> GetStates(int? countryId)
         {
-            var countries = _userRepository.GetAllCountries();
-            return Ok(countries);
+            if (!countryId.HasValue)
+            {
+                return Ok(new List<object>()); // Return an empty list if countryId is null
+            }
+
+            try
+            {
+                var states = _userRepository.GetStatesByCountryId(countryId.Value)
+                    .Select(s => new { text = s.Value, value = s.Key }); // Project to { text, value }
+
+                return Ok(states);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, $"Error in GetStates for countryId {countryId}");
+                return StatusCode(500, "An error occurred while retrieving states.");
+            }
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<KeyValuePair<int, string>>> GetStates(int countryId)
+        public ActionResult<IEnumerable<object>> GetCities(int? stateId)
         {
-            var states = _userRepository.GetStatesByCountryId(countryId);
-            return Ok(states);
-        }
-        [HttpGet]
-        public ActionResult<IEnumerable<KeyValuePair<int, string>>> GetCities(int stateId)
-        {
-            var cities = _userRepository.GetCitiesByStateId(stateId);
-            return Ok(cities);
+            if (!stateId.HasValue)
+            {
+                return Ok(new List<object>()); // Return an empty list if stateId is null
+            }
+
+            try
+            {
+                var cities = _userRepository.GetCitiesByStateId(stateId.Value)
+                    .Select(c => new { text = c.Value, value = c.Key }); // Project to { text, value }
+
+                return Ok(cities);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, $"Error in GetCities for stateId {stateId}");
+                return StatusCode(500, "An error occurred while retrieving cities.");
+            }
         }
         [HttpGet]
         public IActionResult GetUserTypes()
@@ -305,6 +333,26 @@ namespace StockManagementSystem.Controllers
 
                 // Convert to a format Kendo UI expects (an array of objects with text/value properties)
                 var result = userTypes.Select(ut => new { text = ut.Value, value = ut.Key }).ToList();
+
+
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception properly
+                Console.Error.WriteLine($"Error in UserController.GetUserTypes: {ex}");
+                return StatusCode(500, "An error occurred while retrieving user types."); // Return a 500 error
+            }
+        }
+        [HttpGet]
+        public IActionResult GetCountries()
+        {
+            try
+            {
+                List<KeyValuePair<int, string>> countries = _userRepository.GetAllCountries();
+
+                // Convert to a format Kendo UI expects (an array of objects with text/value properties)
+                var result = countries.Select(ut => new { text = ut.Value, value = ut.Key }).ToList();
 
 
                 return Json(result);

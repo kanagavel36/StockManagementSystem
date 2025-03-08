@@ -1,274 +1,404 @@
-﻿    @model List<User>
-    @using Newtonsoft.Json
+﻿@model List<User>
+@using Newtonsoft.Json
 
-    <div class="container-fluid">
-        <div class="row mt-3">
-            <div class="col-1"></div>
-            <div class="col-10">
-                <div id="userTabstrip">
-                    <ul>
-                        <li>User List</li>
-                        <li>Add User</li>
-                        <li class="edit-user-menu-item" style="display:none;">Edit User</li>
-                    </ul>
-                    <div>
-                        <div id="listUser">
-                            <div id="userListContainer"></div>
-                            <ul id="userListContextMenu">
-                                <li data-action="view">View</li>
-                                <li data-action="edit">Edit</li>
-                                <li data-action="active">Active</li>
-                                <li data-action="inactive">InActive</li>
-                            </ul>
-                        </div>
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-1"></div>
+        <div class="col-10">
+            <div id="userTabstrip">
+                <ul>
+                    <li>User List</li>
+                    <li>Add User</li>
+                    <li class="edit-user-menu-item" style="display:none;">Edit User</li>
+                </ul>
+                <div>
+                    <div id="listUser">
+                        <div id="userListContainer"></div>
+                        <ul id="userListContextMenu">
+                            <li data-action="view">View</li>
+                            <li data-action="edit">Edit</li>
+                            <li data-action="active">Active</li>
+                            <li data-action="inactive">InActive</li>
+                        </ul>
                     </div>
-                    <div>
-                        <div id="addUser">
-                            <form id="addUserForm"></form>
-                        </div>
+                </div>
+                <div>
+                    <div id="addUser">
+                        <form id="addUserForm"></form>
                     </div>
-                    <div>
-                        <div id="editUser">
-                            <form id="editUserForm"></form>
-                        </div>
+                </div>
+                <div>
+                    <div id="editUser">
+                        <form id="editUserForm"></form>
                     </div>
                 </div>
             </div>
-            <div class="col-1"></div>
         </div>
+        <div class="col-1"></div>
     </div>
+</div>
 
-    <script>
-        $(document).ready(function () {
-            $("#userTabstrip").kendoTabStrip();
-            $("#userTabstrip").data("kendoTabStrip").select(0);
+<script>
+    $(document).ready(function () {
+        $("#userTabstrip").kendoTabStrip();
+        $("#userTabstrip").data("kendoTabStrip").select(1);
 
-            var claimList = $("#userListContainer").kendoGrid({
-                dataSource: {
-                    transport: {
-                        read: {
-                            url: "/user/GetAllUser",
-                            dataType: "json",
-                            type: "GET",
-                            data: { type: "admin" }
-                        }
-                    },
-                    schema: {
-                        model: {
-                            id: "Id",
-                            fields: {
-                                UserId: { from: "id", type: "number" },
-                                UserName: { from: "name", type: "string" },
-                                MobileNumber: { from: "mobileNumber", type: "string" },
-                                Email: {from:"email",type:"string"},
-                                Address: {from:"addressId",type:"number"},
-                                IsActive: { from: "isActive", type: "boolean" },
-                                UpdatedDate: {
-                                    from: "updatedDate",
-                                    type: "date",
-                                    parse: function (value) {
-                                        if (value instanceof Date) {
-                                            return value;
-                                        }
-                                        return new Date(value);
+        var claimList = $("#userListContainer").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "/user/GetAllUser",
+                        dataType: "json",
+                        type: "GET",
+                        data: { type: "admin" }
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "Id",
+                        fields: {
+                            UserId: { from: "id", type: "number" },
+                            UserName: { from: "name", type: "string" },
+                            MobileNumber: { from: "mobileNumber", type: "string" },
+                            Email: { from: "email", type: "string" },
+                            AddressId: { from: "addressId", type: "number" },
+                            UpdatedBy: { from: "UpdatedBy", type: "" },
+                            IsActive: { from: "isActive", type: "boolean" },
+                            UpdatedDate: {
+                                from: "updatedDate",
+                                type: "date",
+                                parse: function (value) {
+                                    if (value instanceof Date) {
+                                        return value;
                                     }
+                                    return new Date(value);
                                 }
                             }
                         }
-                    },
-                    pageSize: 20,
-                    filter: {
-                        field: "IsActive",
-                        value: true
                     }
                 },
-                sortable: true,
-                pageable: {
-                    buttonCount: 1,
-                    numeric: true,
-                    pageSizes: [5, 10, 20, "all"],
-                    previousNext: true,
-                    refresh: true
-                },
-                filterable: true,
-                columns: [
-                    {
-                        title: "Actions",
-                        template: '<span class="k-icon k-i-more-vertical actions-column" title="Actions"></span>',
-                        headerAttributes: {
-                            style: "text-align: center;"
-                        },
-                        attributes: {
-                            style: "text-align: center;"
-                        },
-                        width: "80px"
+                pageSize: 20,
+                filter: {
+                    field: "IsActive",
+                    value: true
+                }
+            },
+            sortable: true,
+            pageable: {
+                buttonCount: 1,
+                numeric: true,
+                pageSizes: [5, 10, 20, "all"],
+                previousNext: true,
+                refresh: true
+            },
+            filterable: true,
+            columns: [
+                {
+                    title: "Actions",
+                    template: '<span class="k-icon k-i-more-vertical actions-column" title="Actions"></span>',
+                    headerAttributes: {
+                        style: "text-align: center;"
                     },
-                    { field: "UserId", hidden: true },
-                    { field: "UserName", title: "User Name" },
-                    { field: "MobileNumber", title: "MobileNumber" },
-                    { field: "Email", title: "Email" },
-                    { field: "AddressId", title: "Address" },
-                    { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
-                    {
-                        field: "UpdatedDate", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
-                        filterable: {
-                            ui: function (element) {
-                                element.kendoDateTimePicker({
-                                    format: "MM/dd/yyyy hh:mm:ss tt",
-                                    timeFormat: "hh:mm:ss tt"
-                                });
-                            }
-                        }
-                    }
-                ],
-                dataBound: function (e) {
-                    var grid = this;
-                    var gridTable = e.sender.table;
+                    attributes: {
+                        style: "text-align: center;"
+                    },
+                    width: "80px"
                 },
-                filterMenuInit: function (e) {
-                    if (e.field === "IsActive") {
-                        var filterMenu = e.container;
-                        var isActiveFilterLabels = filterMenu.find('input[name="filters[0].value"]').parent();
-                        if (isActiveFilterLabels.length > 0) {
-                            isActiveFilterLabels.each(function () {
-                                var $label = $(this);
-                                var labelText = $label.text();
-                                if (labelText.includes("is true")) {
-                                    $label.contents().filter(function () {
-                                        return this.nodeType === 3;
-                                    }).first().replaceWith(" Active");
-                                }
-                                else if (labelText.includes("is false")) {
-                                    $label.contents().filter(function () {
-                                        return this.nodeType === 3;
-                                    }).first().replaceWith(" Inactive");
-                                }
+                { field: "UserId", hidden: true },
+                { field: "UserName", title: "User Name" },
+                { field: "MobileNumber", title: "MobileNumber" },
+                { field: "Email", title: "Email" },
+                { field: "AddressId", title: "Address" },
+                { field: "UpdatedBy", title: "UpdatedBy" },
+                { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
+                {
+                    field: "UpdatedDate", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
+                    filterable: {
+                        ui: function (element) {
+                            element.kendoDateTimePicker({
+                                format: "MM/dd/yyyy hh:mm:ss tt",
+                                timeFormat: "hh:mm:ss tt"
                             });
                         }
                     }
                 }
-            }).data("kendoGrid");
-
-            $("#userListContextMenu").kendoContextMenu({
-                filter: ".actions-column",
-                open: function (e) {
-                    var target = $(e.target);
-                    var grid = $("#userListContainer").data("kendoGrid");
-                    var row = target.closest("tr");
-                    var dataItem = grid.dataItem(row);
-                    var menu = this;
-
-                    const handleMenuItem = (menuText, shouldShow) => {
-                        const menuItem = menu.element.find("li").filter(function () {
-                            return $(this).text() === menuText;
+            ],
+            dataBound: function (e) {
+                var grid = this;
+                var gridTable = e.sender.table;
+            },
+            filterMenuInit: function (e) {
+                if (e.field === "IsActive") {
+                    var filterMenu = e.container;
+                    var isActiveFilterLabels = filterMenu.find('input[name="filters[0].value"]').parent();
+                    if (isActiveFilterLabels.length > 0) {
+                        isActiveFilterLabels.each(function () {
+                            var $label = $(this);
+                            var labelText = $label.text();
+                            if (labelText.includes("is true")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Active");
+                            }
+                            else if (labelText.includes("is false")) {
+                                $label.contents().filter(function () {
+                                    return this.nodeType === 3;
+                                }).first().replaceWith(" Inactive");
+                            }
                         });
-                        if (menuItem.length) {
-                            menuItem.toggle(shouldShow);
-                        }
-                    };
-
-                    handleMenuItem("Active", !dataItem.IsActive);
-                    handleMenuItem("InActive", dataItem.IsActive);
-                },
-                select: function (e) {
-                    var row = $(e.target).closest("tr");
-                    var dataItem = $("#userListContainer").data("kendoGrid").dataItem(row);
-                    var action = $(e.item).data("action");
-
-                    if (action === "view") {
-                        alert("Viewing User ID: " + dataItem.UserId);
-                    } else if (action === "edit") {
-                        alert("Editing User ID: " + dataItem.UserId);
-                    }
-                    else if (action === "active" || action === "inactive") {
-                        setUserStatus(dataItem.UserId);
                     }
                 }
-            });
+            }
+        }).data("kendoGrid");
 
-            var addUserForm = $("#addUserForm").kendoForm({
-                size: 'large',
-                orientation: "Vertical",
-                validatable: {
-                    validateOnBlur: true,
-                    validationSummary: false
+        $("#userListContextMenu").kendoContextMenu({
+            filter: ".actions-column",
+            open: function (e) {
+                var target = $(e.target);
+                var grid = $("#userListContainer").data("kendoGrid");
+                var row = target.closest("tr");
+                var dataItem = grid.dataItem(row);
+                var menu = this;
+
+                const handleMenuItem = (menuText, shouldShow) => {
+                    const menuItem = menu.element.find("li").filter(function () {
+                        return $(this).text() === menuText;
+                    });
+                    if (menuItem.length) {
+                        menuItem.toggle(shouldShow);
+                    }
+                };
+
+                handleMenuItem("Active", !dataItem.IsActive);
+                handleMenuItem("InActive", dataItem.IsActive);
+            },
+            select: function (e) {
+                var row = $(e.target).closest("tr");
+                var dataItem = $("#userListContainer").data("kendoGrid").dataItem(row);
+                var action = $(e.item).data("action");
+
+                if (action === "view") {
+                    alert("Viewing User ID: " + dataItem.UserId);
+                } else if (action === "edit") {
+                    alert("Editing User ID: " + dataItem.UserId);
+                }
+                else if (action === "active" || action === "inactive") {
+                    setUserStatus(dataItem.UserId);
+                }
+            }
+        });
+
+        var addUserForm = $("#addUserForm").kendoForm({
+            size: 'large',
+            orientation: "Vertical",
+            validatable: {
+                validateOnBlur: true,
+                validationSummary: false
+            },
+            formData: {
+                UserId: 0,
+                UserName: "",
+                MobileNumber: "",
+                Email: "",
+                UserTypeId: 1,
+                Country: null,
+                state: null,
+                City: null
+
+            },
+            items: [
+                {
+                    field: "UserId",
+                    label: "",
+                    editor: function (container, options) {
+                        $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
+                    }
                 },
-                formData: {
-                    UserId: 0,
-                    UserName: "",
-                    MobileNumber: "",
-                    Email:"",
-                    UserTypeId: 1,
-                
+                { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
+                { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
+                { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
+
+
+                {
+                    field: "UserTypeId",
+                    label: "User Type",
+                    editor: function (container, options) {
+                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            url: '@Url.Action("GetUserTypes", "User")',
+                                            dataType: "json"
+                                        }
+                                    }
+                                },
+                            });
+                    }
                 },
-                items: [
-                    {
-                        field: "UserId",
-                        label: "",
-                        editor: function (container, options) {
-                            $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
-                        }
-                    },
-                    { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
-                    { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
-                    { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
-                  
-                    {
-                        field: "UserTypeId",
-                        label: "User Type",
-                        editor: function (container, options) {
-                            $('<select id="' + options.field + '" name="' + options.field + '"/>')
-                                .appendTo(container)
-                                .kendoDropDownList({
-                                    dataTextField: "text",
-                                    dataValueField: "value",
-                                    dataSource: {
-                                        transport: {
-                                            read: {
-                                                url: '@Url.Action("GetUserTypes", "User")',
-                                                dataType: "json"
+                {
+                    field: "Country",
+                    label: "Country",
+                    editor: function (container, options) {
+                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            url: '@Url.Action("GetCountries", "User")',
+                                            dataType: "json"
+                                        }
+                                    }
+                                },
+                                optionLabel: "Select Country", // Added optionLabel
+                                change: function (e) {
+                                    var countryId = this.value();
+                                    var stateDropDownList = $("#state").data("kendoDropDownList");
+
+                                    //Check null countryId before reading data source
+                                    if (countryId) {
+                                        stateDropDownList.enable(true); // Enable State dropdown
+                                        stateDropDownList.dataSource.read({ countryId: countryId });
+                                    }
+                                    else {
+                                        stateDropDownList.value(null);
+                                        stateDropDownList.enable(false); //Disable state dropdown
+                                    }
+
+                                    stateDropDownList.value(null); // Clear the State dropdown
+                                    var cityDropDownList = $("#City").data("kendoDropDownList");
+                                    cityDropDownList.value(null);
+                                    cityDropDownList.enable(false);
+
+                                }
+                            });
+                    }
+                },
+                {
+                    field: "state",
+                    label: "State",
+                    editor: function (container, options) {
+                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                autoBind: false,
+                                cascadeFrom: "Country",
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            url: '@Url.Action("GetStates", "User")',
+                                            dataType: "json",
+                                            data: function () {
+                                                var countryId = $("#Country").data("kendoDropDownList").value();
+                                                return { countryId: countryId ? countryId : null };// Ensure a value is always returned, even if null.
                                             }
                                         }
                                     },
-                                });
-                        }
+                                    schema: {
+                                        data: function (response) {
+                                            return response;
+                                        }
+                                    }
+
+                                },
+                                enable: false,
+                                optionLabel: "Select State", // Added optionLabel
+                                change: function (e) {
+                                    var stateId = this.value();
+                                    var cityDropDownList = $("#City").data("kendoDropDownList");
+                                    if (stateId) {
+                                        cityDropDownList.enable(true);
+                                        cityDropDownList.dataSource.read({ stateId: stateId });
+                                    }
+                                    else {
+                                        cityDropDownList.value(null);
+                                        cityDropDownList.enable(false);
+                                    }
+                                    cityDropDownList.value(null); // Clear the City dropdown
+                                    //cityDropDownList.enable(true);
+                                }
+                            });
                     }
-                ],
-                submit: function (e) {
-                    e.preventDefault();
-                    utility().makeAjaxRequest(
-                        '@Url.Action("AddUser", "User")',
-                        'POST',
-                        { Id: e.model.UserId, Name: e.model.UserName, MobileNumber: e.model.MobileNumber, Email: e.model.Email,UserTypeId: e.model.UserTypeId },
-                        function (response) {
-                            if (response && response.isAdded) {
-                                $("#addUserForm").data("kendoForm").clear();
-                                $("#userTabstrip").data("kendoTabStrip").select(0);
-                                $("#userListContainer").data("kendoGrid").dataSource.read();
-                            }
-                        },
-                        function (xhr, status, error) {
-                            if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'User already exists') {
+                },
+                {
+                    field: "City",
+                    label: "City",
+                    editor: function (container, options) {
+                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                autoBind: false,
+                                cascadeFrom: "state",
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            url: '@Url.Action("GetCities", "User")',
+                                            dataType: "json",
+                                            data: function () {
+                                                var stateId = $("#state").data("kendoDropDownList").value();
+                                                return { stateId: stateId ? stateId : null };// Ensure a value is always returned, even if null.
+                                            }
+                                        }
+                                    },
+                                    schema: {
+                                        data: function (response) {
+                                            return response;
+                                        }
+                                    }
 
-                            }
-                            alert(xhr.responseJSON.message);
-                        }
-                    );
-                }
-            }).data("kendoForm");
+                                },
+                                enable: false,
+                                optionLabel: "Select City"
 
-            function setUserStatus(UserId) {
+                            });
+                    }
+                },
+            ],
+            submit: function (e) {
+                e.preventDefault();
                 utility().makeAjaxRequest(
-                    '@Url.Action("SetUserStatus", "User")',
+                    '@Url.Action("AddUser", "User")',
                     'POST',
-                    { UserId: UserId },
+                    { Id: e.model.UserId, Name: e.model.UserName, MobileNumber: e.model.MobileNumber, Email: e.model.Email, UserTypeId: e.model.UserTypeId },
                     function (response) {
-                        $("#userListContainer").data("kendoGrid").dataSource.read();
+                        if (response && response.isAdded) {
+                            $("#addUserForm").data("kendoForm").clear();
+                            $("#userTabstrip").data("kendoTabStrip").select(0);
+                            $("#userListContainer").data("kendoGrid").dataSource.read();
+                        }
                     },
                     function (xhr, status, error) {
-                        console.log(error);
+                        if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'User already exists') {
+
+                        }
+                        alert(xhr.responseJSON.message);
                     }
                 );
             }
-        });
-    </script>
+        }).data("kendoForm");
+
+        function setUserStatus(UserId) {
+            utility().makeAjaxRequest(
+                '@Url.Action("SetUserStatus", "User")',
+                'POST',
+                { UserId: UserId },
+                function (response) {
+                    $("#userListContainer").data("kendoGrid").dataSource.read();
+                },
+                function (xhr, status, error) {
+                    console.log(error);
+                }
+            );
+        }
+    });
+</script>
