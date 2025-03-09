@@ -42,4 +42,5 @@ public partial class User
 
     public virtual MasterUserType? UserType { get; set; }
     public virtual IList<UserPreference> UserPreference { get; set; } = new List<UserPreference>();
+
 }

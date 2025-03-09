@@ -187,7 +187,6 @@
                 }
             }
         });
-
         var addUserForm = $("#addUserForm").kendoForm({
             size: 'large',
             orientation: "Vertical",
@@ -201,10 +200,9 @@
                 MobileNumber: "",
                 Email: "",
                 UserTypeId: 1,
-                Country: null,
-                state: null,
-                City: null
-
+                CountryId: null,
+                StateId: null,
+                CityId: null
             },
             items: [
                 {
@@ -217,8 +215,6 @@
                 { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
                 { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
                 { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
-
-
                 {
                     field: "UserTypeId",
                     label: "User Type",
@@ -240,148 +236,167 @@
                     }
                 },
                 {
-                    field: "Country",
-                    label: "Country",
-                    editor: function (container, options) {
-                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
-                            .appendTo(container)
-                            .kendoDropDownList({
-                                dataTextField: "text",
-                                dataValueField: "value",
-                                dataSource: {
-                                    transport: {
-                                        read: {
-                                            url: '@Url.Action("GetCountries", "User")',
-                                            dataType: "json"
-                                        }
-                                    }
-                                },
-                                optionLabel: "Select Country", // Added optionLabel
-                                change: function (e) {
-                                    var countryId = this.value();
-                                    var stateDropDownList = $("#state").data("kendoDropDownList");
-
-                                    //Check null countryId before reading data source
-                                    if (countryId) {
-                                        stateDropDownList.enable(true); // Enable State dropdown
-                                        stateDropDownList.dataSource.read({ countryId: countryId });
-                                    }
-                                    else {
-                                        stateDropDownList.value(null);
-                                        stateDropDownList.enable(false); //Disable state dropdown
-                                    }
-
-                                    stateDropDownList.value(null); // Clear the State dropdown
-                                    var cityDropDownList = $("#City").data("kendoDropDownList");
-                                    cityDropDownList.value(null);
-                                    cityDropDownList.enable(false);
-
-                                }
-                            });
-                    }
-                },
-                {
-                    field: "state",
-                    label: "State",
-                    editor: function (container, options) {
-                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
-                            .appendTo(container)
-                            .kendoDropDownList({
-                                autoBind: false,
-                                cascadeFrom: "Country",
-                                dataTextField: "text",
-                                dataValueField: "value",
-                                dataSource: {
-                                    transport: {
-                                        read: {
-                                            url: '@Url.Action("GetStates", "User")',
-                                            dataType: "json",
-                                            data: function () {
-                                                var countryId = $("#Country").data("kendoDropDownList").value();
-                                                return { countryId: countryId ? countryId : null };// Ensure a value is always returned, even if null.
+                    type: "group",
+                    label: "Address",
+                    layout: "grid", // Use grid layout for inline alignment
+                    grid: { cols: 3, gutter: 10 }, // 3 columns with 10px gutter
+                    items: [
+                        {
+                            field: "CountryId",
+                            label: "Country",
+                            colSpan: 1, // Span 1 column
+                            editor: function (container, options) {
+                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                    .appendTo(container)
+                                    .kendoDropDownList({
+                                        dataTextField: "text",
+                                        dataValueField: "value",
+                                        dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetCountries", "User")',
+                                                    dataType: "json"
+                                                }
                                             }
-                                        }
-                                    },
-                                    schema: {
-                                        data: function (response) {
-                                            return response;
-                                        }
-                                    }
+                                        },
+                                        optionLabel: "Select Country",
+                                        change: function (e) {
+                                            var countryId = this.value();
+                                            var stateDropDownList = $("#StateId").data("kendoDropDownList");
 
-                                },
-                                enable: false,
-                                optionLabel: "Select State", // Added optionLabel
-                                change: function (e) {
-                                    var stateId = this.value();
-                                    var cityDropDownList = $("#City").data("kendoDropDownList");
-                                    if (stateId) {
-                                        cityDropDownList.enable(true);
-                                        cityDropDownList.dataSource.read({ stateId: stateId });
-                                    }
-                                    else {
-                                        cityDropDownList.value(null);
-                                        cityDropDownList.enable(false);
-                                    }
-                                    cityDropDownList.value(null); // Clear the City dropdown
-                                    //cityDropDownList.enable(true);
-                                }
-                            });
-                    }
-                },
-                {
-                    field: "City",
-                    label: "City",
-                    editor: function (container, options) {
-                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
-                            .appendTo(container)
-                            .kendoDropDownList({
-                                autoBind: false,
-                                cascadeFrom: "state",
-                                dataTextField: "text",
-                                dataValueField: "value",
-                                dataSource: {
-                                    transport: {
-                                        read: {
-                                            url: '@Url.Action("GetCities", "User")',
-                                            dataType: "json",
-                                            data: function () {
-                                                var stateId = $("#state").data("kendoDropDownList").value();
-                                                return { stateId: stateId ? stateId : null };// Ensure a value is always returned, even if null.
+                                            if (countryId) {
+                                                stateDropDownList.enable(true);
+                                                stateDropDownList.dataSource.read({ countryId: countryId });
+                                            } else {
+                                                stateDropDownList.value(null);
+                                                stateDropDownList.enable(false);
                                             }
-                                        }
-                                    },
-                                    schema: {
-                                        data: function (response) {
-                                            return response;
-                                        }
-                                    }
 
-                                },
-                                enable: false,
-                                optionLabel: "Select City"
-
-                            });
-                    }
-                },
+                                            stateDropDownList.value(null);
+                                            var cityDropDownList = $("#CityId").data("kendoDropDownList");
+                                            cityDropDownList.value(null);
+                                            cityDropDownList.enable(false);
+                                        }
+                                    });
+                            }
+                        },
+                        {
+                            field: "StateId",
+                            label: "State",
+                            colSpan: 1, // Span 1 column
+                            editor: function (container, options) {
+                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                    .appendTo(container)
+                                    .kendoDropDownList({
+                                        autoBind: false,
+                                        dataTextField: "text",
+                                        dataValueField: "value",
+                                        dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetStates", "User")',
+                                                    dataType: "json",
+                                                    data: function () {
+                                                        var countryId = $("#CountryId").data("kendoDropDownList").value();
+                                                        return { countryId: countryId ? countryId : null };
+                                                    }
+                                                }
+                                            },
+                                            schema: {
+                                                data: function (response) {
+                                                    return response;
+                                                }
+                                            }
+                                        },
+                                        enable: false,
+                                        optionLabel: "Select State",
+                                        change: function (e) {
+                                            var stateId = this.value();
+                                            var cityDropDownList = $("#CityId").data("kendoDropDownList");
+                                            if (stateId) {
+                                                cityDropDownList.enable(true);
+                                                cityDropDownList.dataSource.read({ stateId: stateId });
+                                            } else {
+                                                cityDropDownList.value(null);
+                                                cityDropDownList.enable(false);
+                                            }
+                                            cityDropDownList.value(null);
+                                        }
+                                    });
+                            }
+                        },
+                        {
+                            field: "CityId",
+                            label: "City",
+                            colSpan: 1, // Span 1 column
+                            editor: function (container, options) {
+                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                    .appendTo(container)
+                                    .kendoDropDownList({
+                                        autoBind: false,
+                                        dataTextField: "text",
+                                        dataValueField: "value",
+                                        dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetCities", "User")',
+                                                    dataType: "json",
+                                                    data: function () {
+                                                        var stateId = $("#StateId").data("kendoDropDownList").value();
+                                                        return { stateId: stateId ? stateId : null };
+                                                    }
+                                                }
+                                            },
+                                            schema: {
+                                                data: function (response) {
+                                                    return response;
+                                                }
+                                            }
+                                        },
+                                        enable: false,
+                                        optionLabel: "Select City"
+                                    });
+                            }
+                        },
+                        { field: "AddressContent", label: "Address", colSpan: 2 },
+                        { field: "Pincode", label: "Pincode", colSpan: 1 }
+                    ]
+                }
             ],
             submit: function (e) {
                 e.preventDefault();
                 utility().makeAjaxRequest(
                     '@Url.Action("AddUser", "User")',
                     'POST',
-                    { Id: e.model.UserId, Name: e.model.UserName, MobileNumber: e.model.MobileNumber, Email: e.model.Email, UserTypeId: e.model.UserTypeId },
+                    {
+                        Id: e.model.UserId,
+                        Name: e.model.UserName,
+                        MobileNumber: e.model.MobileNumber,
+                        Email: e.model.Email,
+                        UserTypeId: e.model.UserTypeId,
+                        CountryId: e.model.CountryId,
+                        StateId: e.model.StateId,
+                        CityId: e.model.CityId
+                    },
                     function (response) {
-                        if (response && response.isAdded) {
-                            $("#addUserForm").data("kendoForm").clear();
-                            $("#userTabstrip").data("kendoTabStrip").select(0);
-                            $("#userListContainer").data("kendoGrid").dataSource.read();
+                        if (response) {
+                            if (response.isAdded === true) {
+                                $("#addUserForm").data("kendoForm").clear();
+                                $("#userTabstrip").data("kendoTabStrip").select(0);
+                                $("#userListContainer").data("kendoGrid").dataSource.read();
+                            } else {
+                                alert(response.message || "Failed to add user.");
+                            }
+                        } else {
+                            alert("Failed to add user. No response received from the server.");
                         }
                     },
                     function (xhr, status, error) {
                         if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'User already exists') {
-
+                            alert(xhr.responseJSON.message);
+                        } else {
+                            alert(xhr.responseJSON.message);
                         }
-                        alert(xhr.responseJSON.message);
                     }
                 );
             }
