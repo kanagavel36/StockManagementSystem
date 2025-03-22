@@ -1,4 +1,4 @@
-﻿CREATE or alter PROCEDURE GetAllUser
+﻿CREATE or alter PROCEDURE GetAllUsers
 AS  
 BEGIN  
    SELECT 
@@ -9,6 +9,8 @@ BEGIN
        u.MobileNumber Mobile,
        u.[Password] Password,
 	   u.IsActive IsActive,
+	   u.UpdatedDate ,
+	   u.UpdatedBy,
 	   ut.UserType Type,
        up.DateDisplayFormat DateFormat,
        up.TimeZone TimeZone,
@@ -32,6 +34,8 @@ BEGIN
        u.MobileNumber,
        u.[Password],
 	   u.IsActive,
+	   u.UpdatedDate,
+	   u.UpdatedBy,
        ut.UserType,
        up.DateDisplayFormat,
        up.TimeZone,

@@ -42,7 +42,7 @@
 
     $(document).ready(function () {
         $("#userTabstrip").kendoTabStrip();
-        $("#userTabstrip").data("kendoTabStrip").select(1);
+        $("#userTabstrip").data("kendoTabStrip").select(0);
 
         var userList = $("#userListContainer").kendoGrid({
             dataSource: {
@@ -56,16 +56,17 @@
                 },
                 schema: {
                     model: {
-                        id: "Id",
+                       id: "Id",
                         fields: {
                             UserId: { from: "id", type: "number" },
                             UserName: { from: "name", type: "string" },
-                           /* MobileNumber: { from: "mobileNumber", type: "string" },
-                            Email: { from: "email", type: "string" },
-                            AddressId: { from: "addressId", type: "number" },
-                            UpdatedBy: { from: "UpdatedBy", type: "" },
-                            IsActive: { from: "isActive", type: "boolean" },
-                            UpdatedDate: {
+                             Email: { from: "email", type: "string" },
+                             Mobilenumber: { from: "mobileNumber", type: "string" },
+                             Address: { from: "userAddress", type: "string" },
+                             Roles: { from: "roleNames", type:"string" },
+                             Status: { from: "status", type: "boolean" },
+                             Updatedby: { from: "updatedBy", type: "string" },
+                             UpdatedDate: {
                                 from: "updatedDate",
                                 type: "date",
                                 parse: function (value) {
@@ -74,13 +75,13 @@
                                     }
                                     return new Date(value);
                                 }
-                            }*/
+                            }
                         }
                     }
                 },
                 pageSize: 20,
                 filter: {
-                    field: "IsActive",
+                    field: "Status",
                     value: true
                 }
             },
@@ -107,11 +108,12 @@
                 },
                 { field: "UserId", hidden: true },
                 { field: "UserName", title: "User Name" },
-                { field: "MobileNumber", title: "MobileNumber" },
-                { field: "Email", title: "Email" },
-                { field: "AddressId", title: "Address" },
-                { field: "UpdatedBy", title: "UpdatedBy" },
-                { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
+                { field: "Email", title: "email" },
+                { field: "Mobilenumber", title: "mobilenumber" },
+               
+               { field: "Address", title: "address" },
+                { field: "Roles", title: "roles" },
+                { field: "Updatedby", title: "updatedby" },
                 {
                     field: "UpdatedDate", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
                     filterable: {
@@ -122,14 +124,18 @@
                             });
                         }
                     }
-                }
+                },
+                { field: "Status", title: "Status", template: "# if(Status) { # Active # } else { # Inactive # } #" }
+
             ],
             dataBound: function (e) {
                 var grid = this;
                 var gridTable = e.sender.table;
             },
+
             filterMenuInit: function (e) {
-                if (e.field === "IsActive") {
+                debugger
+                if (e.field === "Status") {
                     var filterMenu = e.container;
                     var isActiveFilterLabels = filterMenu.find('input[name="filters[0].value"]').parent();
                     if (isActiveFilterLabels.length > 0) {
@@ -170,8 +176,8 @@
                     }
                 };
 
-                handleMenuItem("Active", !dataItem.IsActive);
-                handleMenuItem("InActive", dataItem.IsActive);
+                handleMenuItem("Active", !dataItem.Status);
+                handleMenuItem("InActive", dataItem.Status);
             },
             select: function (e) {
                 var row = $(e.target).closest("tr");

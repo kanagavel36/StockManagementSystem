@@ -64,6 +64,10 @@ public class UserDetails
     public string? RoleNames { get; set; } // STRING_AGG(r.Name, ',')
     public string? ClaimIds { get; set; } // STRING_AGG(c.Id, ',')
     public string? ClaimNames { get; set; } // STRING_AGG(c.name, ',')
+    public string? UpdatedBy { get; set; }
+    public bool? Status { get; set; }
+
+    public DateTime UpdatedDate { get; set; }
 
     // Removed properties that weren't present in the SQL query's SELECT statement
 }

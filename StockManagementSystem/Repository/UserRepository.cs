@@ -31,7 +31,7 @@ namespace StockManagementSystem.Repository
                     {
                         Id = Utility.NullToInt(row["UserId"]),
                         Name = Utility.NullToString(row["UserName"]),
-                        /*Email = Utility.NullToString(row["UserEmail"]),
+                        Email = Utility.NullToString(row["UserEmail"]),
                         Salary = Utility.NullToDecimal(row["UserSalary"]), // Use the correct column name
                         MobileNumber = Utility.NullToString(row["Mobile"]), // Use the correct column name
                         Password = Utility.NullToString(row["Password"]), // Use the correct column name
@@ -42,8 +42,13 @@ namespace StockManagementSystem.Repository
                         RoleIds = Utility.NullToString(row["RoleIds"]),       //Use the correct column name
                         RoleNames = Utility.NullToString(row["RoleNames"]),   //Use the correct column name
                         ClaimIds = Utility.NullToString(row["ClaimIds"]),      //Use the correct column name
-                        ClaimNames = Utility.NullToString(row["ClaimNames"])   //Use the correct column name
-                        */
+                        ClaimNames = Utility.NullToString(row["ClaimNames"]) ,
+                        UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
+                        UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
+                        Status = Utility.NullToBool(row["IsActive"])
+
+                        //Use the correct column name
+
 
                     };
 
