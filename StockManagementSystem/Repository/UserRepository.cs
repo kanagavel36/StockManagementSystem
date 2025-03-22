@@ -14,7 +14,7 @@ namespace StockManagementSystem.Repository
         {
             _sqlConnect = sqlConnect;
         }
-        public List<User> GetAllUser(string userType)
+        public List<UserDetails> GetAllUser(string userType)
         {
             try
             {
@@ -23,35 +23,40 @@ namespace StockManagementSystem.Repository
                 DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, null);  // No parameters for this stored procedure
 
                 // Convert the DataTable to a List of User objects
-                List<User> users = new List<User>();
+                List<UserDetails> users = new List<UserDetails>();
 
                 foreach (DataRow row in result.Rows)
                 {
-                    var user = new User
+                    var user = new UserDetails
                     {
-                        Id = Utility.NullToInt(row["Id"]),  // Assuming Id is the User's primary key
-                        Name = Utility.NullToString(row["Name"]),
-                        MobileNumber = Utility.NullToString(row["MobileNumber"]),
-                        Email = Utility.NullToString(row["Email"]),
-                        //Salary = Utility.NullToDecimal(row["Salary"]),
-                        UserTypeId = Utility.NullToInt(row["UserTypeId"]),
-                        // PreferenceId = Utility.NullToInt(row["PreferenceId"]),
-                        // AddressId = Utility.NullToInt(row["AddressId"]),
-                        // UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
-                        UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
-                        //Password = Utility.NullToString(row["Password"]),
-                        IsActive = Utility.NullToBool(row["IsActive"])
+                        Id = Utility.NullToInt(row["UserId"]),
+                        Name = Utility.NullToString(row["UserName"]),
+                        /*Email = Utility.NullToString(row["UserEmail"]),
+                        Salary = Utility.NullToDecimal(row["UserSalary"]), // Use the correct column name
+                        MobileNumber = Utility.NullToString(row["Mobile"]), // Use the correct column name
+                        Password = Utility.NullToString(row["Password"]), // Use the correct column name
+                        Type = Utility.NullToString(row["Type"]),       // Use the correct column name
+                        DateFormat = Utility.NullToString(row["DateFormat"]), // Use the correct column name
+                        TimeZone = Utility.NullToString(row["TimeZone"]),    // Use the correct column name
+                        UserAddress = Utility.NullToString(row["UserAddress"]),//Use the correct column name
+                        RoleIds = Utility.NullToString(row["RoleIds"]),       //Use the correct column name
+                        RoleNames = Utility.NullToString(row["RoleNames"]),   //Use the correct column name
+                        ClaimIds = Utility.NullToString(row["ClaimIds"]),      //Use the correct column name
+                        ClaimNames = Utility.NullToString(row["ClaimNames"])   //Use the correct column name
+                        */
+
                     };
+
                     users.Add(user);
                 }
                 switch (userType.ToLower())
                 {
                     case "admin":
-                        return users.Where(u => u.UserTypeId == 1).ToList();
+                        return users.Where(u => u.Type.ToLower() == "admin").ToList();
                     case "employee":
-                        return users.Where(u => u.UserTypeId == 2).ToList();
+                        return users.Where(u => u.Type.ToLower() == "employee").ToList();
                     case "customer":
-                        return users.Where(u => u.UserTypeId == 3).ToList();
+                        return users.Where(u => u.Type.ToLower() == "customer").ToList();
                     default:
                         return users;
                 }
@@ -70,25 +75,36 @@ namespace StockManagementSystem.Repository
                      ];
             _sqlConnect.ExecuteStoredProcedureNonQuery("SetUserStatus", parameters);
         }
-        public int AddUser(User user)
+        public int AddUser(User user, string RoleIds)
         {
-            try
-            {
                 SqlParameter[] parameters =
                 [
-                    new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
-                     new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
-                       new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email?? (object)DBNull.Value },
-                      new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
-
+            new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
+            new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
+            new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email ?? (object)DBNull.Value },
+            new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
+            new SqlParameter("@CountryId", SqlDbType.Int) { Value = user.CountryId ?? (object)DBNull.Value },
+            new SqlParameter("@StateId", SqlDbType.Int) { Value = user.StateId ?? (object)DBNull.Value },
+            new SqlParameter("@CityId", SqlDbType.Int) { Value = user.CityId ?? (object)DBNull.Value },
+            new SqlParameter("@AddressContent", SqlDbType.VarChar) { Value = user.AddressContent ?? (object)DBNull.Value },
+            new SqlParameter("@Pincode", SqlDbType.VarChar) { Value =user.Pincode ?? (object)DBNull.Value },
+            new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value }
                 ];
-                return _sqlConnect.ExecuteStoredProcedureNonQuery("AddUser", parameters);
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("AddUser", parameters);
+
+                if (result != null && result.Rows.Count > 0)
+                {
+                    // Extract the RoleId from the DataTable
+                    DataRow row = result.Rows[0];
+                    int roleId = Utility.NullToInt(row["UserId"]); //
+                    return roleId;
+                }
+                else
+                {
+               
+                    return -2; // Or another appropriate error code
+                }
             }
-            catch (Exception ex)
-            {
-                return 0;
-            }
-        }
         public User GetUserById(int UserId)
         {
             try

@@ -4,9 +4,10 @@ namespace StockManagementSystem.Repository
 {
     public interface IUserRepository
     {
-        public List<User> GetAllUser(string userType);
+        public List<UserDetails> GetAllUser(string userType);
+
         public void SetUserStatus(int UserId);
-        public int AddUser(User User);
+        public int AddUser(User User, string RoleIds);
         public User GetUserById(int UserId);
         List<KeyValuePair<int, string>> GetAllUserTypes();
         List<KeyValuePair<int, string>> GetCitiesByStateId(int stateId);

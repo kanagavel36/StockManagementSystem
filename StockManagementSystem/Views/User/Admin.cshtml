@@ -37,13 +37,14 @@
         <div class="col-1"></div>
     </div>
 </div>
-
 <script>
+
+
     $(document).ready(function () {
         $("#userTabstrip").kendoTabStrip();
         $("#userTabstrip").data("kendoTabStrip").select(1);
 
-        var claimList = $("#userListContainer").kendoGrid({
+        var userList = $("#userListContainer").kendoGrid({
             dataSource: {
                 transport: {
                     read: {
@@ -59,7 +60,7 @@
                         fields: {
                             UserId: { from: "id", type: "number" },
                             UserName: { from: "name", type: "string" },
-                            MobileNumber: { from: "mobileNumber", type: "string" },
+                           /* MobileNumber: { from: "mobileNumber", type: "string" },
                             Email: { from: "email", type: "string" },
                             AddressId: { from: "addressId", type: "number" },
                             UpdatedBy: { from: "UpdatedBy", type: "" },
@@ -73,7 +74,7 @@
                                     }
                                     return new Date(value);
                                 }
-                            }
+                            }*/
                         }
                     }
                 },
@@ -187,6 +188,7 @@
                 }
             }
         });
+        
         var addUserForm = $("#addUserForm").kendoForm({
             size: 'large',
             orientation: "Vertical",
@@ -202,7 +204,10 @@
                 UserTypeId: 1,
                 CountryId: null,
                 StateId: null,
-                CityId: null
+                CityId: null,
+                AddressContent: "", // Add AddressContent
+                Pincode: "",
+                Roles: []
             },
             items: [
                 {
@@ -212,39 +217,19 @@
                         $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
                 },
-                { field: "UserName", label: "User Name:", validation: { required: { message: "User Name is required" } } },
+                { field: "UserName", label: "User Name", validation: { required: { message: "User Name is required" } } },
                 { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
                 { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
                 {
-                    field: "UserTypeId",
-                    label: "User Type",
-                    editor: function (container, options) {
-                        $('<select id="' + options.field + '" name="' + options.field + '"/>')
-                            .appendTo(container)
-                            .kendoDropDownList({
-                                dataTextField: "text",
-                                dataValueField: "value",
-                                dataSource: {
-                                    transport: {
-                                        read: {
-                                            url: '@Url.Action("GetUserTypes", "User")',
-                                            dataType: "json"
-                                        }
-                                    }
-                                },
-                            });
-                    }
-                },
-                {
                     type: "group",
                     label: "Address",
-                    layout: "grid", // Use grid layout for inline alignment
-                    grid: { cols: 3, gutter: 10 }, // 3 columns with 10px gutter
+                    layout: "grid",
+                    grid: { cols: 3, gutter: 10 },
                     items: [
                         {
                             field: "CountryId",
                             label: "Country",
-                            colSpan: 1, // Span 1 column
+                            colSpan: 1,
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -283,7 +268,7 @@
                         {
                             field: "StateId",
                             label: "State",
-                            colSpan: 1, // Span 1 column
+                            colSpan: 1,
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -328,7 +313,7 @@
                         {
                             field: "CityId",
                             label: "City",
-                            colSpan: 1, // Span 1 column
+                            colSpan: 1,
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -358,50 +343,92 @@
                                     });
                             }
                         },
-                        { field: "AddressContent", label: "Address", colSpan: 2 },
-                        { field: "Pincode", label: "Pincode", colSpan: 1 }
+                        { field: "Area", label: "HomeAddress", colSpan: 2 },
+                        { field: "Pincode", label: "Pincode", colSpan: 1 },
+                        {
+                            field: "UserTypeId",
+                            label: "User Type",
+                            colSpan: 3,
+                            editor: function (container, options) {
+                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                    .appendTo(container)
+                                    .kendoDropDownList({
+                                        dataTextField: "text",
+                                        dataValueField: "value",
+                                        dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetUserTypes", "User")',
+                                                    dataType: "json"
+                                                }
+                                            }
+                                        },
+                                    });
+                            }
+                        },
+                        {
+                            field: "Roles",
+                            label: "Roles",
+                            colSpan: 3,
+                            editor: function (container, options) {
+                                $('<select id="Roles" name="Roles" multiple="multiple" data-bind="value:Roles"/>')
+                                    .appendTo(container)
+                                    .kendoMultiSelect({
+                                        dataTextField: "name",
+                                        dataValueField: "id",
+                                        dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetAllRoles", "RoleClaim")',
+                                                    dataType: "json"
+                                                }
+                                            },
+                                            schema: {
+                                                data: function (response) {
+                                                    return response;
+                                                }
+                                            }
+                                        },
+                                        placeholder: "Select Roles..."
+                                    });
+                            }
+                        }
                     ]
                 }
             ],
             submit: function (e) {
                 e.preventDefault();
+                debugger
+                var selectedRoles = $("#Roles").data("kendoMultiSelect").value().join(",");
+
                 utility().makeAjaxRequest(
                     '@Url.Action("AddUser", "User")',
                     'POST',
                     {
-                        Id: e.model.UserId,
                         Name: e.model.UserName,
                         MobileNumber: e.model.MobileNumber,
                         Email: e.model.Email,
                         UserTypeId: e.model.UserTypeId,
-                        CountryId: e.model.CountryId,
-                        StateId: e.model.StateId,
-                        CityId: e.model.CityId
+                        CountryId: e.model.CountryId.value,
+                        StateId: e.model.StateId.value,
+                        CityId: e.model.CityId.value,
+                        RoleIds: selectedRoles,
+                        AddressContent: e.model.AddressContent,
+                        Pincode: e.model.Pincode
                     },
                     function (response) {
-                        if (response) {
-                            if (response.isAdded === true) {
-                                $("#addUserForm").data("kendoForm").clear();
-                                $("#userTabstrip").data("kendoTabStrip").select(0);
-                                $("#userListContainer").data("kendoGrid").dataSource.read();
-                            } else {
-                                alert(response.message || "Failed to add user.");
-                            }
-                        } else {
-                            alert("Failed to add user. No response received from the server.");
+                        if (response && response.isAdded) {
+                            userList.dataSource.read();
                         }
                     },
                     function (xhr, status, error) {
-                        if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'User already exists') {
-                            alert(xhr.responseJSON.message);
-                        } else {
-                            alert(xhr.responseJSON.message);
-                        }
+                        alert("Error adding User: " + xhr.responseText);
                     }
                 );
             }
         }).data("kendoForm");
 
+        // Function to set user status
         function setUserStatus(UserId) {
             utility().makeAjaxRequest(
                 '@Url.Action("SetUserStatus", "User")',

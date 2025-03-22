@@ -42,5 +42,28 @@ public partial class User
 
     public virtual MasterUserType? UserType { get; set; }
     public virtual IList<UserPreference> UserPreference { get; set; } = new List<UserPreference>();
+    public int? CountryId { get;  set; }
+    public int?  StateId { get;  set; }
+    public string AddressContent { get; set; } = null!;
+    public int? CityId { get;  set; } 
+    public int? Pincode { get; set; }
+}
+public class UserDetails
+{
+    public int Id { get; set; } // UserId from the query
+    public string? Name { get; set; } // UserName
+    public string? Email { get; set; } // UserEmail
+    public decimal? Salary { get; set; } // UserSalary - Make nullable!
+    public string? MobileNumber { get; set; } // Mobile
+    public string? Password { get; set; } // Password - Consider security implications
+    public string? Type { get; set; } // UserType (from Master_UserType)
+    public string? DateFormat { get; set; } // DateDisplayFormat (from UserPreference)
+    public string? TimeZone { get; set; } // TimeZone (from UserPreference)
+    public string? UserAddress { get; set; } // dbo.GetFormattedAddress(u.id)
+    public string? RoleIds { get; set; } // STRING_AGG(r.id, ',')
+    public string? RoleNames { get; set; } // STRING_AGG(r.Name, ',')
+    public string? ClaimIds { get; set; } // STRING_AGG(c.Id, ',')
+    public string? ClaimNames { get; set; } // STRING_AGG(c.name, ',')
 
+    // Removed properties that weren't present in the SQL query's SELECT statement
 }

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using StockManagementSystem.Repository; // Add this using statement
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace StockManagementSystem.Controllers
@@ -216,7 +217,7 @@ namespace StockManagementSystem.Controllers
         }
         #endregion
         [HttpGet]
-        public List<User> GetAllUser(string type)
+        public List<UserDetails> GetAllUser(string type)
         {
             try
             {
@@ -226,7 +227,7 @@ namespace StockManagementSystem.Controllers
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in GetAllClaims");
-                return new List<User>();
+                return new List<UserDetails>();
             }
         }
 
@@ -242,31 +243,32 @@ namespace StockManagementSystem.Controllers
                 Log.Error(ex, "Error occured in SetClaimStatus");
             }
         }
-
         [HttpPost]
-        public IActionResult AddUSer(User user)
+        public IActionResult AddUser(User user, string RoleIds)
         {
-            if (user == null)
+            if (string.IsNullOrEmpty(user.Name) || string.IsNullOrEmpty(user.MobileNumber) || string.IsNullOrEmpty(user.Email))
             {
-                return BadRequest(new { IsAdded = false, Message = "Request payload is empty." });
+                return BadRequest(new { IsAdded = false, Message = "Name, MobileNumber, and Email are required." });
             }
+
             try
             {
-                int userId = _userRepository.AddUser(user);
+                int userId = _userRepository.AddUser(user, RoleIds);
 
                 return userId switch
                 {
                     -1 => BadRequest(new { IsAdded = false, Message = "User already exists" }),
-                    <= 0 => BadRequest(new { IsAdded = false, Message = "User added failed" }),
+                    <= 0 => BadRequest(new { IsAdded = false, Message = "User addition failed" }),
                     _ => Ok(new { IsAdded = true, Message = "User added successfully" })
                 };
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error occured in AddUser");
-                return StatusCode(500, new { IsAdded = false, Message = "User added failed" });
+                return StatusCode(500, new { IsAdded = false, Message = ex.Message });
             }
         }
+
+
         public User GetUserById(int UserId)
         {
             try

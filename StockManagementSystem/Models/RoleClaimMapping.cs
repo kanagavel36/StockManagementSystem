@@ -16,4 +16,5 @@ public partial class RoleClaimMapping
     public virtual Claim? Claim { get; set; }
 
     public virtual Role? Role { get; set; }
+    public string? ClaimName { get; set; }
 }
