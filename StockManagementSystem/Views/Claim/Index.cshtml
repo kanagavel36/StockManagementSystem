@@ -1,6 +1,9 @@
 ﻿@model List<Claim>
 @using Newtonsoft.Json
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <div class="container-fluid">
     <div class="row mt-3">
         <div class="col-1"></div>
@@ -47,9 +50,11 @@
         </div>
         <div class="col-1"></div>
     </div>
+
 </div>
 
 <!-- Kendo UI Window for Viewing Claim Details -->
+
 <div id="viewClaimWindow" style="display:none;">
     <div id="claimDetailsTemplate">
     </div>
@@ -65,7 +70,7 @@
             <label>Description:</label>
             <span>#: ClaimDescription #</span>
         </div>
-         <div class="claim-detail-row">
+        <div class="claim-detail-row">
             <label>Status:</label>
             <span>#: IsActive ? 'Active' : 'Inactive' #</span>
         </div>
@@ -240,10 +245,38 @@
                     if (action === "view") {
                         showViewTab(dataItem);
                     } else if (action === "edit") {
-                        showEditTab(dataItem);
+                        Swal.fire({
+                            title: 'Are you sure?',
+                            text: "Do you want to edit this claim?",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Yes, edit it!'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                showEditTab(dataItem);
+                            }
+                        });
                     }
                     else if (action === "active" || action === "inactive") {
-                        setClaimStatus(dataItem.ClaimId);
+                        let isActivating = action === "active";
+                        let confirmMessage = isActivating ? "Do you want to activate this claim?" : "Do you want to inactivate this claim?";
+                        let successMessage = isActivating ? "Claim activated successfully!" : "Claim inactivated successfully!";
+
+                        Swal.fire({
+                            title: 'Are you sure?',
+                            text: confirmMessage,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Yes, proceed!'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                setClaimStatus(dataItem.ClaimId, successMessage); // Pass success message
+                            }
+                        });
                     }
                 });
                 grid.dataSource.read(); // Trigger the refresh
@@ -276,36 +309,62 @@
             ],
             submit: function (e) {
                 e.preventDefault();
-                utility().makeAjaxRequest(
-                    '@Url.Action("AddClaim", "Claim")',
-                    'POST',
-                    { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription },
-                    function (response) {
-                        if (response && response.isAdded) {
-                            $("#addClaimForm").data("kendoForm").clear();
-                            tabStrip.select(0);  // Go back to the list tab
-                            //$("#claimListContainer").data("kendoGrid").dataSource.read();
 
-                            // Refresh the entire grid to reflect the new data
-                            var grid = $("#claimListContainer").data("kendoGrid");
-                            grid.dataSource.read();
-                            grid.refresh();
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to add this claim?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, add it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        utility().makeAjaxRequest(
+                            '@Url.Action("AddClaim", "Claim")',
+                            'POST',
+                            { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription },
+                            function (response) {
+                                if (response && response.isAdded) {
+                                    $("#addClaimForm").data("kendoForm").clear();
+                                    //tabStrip.select(0);  // Go back to the list tab - Removed for redirect
 
-                            // Show Add Claim Tab After Add Claim Form Submit
-                            $("#addClaimTab").show();
-                        }
-                    },
-                    function (xhr, status, error) {
-                        if (xhr.status == 400 && xhr.responseJSON && !xhr.responseJSON.isAdded && xhr.responseJSON.message == 'Claim already exists') {
+                                    // Refresh the entire grid to reflect the new data
+                                    var grid = $("#claimListContainer").data("kendoGrid");
+                                    grid.dataSource.read();
+                                    grid.refresh();
 
-                        }
-                        alert(xhr.responseJSON.message);
+                                    // Show Add Claim Tab After Add Claim Form Submit
+                                    $("#addClaimTab").show();
+
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Claim Added Successfully!',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then(function () {  //Add the code here
+                                        // Redirect to the claim List
+                                        window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
+                                    });
+                                }
+                            },
+                            function (xhr, status, error) {
+                                console.error("Error adding claim:", xhr, status, error);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: 'Failed to add claim. Please check the console for details.',
+                                }).then(function () {
+                                    tabStrip.select(0);
+                                });
+                            }
+                        );
                     }
-                );
+                });
             }
         }).data("kendoForm");
 
-        function setClaimStatus(claimId) {
+        function setClaimStatus(claimId, successMessage) {
             utility().makeAjaxRequest(
                 '@Url.Action("SetClaimStatus", "Claim")',
                 'POST',
@@ -315,9 +374,21 @@
                     var grid = $("#claimListContainer").data("kendoGrid");
                     grid.dataSource.read();
                     grid.refresh();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: successMessage,
+                        showConfirmButton: false,
+                        timer: 1500
+                    })
                 },
                 function (xhr, status, error) {
-                    console.log(error);
+                    console.error("Error setting claim status:", xhr, status, error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: 'Failed to update claim status. Please check the console for details.',
+                    });
                 }
             );
         }
@@ -377,28 +448,58 @@
                 ],
                 submit: function (e) {
                     e.preventDefault();
-                    utility().makeAjaxRequest(
-                        '@Url.Action("EditClaim", "Claim")',
-                        'POST',
-                        { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription, IsActive: e.model.IsActive },
-                        function (response) {
-                            if (response && response.isUpdated) {
-                                // Revert back to list and show add claim tab
-                                tabStrip.select(0);
-                                $(".edit-claim-menu-item").hide();
-                                $("#addClaimTab").show();
 
-                                // Refresh the entire grid to reflect the changes
-                                var grid = $("#claimListContainer").data("kendoGrid");
-                                grid.dataSource.read();
-                                grid.refresh();
-                            }
-                        },
-                        function (xhr, status, error) {
-                            alert("Error updating claim: " + xhr.responseText);
-                            $(".edit-claim-menu-item").hide();
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "Do you want to update this claim?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, update it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            utility().makeAjaxRequest(
+                                '@Url.Action("EditClaim", "Claim")',
+                                'POST',
+                                { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription, IsActive: e.model.IsActive },
+                                function (response) {
+                                    if (response && response.isUpdated) {
+                                        // Revert back to list and show add claim tab
+                                        //tabStrip.select(0); - Removed for redirect
+                                        $(".edit-claim-menu-item").hide();
+                                        $("#addClaimTab").show();
+
+                                        // Refresh the entire grid to reflect the changes
+                                        var grid = $("#claimListContainer").data("kendoGrid");
+                                        grid.dataSource.read();
+                                        grid.refresh();
+
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Claim Updated Successfully!',
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                        }).then(function () {
+                                            // Redirect to the claim List
+                                            window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
+                                        });
+                                    }
+                                },
+                                function (xhr, status, error) {
+                                    console.error("Error updating claim:", xhr, status, error);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        text: 'Failed to update claim.  Please check the console for details.',
+                                    }).then(function () {
+                                        window.location.href = '@Url.Action("Index", "Claim")';
+                                    });
+                                    $(".edit-claim-menu-item").hide();
+                                }
+                            );
                         }
-                    );
+                    });
                 }
             }).data("kendoForm");  // Re-initialize Kendo Form
 

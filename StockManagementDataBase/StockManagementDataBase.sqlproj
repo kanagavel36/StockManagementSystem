@@ -89,5 +89,6 @@
     <Build Include="Stored Procedure\EditRole.sql" />
     <Build Include="Stored Procedure\GetClaimIdsForRole.sql" />
     <Build Include="Function\GetFormattedAddress.sql" />
+    <Build Include="Stored Procedure\EditUser_1.sql" />
   </ItemGroup>
 </Project>

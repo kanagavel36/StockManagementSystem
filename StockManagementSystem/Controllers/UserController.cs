@@ -232,15 +232,17 @@ namespace StockManagementSystem.Controllers
         }
 
         [HttpPost]
-        public void SetUserStatus(int UserId)
+        public IActionResult SetUserStatus(int UserId)
         {
             try
             {
                 _userRepository.SetUserStatus(UserId);
+                return Ok(new { Message = "User status updated successfully", IsSuccess = true });
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in SetClaimStatus");
+                return StatusCode(500, new { Message = "Failed to update user status", IsSuccess = false });
             }
         }
         [HttpPost]
@@ -257,8 +259,8 @@ namespace StockManagementSystem.Controllers
 
                 return userId switch
                 {
-                    -1 => BadRequest(new { IsAdded = false, Message = "User already exists" }),
-                    <= 0 => BadRequest(new { IsAdded = false, Message = "User addition failed" }),
+                    -1 => Ok(new { IsAdded = false, Message = "User already exists" }),
+                    <= 0 => Ok(new { IsAdded = false, Message = "User addition failed" }),
                     _ => Ok(new { IsAdded = true, Message = "User added successfully" })
                 };
             }
@@ -364,6 +366,27 @@ namespace StockManagementSystem.Controllers
                 // Log the exception properly
                 Console.Error.WriteLine($"Error in UserController.GetUserTypes: {ex}");
                 return StatusCode(500, "An error occurred while retrieving user types."); // Return a 500 error
+            }
+        }
+        [HttpPost]
+        public IActionResult EditUser(User user, string RoleIds)
+        {
+            if (string.IsNullOrEmpty(user.Name) || string.IsNullOrEmpty(user.MobileNumber) || string.IsNullOrEmpty(user.Email))
+            {
+                return Ok(new { isUpdated = false, Message = "Name, MobileNumber, and Email are required." });
+            }
+
+            try
+            {
+                int userId = _userRepository.EditUser(user, RoleIds);
+
+                return userId > 0
+                    ? Ok(new { isUpdated = true, Message = "User updated successfully" })
+                    : Ok(new { isUpdated = false, Message = "User update failed" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { isUpdated = false, Message = ex.Message });
             }
         }
     }

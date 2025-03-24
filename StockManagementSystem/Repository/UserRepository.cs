@@ -110,6 +110,34 @@ namespace StockManagementSystem.Repository
                     return -2; // Or another appropriate error code
                 }
             }
+        public int EditUser(User user, string RoleIds)
+        {
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@UserId", SqlDbType.Int) { Value = user.Id },
+                new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
+                new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
+                new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email ?? (object)DBNull.Value },
+                new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
+                new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value },
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = user.IsActive }
+
+            ];
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("EditUser", parameters);
+
+            if (result != null && result.Rows.Count > 0)
+            {
+                // Extract the RoleId from the DataTable
+                DataRow row = result.Rows[0];
+                int userId = Utility.NullToInt(row["UserId"]); //
+                return userId;
+            }
+            else
+            {
+
+                return -2; // Or another appropriate error code
+            }
+        }
         public User GetUserById(int UserId)
         {
             try

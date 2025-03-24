@@ -9,7 +9,7 @@
                 <ul>
                     <li>User List</li>
                     <li>Add User</li>
-                    <li class="edit-user-menu-item" style="display:none;">Edit User</li>
+                    <li id="editUserTab" style="display:none;">Edit User</li>
                 </ul>
                 <div>
                     <div id="listUser">
@@ -35,14 +35,22 @@
             </div>
         </div>
         <div class="col-1"></div>
+
+        <!-- Kendo UI Window for View User -->
+        <div id="viewUserWindow">
+            <div id="viewUserContent">
+                <!-- Content will be dynamically loaded here -->
+            </div>
+        </div>
     </div>
 </div>
+
 <script>
 
 
     $(document).ready(function () {
-        $("#userTabstrip").kendoTabStrip();
-        $("#userTabstrip").data("kendoTabStrip").select(0);
+        var tabStrip = $("#userTabstrip").kendoTabStrip().data("kendoTabStrip");
+        tabStrip.select(0);
 
         var userList = $("#userListContainer").kendoGrid({
             dataSource: {
@@ -52,21 +60,21 @@
                         dataType: "json",
                         type: "GET",
                         data: { type: "admin" }
-                    }
+                    },
                 },
                 schema: {
                     model: {
-                       id: "Id",
+                        id: "Id",
                         fields: {
                             UserId: { from: "id", type: "number" },
                             UserName: { from: "name", type: "string" },
-                             Email: { from: "email", type: "string" },
-                             Mobilenumber: { from: "mobileNumber", type: "string" },
-                             Address: { from: "userAddress", type: "string" },
-                             Roles: { from: "roleNames", type:"string" },
-                             Status: { from: "status", type: "boolean" },
-                             Updatedby: { from: "updatedBy", type: "string" },
-                             UpdatedDate: {
+                            Email: { from: "email", type: "string" },
+                            Mobilenumber: { from: "mobileNumber", type: "string" },
+                            Address: { from: "userAddress", type: "string" },
+                            Roles: { from: "roleNames", type: "string" },
+                            Status: { from: "status", type: "boolean" },
+                            Updatedby: { from: "updatedBy", type: "string" },
+                            UpdatedDate: {
                                 from: "updatedDate",
                                 type: "date",
                                 parse: function (value) {
@@ -110,8 +118,8 @@
                 { field: "UserName", title: "User Name" },
                 { field: "Email", title: "email" },
                 { field: "Mobilenumber", title: "mobilenumber" },
-               
-               { field: "Address", title: "address" },
+
+                { field: "Address", title: "address" },
                 { field: "Roles", title: "roles" },
                 { field: "Updatedby", title: "updatedby" },
                 {
@@ -180,21 +188,162 @@
                 handleMenuItem("InActive", dataItem.Status);
             },
             select: function (e) {
-                var row = $(e.target).closest("tr");
-                var dataItem = $("#userListContainer").data("kendoGrid").dataItem(row);
+                e.preventDefault(); // Prevent default action
+
+                var grid = $("#userListContainer").data("kendoGrid");
                 var action = $(e.item).data("action");
+                var row = $(e.target).closest("tr[data-uid]");
+                var dataItem = grid.dataItem(row);
 
                 if (action === "view") {
-                    alert("Viewing User ID: " + dataItem.UserId);
+                    showViewDialog(dataItem);  // Call showViewDialog instead of showViewTab
                 } else if (action === "edit") {
-                    alert("Editing User ID: " + dataItem.UserId);
+                    showEditTab(dataItem);
                 }
                 else if (action === "active" || action === "inactive") {
                     setUserStatus(dataItem.UserId);
                 }
             }
         });
-        
+
+        // Initialize Kendo UI Window
+        $("#viewUserWindow").kendoWindow({
+            width: "600px",
+            title: "View User",
+            modal: true,
+            visible: false,
+            actions: ["Close"]
+        });
+
+        // Function to show the View User in a Kendo UI Window
+        function showViewDialog(dataItem) {
+            var viewUserWindow = $("#viewUserWindow").data("kendoWindow");
+            var viewContent = '<div class="container-fluid">';
+            viewContent += '<dl class="row">';
+            viewContent += '<dt class="col-sm-3">User Name:</dt><dd class="col-sm-9">' + dataItem.UserName + '</dd>';
+            viewContent += '<dt class="col-sm-3">Email:</dt><dd class="col-sm-9">' + dataItem.Email + '</dd>';
+            viewContent += '<dt class="col-sm-3">Mobile Number:</dt><dd class="col-sm-9">' + dataItem.Mobilenumber + '</dd>';
+            viewContent += '<dt class="col-sm-3">Address:</dt><dd class="col-sm-9">' + dataItem.Address + '</dd>';
+            viewContent += '<dt class="col-sm-3">Roles:</dt><dd class="col-sm-9">' + dataItem.Roles + '</dd>';
+            viewContent += '<dt class="col-sm-3">Updated By:</dt><dd class="col-sm-9">' + dataItem.Updatedby + '</dd>';
+            viewContent += '<dt class="col-sm-3">Last Updated:</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.UpdatedDate), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
+            viewContent += '<dt class="col-sm-3">Status:</dt><dd class="col-sm-9">' + (dataItem.Status ? "Active" : "Inactive") + '</dd>';
+            viewContent += '</dl>';
+            viewContent += '</div>';
+
+            $("#viewUserContent").html(viewContent);
+            viewUserWindow.content(viewContent); // Set the content of the window
+            viewUserWindow.center().open();  // Open the window in the center
+        }
+
+        // Show Edit Tab
+        function showEditTab(dataItem) {
+            tabStrip.select(2);  // Change to the correct tab index
+            $("#editUserTab").show();
+
+            $("#editUserForm").empty();
+
+            var editUserForm = $("#editUserForm").kendoForm({
+                size: 'large',
+                orientation: "Vertical",
+                validatable: {
+                    validateOnBlur: true,
+                    validationSummary: false
+                },
+                formData: {
+                    UserId: dataItem.UserId,
+                    UserName: dataItem.UserName,
+                    MobileNumber: dataItem.Mobilenumber,
+                    Email: dataItem.Email,
+                    Roles: dataItem.Roles,
+                    Status: dataItem.Status
+                },
+                items: [
+                    {
+                        field: "UserId",
+                        label: "",
+                        editor: function (container, options) {
+                            $('<input type="hidden" id="' + options.field + '" name="' + options.field + '" data-bind="value:' + options.field + '"/>').appendTo(container);
+                        }
+                    },
+                    { field: "UserName", label: "User Name", validation: { required: { message: "User Name is required" } } },
+                    { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
+                    { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
+                    {
+                        field: "Roles",
+                        label: "Roles",
+                        editor: function (container, options) {
+
+                            $('<select id="EditRoles" name="EditRoles" multiple="multiple" data-bind="value:Roles"/>')
+                                .appendTo(container)
+                                .kendoMultiSelect({
+                                    dataTextField: "name",
+                                    dataValueField: "id",
+                                    dataSource: {
+                                        transport: {
+                                            read: {
+                                                url: '@Url.Action("GetAllRoles", "RoleClaim")',
+                                                dataType: "json"
+                                            }
+                                        },
+                                        schema: {
+                                            data: function (response) {
+                                                return response;
+                                            }
+                                        }
+                                    },
+                                    placeholder: "Select Roles...",
+                                    value: dataItem.Roles ? dataItem.Roles.split(',') : [] // Set initially selected values
+                                });
+                        }
+                    }
+                ],
+                submit: function (e) {
+                    e.preventDefault();
+
+                    var selectedRoles = $("#EditRoles").data("kendoMultiSelect").value().join(",");
+
+                    utility().makeAjaxRequest(
+                        '@Url.Action("EditUser", "User")',
+                        'POST',
+                        {
+                            id: e.model.UserId,
+                            name: e.model.UserName,
+                            mobileNumber: e.model.MobileNumber,
+                            email: e.model.Email,
+                            RoleIds: selectedRoles, // Corrected parameter name to match controller
+                            user: {
+                                Id: e.model.UserId,
+                                Name: e.model.UserName,
+                                MobileNumber: e.model.MobileNumber,
+                                Email: e.model.Email,
+                                IsActive: e.model.IsActive
+                            }
+                        },
+                        function (response) {
+                            if (response && response.isUpdated) {
+                                userList.dataSource.read(); //Refresh Grid
+                                window.location.href = '@Url.Action("Admin", "User")'; // Select User List Tab
+                                $("#editUserTab").hide();//Hide edit Menu item
+                            }
+                        },
+                        function (xhr, status, error) {
+                            alert("Error updating User: " + xhr.responseText);
+                            $("#editUserTab").hide();
+                        }
+                    );
+                }
+            }).data("kendoForm");
+
+            // Manually set the value of the MultiSelect.  The Kendo Form isn't binding the dataItem.Roles correctly by default.
+            //if(dataItem.Roles){
+            //    $("#EditRoles").data("kendoMultiSelect").value(dataItem.Roles.split(','));
+            //}
+
+            kendo.bind($("#editUserForm"), dataItem);
+        }
+
+
         var addUserForm = $("#addUserForm").kendoForm({
             size: 'large',
             orientation: "Vertical",
@@ -211,7 +360,7 @@
                 CountryId: null,
                 StateId: null,
                 CityId: null,
-                AddressContent: "", // Add AddressContent
+                AddressContent: "",
                 Pincode: "",
                 Roles: []
             },
@@ -223,9 +372,35 @@
                         $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
                 },
-                { field: "UserName", label: "User Name", validation: { required: { message: "User Name is required" } } },
-                { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
-                { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
+                {
+                    field: "UserName",
+                    label: "User Name",
+                    validation: { required: { message: "User Name is required" } }
+                },
+                {
+                    field: "MobileNumber",
+                    label: "Mobile Number",
+                    validation: {
+                        required: { message: "Mobile Number is required" },
+                        number: { message: "Mobile Number must be a number" },
+                        minLength: 10,
+                        maxLength: 10,
+                        pattern: /^\d{10}$/,
+                        messages: {
+                            minLength: "Mobile Number must be 10 digits",
+                            maxLength: "Mobile Number must be 10 digits",
+                            pattern: "Mobile Number must be 10 digits"
+                        }
+                    }
+                },
+                {
+                    field: "Email",
+                    label: "Email",
+                    validation: {
+                        required: { message: "Email is required" },
+                        email: { message: "Invalid email format" }
+                    }
+                },
                 {
                     type: "group",
                     label: "Address",
@@ -236,6 +411,7 @@
                             field: "CountryId",
                             label: "Country",
                             colSpan: 1,
+                            validation: { required: { message: "Country is required" } },
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -275,6 +451,7 @@
                             field: "StateId",
                             label: "State",
                             colSpan: 1,
+                            validation: { required: { message: "State is required" } },
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -320,6 +497,7 @@
                             field: "CityId",
                             label: "City",
                             colSpan: 1,
+                            validation: { required: { message: "City is required" } },
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -349,12 +527,34 @@
                                     });
                             }
                         },
-                        { field: "Area", label: "HomeAddress", colSpan: 2 },
-                        { field: "Pincode", label: "Pincode", colSpan: 1 },
+                        {
+                            field: "AddressContent",
+                            label: "Home Address",
+                            colSpan: 2,
+                            validation: { required: { message: "Address is required" } }
+                        },
+                        {
+                            field: "Pincode",
+                            label: "Pincode",
+                            colSpan: 1,
+                            validation: {
+                                required: { message: "Pincode is required" },
+                                number: { message: "Pincode must be a number" },
+                                minLength: 6,
+                                maxLength: 6,
+                                pattern: /^\d{6}$/,
+                                messages: {
+                                    minLength: "Pincode must be 6 digits",
+                                    maxLength: "Pincode must be 6 digits",
+                                    pattern: "Pincode must be 6 digits"
+                                }
+                            }
+                        },
                         {
                             field: "UserTypeId",
                             label: "User Type",
                             colSpan: 3,
+                            validation: { required: { message: "User Type is required" } },
                             editor: function (container, options) {
                                 $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
@@ -376,6 +576,7 @@
                             field: "Roles",
                             label: "Roles",
                             colSpan: 3,
+                            validation: { required: { message: "At least one role is required" } },
                             editor: function (container, options) {
                                 $('<select id="Roles" name="Roles" multiple="multiple" data-bind="value:Roles"/>')
                                     .appendTo(container)
@@ -425,6 +626,7 @@
                     function (response) {
                         if (response && response.isAdded) {
                             userList.dataSource.read();
+                            window.location.href = '@Url.Action("Admin", "User")'; // Select User List Tab
                         }
                     },
                     function (xhr, status, error) {

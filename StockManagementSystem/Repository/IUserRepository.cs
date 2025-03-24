@@ -13,5 +13,6 @@ namespace StockManagementSystem.Repository
         List<KeyValuePair<int, string>> GetCitiesByStateId(int stateId);
         List<KeyValuePair<int, string>> GetStatesByCountryId(int countryId);
         List<KeyValuePair<int, string>> GetAllCountries();
+        int EditUser(User User, string RoleIds);
     }
 }
