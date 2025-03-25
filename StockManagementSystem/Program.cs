@@ -1,6 +1,7 @@
 using CommonUtility;
 using Serilog;
 using StockManagementSystem.DBConnect;
+using StockManagementSystem.Filter;
 using StockManagementSystem.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,9 @@ builder.Services.AddScoped<ISQLConnect, SQLConnect>();
 builder.Services.AddScoped<IRoleClaimRepository, RoleClaimRepository>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ILoginRepository, LoginRepository>();
+
+
 #endregion
 
 #region session
@@ -25,7 +29,11 @@ builder.Services.AddSession();
 #endregion
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddControllersWithViews();
+//builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>              //Add AdminAuthenticationFilter Globally
+{
+    options.Filters.Add(typeof(AdminAuthenticationFilter));
+});
 
 var app = builder.Build();
 
@@ -44,5 +52,10 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}");
-
+//app.UseEndpoints(endpoints =>
+//{
+//    endpoints.MapControllerRoute(
+//        name: "default",
+//        pattern: "{controller=Login}/{action=Index}/{id?}");
+//});
 app.Run();

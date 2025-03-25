@@ -2,10 +2,10 @@
 
 namespace StockManagementSystem.Models;
 
-public partial class Admin
+public partial class UserLogin
 {
     [Key]
-    public int AdminId { get; set; }
+    public int UserId { get; set; }
 
     [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
     public string? Email { get; set; }
@@ -15,9 +15,4 @@ public partial class Admin
     [StringLength(20, MinimumLength = 8, ErrorMessage = "The password must be between 8 and 20 characters.")]
     public string? Password { get; set; }
 
-
-    public override string ToString()
-    {
-        return $"Admin ID: {AdminId}\nEmail: {Email}\nPassword: {Password}";
-    }
-}
+ }
