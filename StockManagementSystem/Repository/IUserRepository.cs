@@ -5,6 +5,7 @@ namespace StockManagementSystem.Repository
     public interface IUserRepository
     {
         public List<UserDetails> GetAllUser(string userType);
+        public UserDetails GetUserByIdOrEmail(int userId = 0, string email = "");
 
         public void SetUserStatus(int UserId);
         public int AddUser(User User, string RoleIds);

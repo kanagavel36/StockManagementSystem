@@ -91,5 +91,6 @@
     <Build Include="Function\GetFormattedAddress.sql" />
     <Build Include="Stored Procedure\EditUser_1.sql" />
     <Build Include="Stored Procedure\LoginUser.sql" />
+    <Build Include="Stored Procedure\GetUserByIdOrEmail.sql" />
   </ItemGroup>
 </Project>

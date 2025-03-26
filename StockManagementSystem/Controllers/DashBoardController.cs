@@ -9,14 +9,14 @@ using System.Diagnostics;
 
 namespace StockManagementSystem.Controllers
 {
-    public class DashBoardController : Controller
+    public class DashBoardController : BaseController
     {
         private readonly IWebHostEnvironment _env;
         private readonly IRoleClaimRepository _roleClaimRepository;
         private readonly IUserRepository _userRepository;
         private readonly IStockRepository _stockRepository;
 
-        public DashBoardController(IWebHostEnvironment env,IRoleClaimRepository roleClaimRepository, IUserRepository userRepository, IStockRepository stockRepository)
+        public DashBoardController(IWebHostEnvironment env,IRoleClaimRepository roleClaimRepository, IUserRepository userRepository, IStockRepository stockRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)
         {
             _env = env;
             _roleClaimRepository = roleClaimRepository;

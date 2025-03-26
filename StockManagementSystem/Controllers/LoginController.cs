@@ -7,17 +7,20 @@ using StockManagementSystem.Repository;
 
 namespace StockManagementSystem.Controllers
 {
-    public class LoginController : Controller
+    public class LoginController : BaseController
     {
 
         private readonly ILoginRepository _loginRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public LoginController(ILoginRepository LoginRepository, IHttpContextAccessor httpContextAccessor)  // Add the constructor
+        private readonly IUserRepository _userRepository;
+
+        public LoginController(ILoginRepository LoginRepository,IUserRepository userRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)// Add the constructor
         {
 
             _loginRepository = LoginRepository;
             _httpContextAccessor = httpContextAccessor;
+            _userRepository = userRepository;
 
         }
         #region Login
@@ -59,7 +62,9 @@ namespace StockManagementSystem.Controllers
                     TempData["Title"] = "Login Successfull!";
                     TempData["SuccessMessage"] = "You are Welcome";
                     _httpContextAccessor.HttpContext?.Session.SetString("UserId", userId + "");
+                   
                     return RedirectToAction("Index", "Dashboard");
+
                 }
                 else
                 {

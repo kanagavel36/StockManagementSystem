@@ -313,5 +313,65 @@ namespace StockManagementSystem.Repository
                 throw; // Re-throw to allow the controller to handle the error.
             }
         }
+
+        public UserDetails GetUserByIdOrEmail(int userId =0,string email="")
+        {
+            try
+            {
+                // Define the stored procedure name
+                string procedureName = "GetUserByIdOrEmail";
+
+                // Create a parameter for the stored procedure
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+            new SqlParameter("@UserId", SqlDbType.Int) { Value = userId },
+            new SqlParameter("@UserEmail", SqlDbType.VarChar) { Value =email }
+                };
+
+                // Execute the stored procedure
+                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
+
+                // Assuming there is only one result, as we're fetching a single claim
+                if (result.Rows.Count == 1)
+                {
+                    DataRow row = result.Rows[0];
+                    var user = new UserDetails
+                    {
+                        Id = Utility.NullToInt(row["UserId"]),
+                        Name = Utility.NullToString(row["UserName"]),
+                        Email = Utility.NullToString(row["UserEmail"]),
+                        Salary = Utility.NullToDecimal(row["UserSalary"]), // Use the correct column name
+                        MobileNumber = Utility.NullToString(row["Mobile"]), // Use the correct column name
+                        Password = Utility.NullToString(row["Password"]), // Use the correct column name
+                        Type = Utility.NullToString(row["Type"]),       // Use the correct column name
+                        DateFormat = Utility.NullToString(row["DateFormat"]), // Use the correct column name
+                        TimeZone = Utility.NullToString(row["TimeZone"]),    // Use the correct column name
+                        UserAddress = Utility.NullToString(row["UserAddress"]),//Use the correct column name
+                        RoleIds = Utility.NullToString(row["RoleIds"]),       //Use the correct column name
+                        RoleNames = Utility.NullToString(row["RoleNames"]),   //Use the correct column name
+                        ClaimIds = Utility.NullToString(row["ClaimIds"]),      //Use the correct column name
+                        ClaimNames = Utility.NullToString(row["ClaimNames"]),
+                        UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
+                        UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
+                        Status = Utility.NullToBool(row["IsActive"])
+
+                        //Use the correct column name
+
+
+                    };
+                    return user;  // Return the single claim
+                }
+                else
+                {
+                    return null;  // Return null if no claim is found with the given ID
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log or handle the error
+                throw new Exception("Error retrieving User by ID", ex);
+            }
+        }
+
     }
 }

@@ -15,15 +15,15 @@ using Microsoft.EntityFrameworkCore;
 namespace StockManagementSystem.Controllers
 {
 
-    public class UserController : Controller
+    public class UserController : BaseController
     {
         private readonly IWebHostEnvironment _env; // Declare the field
         private readonly IUserRepository _userRepository;
 
-        public UserController(IWebHostEnvironment env, IUserRepository UserRepository)  // Add the constructor
+        public UserController(IWebHostEnvironment env, IUserRepository userRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)// Add the constructor
         {
             _env = env; // Initialize the field
-            _userRepository = UserRepository;
+            _userRepository = userRepository;
         }
         [HttpGet]
         public IActionResult Index()
@@ -255,6 +255,7 @@ namespace StockManagementSystem.Controllers
 
             try
             {
+                string LoginedUserEmail = CurrentUserDetails?.Email;
                 int userId = _userRepository.AddUser(user, RoleIds);
 
                 return userId switch

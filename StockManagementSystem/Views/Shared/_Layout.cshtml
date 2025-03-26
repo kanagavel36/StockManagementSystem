@@ -1,4 +1,27 @@
-﻿<!DOCTYPE html>
+﻿@using StockManagementSystem.Controllers;
+@using StockManagementSystem.Repository;
+@inject IHttpContextAccessor httpContextAccessor;
+@inject IUserRepository userRepository;
+
+@{
+    UserDetails currentUser = new BaseController(userRepository, httpContextAccessor).CurrentUserDetails;
+    string[] claims =currentUser?.ClaimNames?.Split(',');
+
+    bool HasClaim(string claimToCheck)
+    {
+        // Using Equals for exact match
+        foreach (var claim in claims)
+        {
+            if (claim.Equals(claimToCheck, StringComparison.OrdinalIgnoreCase)) // Case-insensitive comparison
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+}
+<!DOCTYPE html> 
 <html lang="en">
 <head>
     <link rel="icon" type="image/x-icon" href="~/images/logo3.png">
@@ -18,6 +41,7 @@
 </head>
 <body>
     <div class="d-flex justify-content-between align-items-center">
+
         <a id="Index" class="navbar-brand ms-lg-5" asp-controller="DashBoard" asp-action="Index">
             <img src="~/images/logo3.png" 
             alt="family" class="img-fluid rounded-pill" style="width:70px;height:80px;">
@@ -38,9 +62,12 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav">
+                    @if (HasClaim("VIEW_DASHBOARD")){
                     <li class="nav-item">
                         <a id="DashBoard" class="nav-link" asp-controller="DashBoard" asp-action="Index" area-selected="false"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
+                    }
+
                     <li class="nav-item">
                         <a id="StockList" class="nav-link" asp-controller="StockManage" asp-action="Index" area-selected="false"><i class="bi bi-shop"></i> Stock List</a>
                     </li>

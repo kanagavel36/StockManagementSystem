@@ -15,11 +15,11 @@ using System.Data;
 
 namespace StockManagementSystem.Controllers
 {
-    public class RoleClaimController : Controller
+    public class RoleClaimController : BaseController
     {
         private readonly IRoleClaimRepository _roleClaimRepository;
 
-        public RoleClaimController(IRoleClaimRepository roleClaimRepository)
+        public RoleClaimController(IUserRepository userRepository, IRoleClaimRepository roleClaimRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)
         {
             _roleClaimRepository = roleClaimRepository;
         }

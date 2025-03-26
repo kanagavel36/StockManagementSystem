@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Serilog;
@@ -7,13 +8,13 @@ using StockManagementSystem.Repository;
 
 namespace StockManagementSystem.Controllers
 {
-    public class ClaimController : Controller
+    public class ClaimController : BaseController
     {
 
         private readonly IRoleClaimRepository _roleClaimRepository;
 
 
-        public ClaimController(IRoleClaimRepository roleClaimRepository)
+        public ClaimController(IRoleClaimRepository roleClaimRepository, IHttpContextAccessor httpContextAccessor, IUserRepository userRepository) : base(userRepository, httpContextAccessor)
         {
             _roleClaimRepository = roleClaimRepository;
         }
