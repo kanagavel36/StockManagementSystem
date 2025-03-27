@@ -45,7 +45,16 @@ namespace StockManagementSystem.Repository
                         ClaimNames = Utility.NullToString(row["ClaimNames"]) ,
                         UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
                         UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
-                        Status = Utility.NullToBool(row["IsActive"])
+                        Status = Utility.NullToBool(row["IsActive"]),
+                        AddressContent = Utility.NullToString(row["AddressContent"]),       //Use the correct column name
+                        Country = Utility.NullToString(row["Country"]),   //Use the correct column name
+                        City = Utility.NullToString(row["City"]),
+                        CityId = Utility.NullToInt(row["CityId"]),
+                        StateId = Utility.NullToInt(row["StateId"]),
+                        CountryId = Utility.NullToInt(row["CountryId"]),//Use the correct column name
+                        State = Utility.NullToString(row["State"]),
+                        SelectedRoles = Utility.NullToString(row["SelectedRoles"]),
+                        SelectedClaims = Utility.NullToString(row["SelectedClaims"])
 
                         //Use the correct column name
 
@@ -93,7 +102,8 @@ namespace StockManagementSystem.Repository
             new SqlParameter("@CityId", SqlDbType.Int) { Value = user.CityId ?? (object)DBNull.Value },
             new SqlParameter("@AddressContent", SqlDbType.VarChar) { Value = user.AddressContent ?? (object)DBNull.Value },
             new SqlParameter("@Pincode", SqlDbType.VarChar) { Value =user.Pincode ?? (object)DBNull.Value },
-            new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value }
+            new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value },
+            new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = user.UpdatedBy ?? (object)DBNull.Value }
                 ];
                 DataTable result = _sqlConnect.ExecuteStoredProcedure("AddUser", parameters);
 

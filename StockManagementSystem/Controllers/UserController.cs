@@ -255,7 +255,7 @@ namespace StockManagementSystem.Controllers
 
             try
             {
-                string LoginedUserEmail = CurrentUserDetails?.Email;
+                user.UpdatedBy = CurrentUserDetails?.Email;
                 int userId = _userRepository.AddUser(user, RoleIds);
 
                 return userId switch

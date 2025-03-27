@@ -22,9 +22,7 @@ BEGIN
     INNER JOIN [User] u ON u.AddressId = a.id
     WHERE u.id = @UserId;
 
-    -- Remove trailing comma and space, if any
-    IF @FormattedAddress LIKE '%, %'
-        SET @FormattedAddress = LEFT(@FormattedAddress, LEN(@FormattedAddress) - 2);
+
 
     RETURN @FormattedAddress;
 END;

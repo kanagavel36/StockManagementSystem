@@ -50,6 +50,15 @@ public partial class User
 }
 public class UserDetails
 {
+    public string AddressContent { get; set; } = null!;
+    public string City { get; set; } = null!;
+    public string State { get; set; } = null!;
+    public string Country { get; set; } = null!;
+    public string SelectedRoles { get; set; } = null!;
+    public string SelectedClaims { get; set; } = null!;
+    public int? CountryId { get; set; }
+    public int? StateId { get; set; }
+    public int? CityId { get; set; }
     public int Id { get; set; } // UserId from the query
     public string? Name { get; set; } // UserName
     public string? Email { get; set; } // UserEmail

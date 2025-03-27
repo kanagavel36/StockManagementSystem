@@ -62,7 +62,8 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav">
-                    @if (HasClaim("VIEW_DASHBOARD")){
+                    @if (HasClaim("VIEW_DASHBOARD") || HasClaim("SUPER_USER"))
+                    {
                     <li class="nav-item">
                         <a id="DashBoard" class="nav-link" asp-controller="DashBoard" asp-action="Index" area-selected="false"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
@@ -155,8 +156,9 @@
 
                 // Populate the popup
                 var popupContent = `
-                                                         <p><strong>Name:</strong> ${userDetails.name}</p>
-                                                        <p><strong>Role:</strong> ${userDetails.role}</p>
+                                                                 <p><strong>Name:</strong> @currentUser.Name</p>
+                                                                 <p><strong>Mobile No:</strong> @currentUser.MobileNumber</p>
+                                                                <p><strong>Role:</strong> @currentUser.Type</p>
                                                        <a class="logout-button" href="/Login/Logout">Logout</a>
                                                       `;
                 popup.html(popupContent);
