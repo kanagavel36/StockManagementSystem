@@ -60,9 +60,8 @@ namespace StockManagementSystem.Controllers
                 {
                     Log.Information("Login successfull [adminId = {0}]", userId);
                     TempData["Title"] = "Login Successfull!";
-                    TempData["SuccessMessage"] = "You are Welcome";
+                    TempData["SuccessMessage"] = "Login Verified";
                     _httpContextAccessor.HttpContext?.Session.SetString("UserId", userId + "");
-                   
                     return RedirectToAction("Index", "Dashboard");
 
                 }

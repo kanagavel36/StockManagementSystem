@@ -383,14 +383,8 @@
                     validation: {
                         required: { message: "Mobile Number is required" },
                         number: { message: "Mobile Number must be a number" },
-                        minLength: 10,
-                        maxLength: 10,
-                        pattern: /^\d{10}$/,
-                        messages: {
-                            minLength: "Mobile Number must be 10 digits",
-                            maxLength: "Mobile Number must be 10 digits",
-                            pattern: "Mobile Number must be 10 digits"
-                        }
+                        min: { value: 1000000000, message: "Mobile Number must be 10 digits" },
+                        max: { value: 9999999999, message: "Mobile Number must be 10 digits" }
                     }
                 },
                 {
@@ -540,14 +534,8 @@
                             validation: {
                                 required: { message: "Pincode is required" },
                                 number: { message: "Pincode must be a number" },
-                                minLength: 6,
-                                maxLength: 6,
-                                pattern: /^\d{6}$/,
-                                messages: {
-                                    minLength: "Pincode must be 6 digits",
-                                    maxLength: "Pincode must be 6 digits",
-                                    pattern: "Pincode must be 6 digits"
-                                }
+                                min: { value: 100000, message: "Pincode must be 6 digits" },
+                                max: { value: 999999, message: "Pincode must be 6 digits" }
                             }
                         },
                         {
