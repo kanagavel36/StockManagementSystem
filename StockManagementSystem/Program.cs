@@ -4,6 +4,7 @@ using StockManagementSystem.DBConnect;
 using StockManagementSystem.Filter;
 using StockManagementSystem.Repository;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 #region Serilog
@@ -35,6 +36,14 @@ builder.Services.AddControllersWithViews(options =>              //Add AdminAuth
     options.Filters.Add(typeof(AdminAuthenticationFilter));
 });
 
+builder.Services.AddSession(options =>
+{
+    var sessionTimeoutMinutes = builder.Configuration.GetValue<double>("Session:IdleTimeoutMinutes");
+    options.IdleTimeout = TimeSpan.FromMinutes(sessionTimeoutMinutes+1);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -51,7 +60,7 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Login}/{action=Index}/{id?}");
+    pattern: "{controller=DashBoard}/{action=Index}/{id?}");
 //app.UseEndpoints(endpoints =>
 //{
 //    endpoints.MapControllerRoute(

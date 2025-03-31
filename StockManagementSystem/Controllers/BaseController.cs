@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using CommonUtility;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Serilog;
 using StockManagementSystem.Models;
@@ -24,11 +25,13 @@ namespace StockManagementSystem.Controllers
             get
             {
                 string userIdString = _httpContextAccessor.HttpContext?.Session.GetString("UserId");
-                int userId = JsonConvert.DeserializeObject<int>(userIdString);
-                UserDetails userDetails = _userRepository.GetUserByIdOrEmail(userId);
-                string userDetailsString = JsonConvert.SerializeObject(userDetails);
-                _httpContextAccessor.HttpContext?.Session.SetString("CurrentUserDetails", userDetailsString + "");
-                // Load from session only once per request.
+                if (Utility.NullToString(userIdString) != string.Empty)
+                {
+                    int userId = JsonConvert.DeserializeObject<int>(userIdString);
+                    UserDetails userDetails = _userRepository.GetUserByIdOrEmail(userId);
+                    string userDetailsString = JsonConvert.SerializeObject(userDetails);
+                    _httpContextAccessor.HttpContext?.Session.SetString("CurrentUserDetails", userDetailsString + "");
+                    // Load from session only once per request.
 
                     if (!string.IsNullOrEmpty(userDetailsString))
                     {
@@ -45,8 +48,12 @@ namespace StockManagementSystem.Controllers
                             return new UserDetails();  // Or throw an exception, depending on your error handling strategy.
                         }
                     }
-                
-                return _currentUserDetails;
+
+                    return _currentUserDetails;
+                }
+                else { 
+                return new UserDetails();
+                }
             }
         }
     }

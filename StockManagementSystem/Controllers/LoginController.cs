@@ -109,6 +109,10 @@ namespace StockManagementSystem.Controllers
         }
         #endregion
 
+        public IActionResult KeepAlive()
+        {
+            return Ok();
+        }
 
         #region ErrorViewModel
         public ErrorViewModel SetValuesToErrorViewModel(Exception ex)

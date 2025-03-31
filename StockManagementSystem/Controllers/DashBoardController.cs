@@ -15,19 +15,21 @@ namespace StockManagementSystem.Controllers
         private readonly IRoleClaimRepository _roleClaimRepository;
         private readonly IUserRepository _userRepository;
         private readonly IStockRepository _stockRepository;
+        private readonly IConfiguration _configuration;
 
-        public DashBoardController(IWebHostEnvironment env,IRoleClaimRepository roleClaimRepository, IUserRepository userRepository, IStockRepository stockRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)
+        public DashBoardController(IConfiguration configuration,IWebHostEnvironment env,IRoleClaimRepository roleClaimRepository, IUserRepository userRepository, IStockRepository stockRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)
         {
             _env = env;
             _roleClaimRepository = roleClaimRepository;
             _userRepository = userRepository;
             _stockRepository = stockRepository;
+            _configuration = configuration;
         }
         public IActionResult Index()
         {
             try
             {
-                Log.Information("Home page triggered");
+                Log.Information("DashBoard page triggered");
                 return View();
             }
             catch (Exception ex)

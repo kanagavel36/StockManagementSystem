@@ -53,4 +53,8 @@
     <None Include="bundleconfig.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\lib\MySite\" />
+  </ItemGroup>
+
 </Project>

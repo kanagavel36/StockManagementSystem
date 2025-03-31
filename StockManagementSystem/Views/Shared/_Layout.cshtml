@@ -1,25 +1,20 @@
-﻿@using StockManagementSystem.Controllers;
+﻿@model StockManagementSystem.Models.LayoutViewModel;
+@using StockManagementSystem.Controllers;
 @using StockManagementSystem.Repository;
 @inject IHttpContextAccessor httpContextAccessor;
 @inject IUserRepository userRepository;
+@inject IConfiguration Configuration
 
 @{
-    UserDetails currentUser = new BaseController(userRepository, httpContextAccessor).CurrentUserDetails;
-    string[] claims =currentUser?.ClaimNames?.Split(',');
-
-    bool HasClaim(string claimToCheck)
+    var viewModel = new LayoutViewModel
     {
-        // Using Equals for exact match
-        foreach (var claim in claims)
-        {
-            if (claim.Equals(claimToCheck, StringComparison.OrdinalIgnoreCase)) // Case-insensitive comparison
-            {
-                return true;
-            }
-        }
-        return false;
-    }
+        SessionTimeoutMinutes = Configuration.GetValue<double>("Session:IdleTimeoutMinutes"),
+        WarningPopupBeforeExpirationMinutes = Configuration.GetValue<double>("Session:WarningPopupBeforeExpirationMinutes")
+    };
 
+    UserDetails currentUser = new BaseController(userRepository, httpContextAccessor).CurrentUserDetails;
+    HashSet<string> claimsSet = new HashSet<string>(currentUser?.ClaimNames?.Split(',') ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+    bool HasClaim(string claimToCheck) => claimsSet.Contains(claimToCheck);
 }
 <!DOCTYPE html> 
 <html lang="en">
@@ -35,9 +30,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css" integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
     <link href="~/lib/Kendo/kendo-common-6.7.0.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/MySite.min.css" />
-    <script src="~/js/sweetalert2.min.js"></script>
-    <script src="~/js/MySite.min.js"></script>
+    <link rel="stylesheet" href="~/lib/MySite/MySite.min.css" />
+    <script src="~/lib/MySite/MySite.min.js"></script>
+    <link rel="stylesheet" href="~/lib/SweetAlert/sweetalert2.min.css">
+    <script src="~/lib/SweetAlert/sweetalert2-11.17.2.min.js"></script>
 </head>
 <body>
     <div class="d-flex justify-content-between align-items-center">
@@ -68,46 +64,65 @@
                         <a id="DashBoard" class="nav-link" asp-controller="DashBoard" asp-action="Index" area-selected="false"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
                     }
-
+                    @if (HasClaim("MaANAGE_STOCKLIST") || HasClaim("SUPER_USER")){
                     <li class="nav-item">
                         <a id="StockList" class="nav-link" asp-controller="StockManage" asp-action="Index" area-selected="false"><i class="bi bi-shop"></i> Stock List</a>
                     </li>
-                    <li class="nav-item">
-                        <a id="ClaimManage" class="nav-link" asp-controller="Claim" asp-action="Index" area-selected="false"><i class="bi bi-clipboard-check-fill"></i> Claim Manage</a>
+                    }
+                    @if (HasClaim("MANAGE_CLAIM") || HasClaim("SUPER_USER"))
+                    {
+                        <li class="nav-item">
+                            <a id="ClaimManage" class="nav-link" asp-controller="Claim" asp-action="Index" area-selected="false"><i class="bi bi-clipboard-check-fill"></i> Claim Manage</a>
                     </li>
-                    <li class="nav-item">
-                        <a id="RolesAndClaims" class="nav-link" asp-controller="RoleClaim" asp-action="Index" area-selected="false"><i class="bi bi-shield-lock-fill"></i> Roles & Claims</a>
+                    }
+                    @if (HasClaim("MANAGE_ROLECLAIM") || HasClaim("SUPER_USER"))
+                    {
+                        <li class="nav-item">
+                            <a id="RolesAndClaims" class="nav-link" asp-controller="RoleClaim" asp-action="Index" area-selected="false"><i class="bi bi-shield-lock-fill"></i> Roles & Claims</a>
+                        </li>
+                    }
+                    @if (HasClaim("MANAGE_USERS") || HasClaim("SUPER_USER")){
+                        <li class="nav-item dropdown">
+                            <a id="UserManage" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                                <i class="fa-solid fa-users"></i> UserManage
+                            </a>
+                            <ul class="dropdown-menu border-0">
+                                @if (HasClaim("MANAGE_ADMIN_USER") || HasClaim("SUPER_USER"))   {
+                                    <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="Admin">Admin Users</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider bg-white">
+                                    </li>
+                                }
+                            @if (HasClaim("MANAGE_EMPLOYEE_USER") || HasClaim("SUPER_USER"))
+                                {
+                                    <li><a id="EmployeeUsers" class="dropdown-item" asp-controller="User" asp-action="Employee">Employee Users</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider bg-white">
+                                    </li>
+                                }
+                                @if (HasClaim("MANAGE_CUSTOMER_USER") || HasClaim("SUPER_USER"))
+                                {
+                                    <li><a id="CustomerUsers" class="dropdown-item" asp-controller="User" asp-action="Customer">Customer Users</a></li>
+                                }
+                            </ul>
                     </li>
-
-                    <li class="nav-item dropdown">
-                        <a id="UserManage" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                           aria-expanded="false">
-                            <i class="fa-solid fa-users"></i> UserManage
-                        </a>
-                        <ul class="dropdown-menu border-0">
-                            <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="Admin">Admin Users</a></li>
-                            <li>
-                                <hr class="dropdown-divider bg-white">
-                            </li>
-                            <li><a id="EmployeeUsers" class="dropdown-item" asp-controller="User" asp-action="Employee">Employee Users</a></li>
-                            <li>
-                                <hr class="dropdown-divider bg-white">
-                            </li>
-                            <li><a id="CustomerUsers" class="dropdown-item" asp-controller="User" asp-action="Customer">Customer Users</a></li>
-                        </ul>
-                    </li>
+                    }
+                      @if (HasClaim("MANAGE_STOCK") || HasClaim("SUPER_USER")){
                     <li class="nav-item">
                         <a id="StockManage" class="nav-link" asp-controller="Stock" asp-action="Index" area-selected="false"><i class="fa-solid fa-boxes-stacked"></i> Stock Manage</a>
                     </li>
-                    <li class="nav-item">
+                      }
+                        @if (HasClaim("VIEW_ABOUT") || HasClaim("SUPER_USER")){
+                    <li class="nav-item">   
                         <a id="About" class="nav-link" asp-controller="DashBoard" asp-action="About"><i class="fa-solid fa-circle-user"></i> About</a>
                     </li>
+                        }
                 </ul>
             </div>
         </div>
     </nav>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @*  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script> *@
     <script src="~/lib/jquery/dist/jquery-3.4.1.min.js"></script>
     <script src="~/lib/Kendo/kendo-2023.2.829.min.js"></script>
@@ -115,6 +130,103 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
 
     <script>
+
+       $(document).ready(function () {
+            var idleTime = 0;  // Idle time in seconds
+            var sessionTimeoutMinutes = @viewModel.SessionTimeoutMinutes;
+            var idleTimeoutMinutes = @viewModel.WarningPopupBeforeExpirationMinutes;
+            var sessionTimeoutSeconds = sessionTimeoutMinutes * 60;
+            var warningTimeSeconds = idleTimeoutMinutes * 60; // Time before expiration to show the warning (in seconds)
+            var warningPopupDisplayed = false;
+            var remainingTimeBeforeLogout = sessionTimeoutSeconds; // Initialize remaining time
+
+            // Increment the idle time counter every second
+            var idleInterval = setInterval(timerIncrement, 1000);
+
+            // Zero the idle timer on mouse movement and key presses
+            $(this).mousemove(function (e) {
+                if (!warningPopupDisplayed) {
+                    idleTime = 0;
+                }
+            });
+            $(this).keypress(function (e) {
+                if (!warningPopupDisplayed) {
+                    idleTime = 0;
+                }
+            });
+
+            function timerIncrement() {
+                idleTime++;
+                remainingTimeBeforeLogout = sessionTimeoutSeconds - idleTime;
+
+                // Calculate when the warning popup should display
+                var warningTime = sessionTimeoutSeconds - warningTimeSeconds;
+                // console.log("a:" + remainingTimeBeforeLogout + ";b:" + warningTime);
+
+
+                if (idleTime >= warningTime && !warningPopupDisplayed) {
+                    displaySessionTimeoutWarning();
+                    warningPopupDisplayed = true;
+                }
+
+                if (remainingTimeBeforeLogout <= 0) {
+                    clearInterval(idleInterval);
+                    sessionTimeout();
+                }
+            }
+
+            function displaySessionTimeoutWarning() {
+                Swal.fire({
+                    title: 'Session Expiration Warning',
+                    html: 'Your session is about to expire due to inactivity. You will be logged out automatically in <span id="countdown"></span> seconds. Click "OK" to continue your session or Logout Now.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'OK',
+                    cancelButtonText: 'Logout',
+                    allowOutsideClick: false, // Prevent closing by clicking outside the modal
+                    timer: remainingTimeBeforeLogout * 1000, //  automatically close the SweetAlert after specified seconds (session time out)
+                    timerProgressBar: true,
+                    didOpen: () => {
+                        console.log('hiii');
+                        // Update countdown timer every second
+                        countdownInterval = setInterval(() => {
+                            remainingTimeBeforeLogout--; // Decrement here because initial value is already set
+                            Swal.getHtmlContainer().querySelector('#countdown').textContent = remainingTimeBeforeLogout;
+
+                            if (remainingTimeBeforeLogout <= 0) {
+                                clearInterval(countdownInterval); // Clear the interval when it reaches 0
+                                Swal.close(); // Close SweetAlert automatically
+                            }
+                        }, 1000);
+                    },
+                    willClose: () => {
+                        clearInterval(countdownInterval);
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // OK button clicked: Keep session alive
+                        $.get("/Login/KeepAlive", function () {
+                            idleTime = 0;
+                            warningPopupDisplayed = false;
+                            clearInterval(idleInterval); // Clear previous interval
+                            idleInterval = setInterval(timerIncrement, 1000); // Restart the interval
+                            remainingTimeBeforeLogout = sessionTimeoutSeconds; // Reset remaining time
+                            clearInterval(countdownInterval);
+                        });
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        // Logout button clicked
+                        sessionTimeout();
+                    }
+                });
+            }
+            function sessionTimeout() {
+                // Redirect to the logout page or display a session timeout message
+                window.location.href = "/Login/Logout"; // Or display an appropriate message
+            }
+        });
+
         $(document).ready(function () {
             // Get the current URL path (e.g., "/DashBoard/Index")
             var currentPath = window.location.pathname;

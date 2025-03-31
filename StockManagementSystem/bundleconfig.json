@@ -1,6 +1,6 @@
 ﻿[
   {
-    "outputFileName": "wwwroot/js/MySite.min.js",
+    "outputFileName": "wwwroot/lib/MySite/MySite.min.js",
     "inputFiles": [
       "wwwroot/js/*.js"
     ],
@@ -11,7 +11,7 @@
     "includeInProject": false
   },
   {
-    "outputFileName": "wwwroot/css/MySite.min.css",
+    "outputFileName": "wwwroot/lib/MySite/MySite.min.css",
     "inputFiles": [
       "wwwroot/css/*.css"
     ],
