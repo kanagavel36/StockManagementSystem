@@ -1,8 +1,7 @@
 ﻿@model StockManagementSystem.Models.LayoutViewModel;
 @using StockManagementSystem.Controllers;
 @using StockManagementSystem.Repository;
-@inject IHttpContextAccessor httpContextAccessor;
-@inject IUserRepository userRepository;
+@inject StockManagementSystem.Helper.IUserContextHelper userContextHelper;
 @inject IConfiguration Configuration
 
 @{
@@ -12,9 +11,7 @@
         WarningPopupBeforeExpirationMinutes = Configuration.GetValue<double>("Session:WarningPopupBeforeExpirationMinutes")
     };
 
-    UserDetails currentUser = new BaseController(userRepository, httpContextAccessor).CurrentUserDetails;
-    HashSet<string> claimsSet = new HashSet<string>(currentUser?.ClaimNames?.Split(',') ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
-    bool HasClaim(string claimToCheck) => claimsSet.Contains(claimToCheck);
+    UserDetails currentUser = userContextHelper.GetCurrentUser();
 }
 <!DOCTYPE html> 
 <html lang="en">
@@ -44,8 +41,13 @@
             <b class="mt-5">LogiStock</b>
             </a>
         <div class="me-lg-5">
-            <img id="profileIcon" src="~/images/icon.png" alt="Profile" class="profile-icon" />
-            <div id="userPopup" class="user-popup">
+            <img id="profileIcon" src="~/images/icon.png" alt="Profile" class="profile-icon" style="cursor: pointer;" />
+
+            <div id="userPopup" class="user-popup" style="display: none;">
+                <p><strong>Name:</strong> @currentUser.Name</p>
+                <p><strong>Mobile No:</strong> @currentUser.MobileNumber</p>
+                <p><strong>Role:</strong> @currentUser.Type</p>
+                <a href="#" id="ProfileLogout" class="logout-button" style="">Logout</a>
             </div>
         </div>
     </div>
@@ -58,66 +60,61 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav">
-                    @if (HasClaim("VIEW_DASHBOARD") || HasClaim("SUPER_USER"))
-                    {
                     <li class="nav-item">
                         <a id="DashBoard" class="nav-link" asp-controller="DashBoard" asp-action="Index" area-selected="false"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
-                    }
-                    @if (HasClaim("MaANAGE_STOCKLIST") || HasClaim("SUPER_USER")){
+                    @if (userContextHelper.HasClaim("MaANAGE_STOCKLIST") || userContextHelper.HasClaim("SUPER_USER")){
                     <li class="nav-item">
                         <a id="StockList" class="nav-link" asp-controller="StockManage" asp-action="Index" area-selected="false"><i class="bi bi-shop"></i> Stock List</a>
                     </li>
                     }
-                    @if (HasClaim("MANAGE_CLAIM") || HasClaim("SUPER_USER"))
+                    @if (userContextHelper.HasClaim("VIEW_CLAIM") || userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
                     {
                         <li class="nav-item">
                             <a id="ClaimManage" class="nav-link" asp-controller="Claim" asp-action="Index" area-selected="false"><i class="bi bi-clipboard-check-fill"></i> Claim Manage</a>
                     </li>
                     }
-                    @if (HasClaim("MANAGE_ROLECLAIM") || HasClaim("SUPER_USER"))
+                    @if (userContextHelper.HasClaim("VIEW_ROLECLAIM") || userContextHelper.HasClaim("MANAGE_ROLECLAIM") || userContextHelper.HasClaim("SUPER_USER"))
                     {
                         <li class="nav-item">
                             <a id="RolesAndClaims" class="nav-link" asp-controller="RoleClaim" asp-action="Index" area-selected="false"><i class="bi bi-shield-lock-fill"></i> Roles & Claims</a>
                         </li>
                     }
-                    @if (HasClaim("MANAGE_USERS") || HasClaim("SUPER_USER")){
+                    @if (userContextHelper.HasClaim("MANAGE_ADMIN_USER") || userContextHelper.HasClaim("MANAGE_EMPLOYEE_USER") || userContextHelper.HasClaim("MANAGE_CUSTOMER_USER") || userContextHelper.HasClaim("SUPER_USER")){
                         <li class="nav-item dropdown">
                             <a id="UserManage" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                             aria-expanded="false">
                                 <i class="fa-solid fa-users"></i> UserManage
                             </a>
                             <ul class="dropdown-menu border-0">
-                                @if (HasClaim("MANAGE_ADMIN_USER") || HasClaim("SUPER_USER"))   {
+                                @if (userContextHelper.HasClaim("MANAGE_ADMIN_USER") || userContextHelper.HasClaim("SUPER_USER"))   {
                                     <li><a id="AdminUsers" class="dropdown-item" asp-controller="User" asp-action="Admin">Admin Users</a></li>
                                     <li>
                                         <hr class="dropdown-divider bg-white">
                                     </li>
                                 }
-                            @if (HasClaim("MANAGE_EMPLOYEE_USER") || HasClaim("SUPER_USER"))
+                            @if (userContextHelper.HasClaim("MANAGE_EMPLOYEE_USER") || userContextHelper.HasClaim("SUPER_USER"))
                                 {
                                     <li><a id="EmployeeUsers" class="dropdown-item" asp-controller="User" asp-action="Employee">Employee Users</a></li>
                                     <li>
                                         <hr class="dropdown-divider bg-white">
                                     </li>
                                 }
-                                @if (HasClaim("MANAGE_CUSTOMER_USER") || HasClaim("SUPER_USER"))
+                                @if (userContextHelper.HasClaim("MANAGE_CUSTOMER_USER") || userContextHelper.HasClaim("SUPER_USER"))
                                 {
                                     <li><a id="CustomerUsers" class="dropdown-item" asp-controller="User" asp-action="Customer">Customer Users</a></li>
                                 }
                             </ul>
                     </li>
                     }
-                      @if (HasClaim("MANAGE_STOCK") || HasClaim("SUPER_USER")){
+                      @if (userContextHelper.HasClaim("MANAGE_STOCK") || userContextHelper.HasClaim("SUPER_USER")){
                     <li class="nav-item">
                         <a id="StockManage" class="nav-link" asp-controller="Stock" asp-action="Index" area-selected="false"><i class="fa-solid fa-boxes-stacked"></i> Stock Manage</a>
                     </li>
                       }
-                        @if (HasClaim("VIEW_ABOUT") || HasClaim("SUPER_USER")){
                     <li class="nav-item">   
                         <a id="About" class="nav-link" asp-controller="DashBoard" asp-action="About"><i class="fa-solid fa-circle-user"></i> About</a>
                     </li>
-                        }
                 </ul>
             </div>
         </div>
@@ -225,66 +222,41 @@
                 // Redirect to the logout page or display a session timeout message
                 window.location.href = "/Login/Logout"; // Or display an appropriate message
             }
-        });
 
-        $(document).ready(function () {
-            // Get the current URL path (e.g., "/DashBoard/Index")
-            var currentPath = window.location.pathname;
-            // Remove the "/Index" at the end to align with your links' controller names
-            if (currentPath.endsWith("/Index")) {
-                currentPath = currentPath.substring(0, currentPath.length - 6);
-            }
-            // Iterate through each nav-link
-            $('.nav-link').each(function () {
-                var link = $(this);
-                var linkPath = link.attr('href');
-
-                // Check if link's href matches the current path (ignoring case)
-                if (linkPath === currentPath) {
-                    // If it matches, make it active by adding the active class.
-                    link.addClass('active');
-                    link.attr('area-selected', 'true');
-                }
-                else {
-                    // Remove the 'active' class from all other links.
-                    link.removeClass('active');
-                    link.attr('area-selected', 'false');
-                }
-                var areaSelected = $(this).attr('area-selected');
-                if (areaSelected == 'true') {
-                    $(this).attr('aria-current', 'page');
-                }
-                else {
-                    $(this).removeAttr('aria-current');
-                }
-            });
             $('#profileIcon').on('click', function (e) {
-                var popup = $('#userPopup');
-                // Mock user data - Replace with your actual user retrieval logic
-                var userDetails = {
-                    name: "John Doe",
-                    role: "Administrator"
-                };
-
-                // Populate the popup
-                var popupContent = `
-                                                                 <p><strong>Name:</strong> @currentUser.Name</p>
-                                                                 <p><strong>Mobile No:</strong> @currentUser.MobileNumber</p>
-                                                                <p><strong>Role:</strong> @currentUser.Type</p>
-                                                       <a class="logout-button" href="/Login/Logout">Logout</a>
-                                                      `;
-                popup.html(popupContent);
-                popup.toggle(); // Toggle visibility
-                e.stopPropagation(); // prevent event from bubbling up
-
+                $('#userPopup').toggle();
+                e.stopPropagation(); // Prevent closing immediately
             });
 
-            // Close the popup when clicking outside of it
+            // Hide popup when clicking outside
             $(document).on('click', function (event) {
                 var popup = $('#userPopup');
-                if (popup.is(':visible') && !$(event.target).closest('#userPopup').length && !$(event.target).is('#profileIcon')) {
+                if (popup.is(':visible') &&
+                    !$(event.target).closest('#userPopup').length &&
+                    !$(event.target).is('#profileIcon')) {
                     popup.hide();
                 }
+            });
+
+            $('#ProfileLogout').click(function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to logout?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3B4ACC',
+                    confirmButtonText: 'Yes,logout!',
+                    cancelButtonColor: '#d33',
+                    allowOutsideClick: false,
+                    position: 'top-right',
+                    backdrop: 'rgba(0,0,0,0.8)'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "/Login/Logout";
+                    }
+                });
             });
         });
 

@@ -1,6 +1,7 @@
 ﻿CREATE PROCEDURE AddClaim
     @Name VARCHAR(100),
-    @Description VARCHAR(255)
+    @Description VARCHAR(255),
+	@LastUpdatedBy VARCHAR(255)
 AS
 BEGIN
     -- Check if a claim with the same Name and Description already exists
@@ -12,8 +13,8 @@ BEGIN
     ELSE
     BEGIN
         -- If not exists, insert the new claim
-        INSERT INTO Claim (Name, Description, IsActive)
-        VALUES (@Name, @Description, 1);
+        INSERT INTO Claim (Name, Description, IsActive,UpdatedBy)
+        VALUES (@Name, @Description, 1,@LastUpdatedBy);
 
         -- Return the ClaimId of the newly inserted claim
         SELECT SCOPE_IDENTITY() AS ClaimId;

@@ -45,7 +45,8 @@ namespace StockManagementSystem.Controllers
         {
             try
             {
-                _roleClaimRepository.SetClaimStatus(claimId);
+                string LastUpdatedBy = CurrentUserDetails?.Email;
+                _roleClaimRepository.SetClaimStatus(claimId, LastUpdatedBy);
                 return Ok(new { Message = "Claim status updated successfully." }); // Return success.
             }
             catch (Exception ex)
@@ -64,13 +65,14 @@ namespace StockManagementSystem.Controllers
             }
             try
             {
+                claim.LastUpdatedBy = CurrentUserDetails?.Email;
                 int claimId = _roleClaimRepository.AddClaim(claim);
 
                 return claimId switch
                 {
-                    -1 => BadRequest(new { isAdded = false, message = "Claim already exists" }),
-                    <= 0 => BadRequest(new { isAdded = false, message = "Claim added failed" }),
-                    _ => Ok(new { isAdded = true, message = "Claim added successfully" })
+                    -1 => BadRequest(new { isAdded = false, message = "Claim already exists.",IsExists = true }),
+                    <= 0 => BadRequest(new { isAdded = false, message = "Claim added failed." }),
+                    _ => Ok(new { isAdded = true, message = "Claim Added successfully!." })
                 };
             }
             catch (Exception ex)
@@ -109,6 +111,7 @@ namespace StockManagementSystem.Controllers
 
             try
             {
+                claim.LastUpdatedBy = CurrentUserDetails?.Email;
                 int result = _roleClaimRepository.EditClaim(claim);
 
                 if (result > 0)
@@ -117,11 +120,11 @@ namespace StockManagementSystem.Controllers
                 }
                 else if (result == -1)
                 {
-                    return NotFound(new { isUpdated = false, message = "Claim not found" });  // Return 404 if not found.
+                    return NotFound(new { isUpdated = false, message = "Claim not found",result=-1 });  // Return 404 if not found.
                 }
                 else if (result == -2)
                 {
-                    return BadRequest(new { isUpdated = false, message = "Claim Name Already Exists" }); // Return 400 if name exists.
+                    return BadRequest(new { isUpdated = false, message = "The claim name you've entered already exists. Please modify it.",result=-2 }); // Return 400 if name exists.
                 }
                 else
                 {

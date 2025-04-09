@@ -2,6 +2,7 @@ using CommonUtility;
 using Serilog;
 using StockManagementSystem.DBConnect;
 using StockManagementSystem.Filter;
+using StockManagementSystem.Helper;
 using StockManagementSystem.Repository;
 
 
@@ -21,8 +22,7 @@ builder.Services.AddScoped<IRoleClaimRepository, RoleClaimRepository>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
-
-
+builder.Services.AddScoped<IUserContextHelper, UserContextHelper>();
 #endregion
 
 #region session

@@ -1,5 +1,6 @@
 ﻿@model List<Claim>
 @using Newtonsoft.Json
+@inject StockManagementSystem.Helper.IUserContextHelper userContextHelper
 
 <div class="container-fluid">
     <div class="row mt-3">
@@ -9,13 +10,13 @@
             <div id="claimTabstrip">
                 <ul>
                     <!-- Tab 1: List Claims -->
-                    <li>List Claim</li>
+                    <li id="ListClaimTab">List Claim</li>
 
                     <!-- Tab 2: Add Claim -->
                     <li id="addClaimTab">Add Claim</li>
 
                     <!-- Tab 3: Edit Claim -->
-                    <li class="edit-claim-menu-item" style="display:none;">Edit Claim</li>
+                    <li id="editClaimTab" style="display:none;">Edit Claim</li>
 
                 </ul>
                 <div>
@@ -23,26 +24,35 @@
                     <div id="listClaim">
                         <div id="claimListContainer"></div>
                         <ul id="claimListContextMenu">
-                            <li data-action="view">View</li>
-                            <li data-action="edit">Edit</li>
-                            <li data-action="active">Active</li>
-                            <li data-action="inactive">InActive</li>
+                            @if (userContextHelper.HasClaim("VIEW_CLAIM") || userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                            {
+                                <li data-action="view">View</li>
+                            }
+                            @if (userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                            {
+                                <li data-action="edit">Edit</li>
+                                <li data-action="active">Active</li>
+                                <li data-action="inactive">InActive</li>
+                            }
                         </ul>
                     </div>
                 </div>
-                <div>
-                    <!-- Tab 2: Add Claim -->
-                    <div id="addClaim">
-                        <!-- Add Claim form -->
-                        <form id="addClaimForm"></form>
+                @if (userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                {
+                    <div>
+                        <!-- Tab 2: Add Claim -->
+                        <div id="addClaim">
+                            <!-- Add Claim form -->
+                            <form id="addClaimForm"></form>
+                        </div>
                     </div>
-                </div>
-                <div>
-                    <!-- Tab 3: Edit Claim-->
-                    <div id="editClaim">
-                        <form id="editClaimForm"></form>
+                    <div>
+                        <!-- Tab 3: Edit Claim-->
+                        <div id="editClaim">
+                            <form id="editClaimForm"></form>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </div>
         <div class="col-1"></div>
@@ -102,7 +112,20 @@
 
 <script>
     $(document).ready(function () {
-        var tabStrip = $("#claimTabstrip").kendoTabStrip().data("kendoTabStrip");
+        var tabStrip = $("#claimTabstrip").kendoTabStrip({
+            select: function (e) {
+                var selectedIndex = $(e.item).index();
+                if (selectedIndex === 0) {  //Claim List
+                    $("#addClaimTab").show();
+                    $("#editClaimTab").hide();
+                }
+                else if (selectedIndex === 1) {  //Add Claim
+                    $("#addClaimForm").data("kendoForm").clear();
+                }
+                else if (selectedIndex === 2) {  //Edit Claim
+                }
+            }
+        }).data("kendoTabStrip");
         tabStrip.select(0); // Select the first tab initially.
 
         var claimList = $("#claimListContainer").kendoGrid({
@@ -122,7 +145,7 @@
                             ClaimName: { from: "name", type: "string" },
                             ClaimDescription: { from: "description", type: "string" },
                             IsActive: { from: "isActive", type: "boolean" },
-                            //  Updated: { from: "lastUpdated", type: "datetime" }
+                            LastUpdatedBy: { from: "lastUpdatedBy", type: "string" },
                             LastUpdated: {
                                 from: "lastUpdated",
                                 type: "date",
@@ -168,7 +191,7 @@
                 { field: "ClaimDescription", title: "Description" },
 
                 { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
-                { field: "UpdatedBy", title: "UpdatedBy" },
+                { field: "LastUpdatedBy", title: "Last UpdatedBy" },
                 {
                     field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
                     filterable: {
@@ -246,13 +269,13 @@
                     }
                     else if (action === "active" || action === "inactive") {
                         let isActivating = action === "active";
-                        let confirmMessage = isActivating ? "Do you want to activate this claim?" : "Do you want to inactivate this claim?";
-                        let successMessage = isActivating ? "Claim activated successfully!" : "Claim inactivated successfully!";
+                        let confirmMessage = isActivating ? "Do you want to Activate this claim?" : "Do you want to deactivate this claim?";
+                        let successMessage = isActivating ? "Claim activated successfully!" : "Claim deactivated successfully!";
 
                         Swal.fire({
                             title: 'Are you sure?',
                             text: confirmMessage,
-                            icon: 'warning',
+                            icon: 'question',
                             showCancelButton: true,
                             confirmButtonColor: '#3085d6',
                             cancelButtonColor: '#d33',
@@ -265,7 +288,6 @@
                     }
                 });
                 grid.dataSource.read(); // Trigger the refresh
-
             }
         });
 
@@ -294,58 +316,57 @@
             ],
             submit: function (e) {
                 e.preventDefault();
+                utility().makeAjaxRequest(
+                    '@Url.Action("AddClaim", "Claim")',
+                    'POST',
+                    { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription },
+                    function (response) {
+                        if (response && response.isAdded) {
+                            $("#addClaimForm").data("kendoForm").clear();
+                            //tabStrip.select(0);  // Go back to the list tab - Removed for redirect
 
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "Do you want to add this claim?",
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, add it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        utility().makeAjaxRequest(
-                            '@Url.Action("AddClaim", "Claim")',
-                            'POST',
-                            { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription },
-                            function (response) {
-                                if (response && response.isAdded) {
-                                    $("#addClaimForm").data("kendoForm").clear();
-                                    //tabStrip.select(0);  // Go back to the list tab - Removed for redirect
+                            // Refresh the entire grid to reflect the new data
+                            var grid = $("#claimListContainer").data("kendoGrid");
+                            grid.dataSource.read();
+                            grid.refresh();
 
-                                    // Refresh the entire grid to reflect the new data
-                                    var grid = $("#claimListContainer").data("kendoGrid");
-                                    grid.dataSource.read();
-                                    grid.refresh();
+                            // // Show Add Claim Tab After Add Claim Form Submit
+                            // $("#addClaimTab").show();
 
-                                    // Show Add Claim Tab After Add Claim Form Submit
-                                    $("#addClaimTab").show();
-
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Claim Added Successfully!',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    }).then(function () {  //Add the code here
-                                        // Redirect to the claim List
-                                        window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
-                                    });
-                                }
-                            },
-                            function (xhr, status, error) {
-                                console.error("Error adding claim:", xhr, status, error);
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error!',
-                                    text: 'Failed to add claim. Please check the console for details.',
-                                }).then(function () {
-                                    tabStrip.select(0);
-                                });
-                            }
-                        );
+                            Swal.fire({
+                                icon: 'success',
+                                title: response.message,
+                                showConfirmButton: true,
+                                timer: 3000
+                            }).then(function () { 
+                                // Redirect to the claim List
+                                window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
+                            });
+                        }
+                    },
+                    function (xhr, status, error) {
+                        var claimFailedAlertMsg;
+                        if (xhr.responseJSON.isExists) {
+                            claimFailedAlertMsg = xhr.responseJSON.message;
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Information!',
+                                text: claimFailedAlertMsg,
+                            });
+                        }
+                        else {
+                            claimFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: claimFailedAlertMsg,
+                            }).then(function () {
+                                tabStrip.select(0);
+                            });
+                        }
+                        console.error("Error in Adding claim:", xhr, status, error);
                     }
-                });
+                );
             }
         }).data("kendoForm");
 
@@ -355,7 +376,6 @@
                 'POST',
                 { ClaimId: claimId },
                 function (response) {
-                    // Refresh the entire grid to reflect the new data
                     var grid = $("#claimListContainer").data("kendoGrid");
                     grid.dataSource.read();
                     grid.refresh();
@@ -363,8 +383,8 @@
                     Swal.fire({
                         icon: 'success',
                         title: successMessage,
-                        showConfirmButton: false,
-                        timer: 1500
+                        showConfirmButton: true,
+                        timer: 2000
                     })
                 },
                 function (xhr, status, error) {
@@ -372,26 +392,31 @@
                     Swal.fire({
                         icon: 'error',
                         title: 'Error!',
-                        text: 'Failed to update claim status. Please check the console for details.',
+                        text: 'Failed to update claim status. Please contact the administrator.',
                     });
                 }
             );
         }
 
         function showEditTab(dataItem) {
+            debugger
+            var tabStrip = $("#claimTabstrip").data("kendoTabStrip");
             tabStrip.select(2);  // Select the "Edit/View" tab.
-            $(".edit-claim-menu-item").show();
+            $("#editClaimTab").show();
             $("#editClaim").show();
-
-            // Hide Add Claim Tab
             $("#addClaimTab").hide();
 
-            // **Crucial: Destroy and Clear BEFORE Re-creating**
-            var editClaimForm = $("#editClaimForm").data("kendoForm");
-            if (editClaimForm) {
-                editClaimForm.destroy();
-                $("#editClaimForm").empty(); // Clear the form's content
+            // Destroy and replace the form element
+            var formContainer = $("#editClaimForm");
+
+            if (formContainer.data("kendoForm")) {
+                formContainer.data("kendoForm").destroy();
             }
+
+            formContainer.empty(); // Clear old content
+
+            // OPTIONAL: recreate the element to be 100% sure
+            formContainer.replaceWith('<form id="editClaimForm"></form>');
 
             $("#editClaimForm").kendoForm({
                 size: 'large',
@@ -418,7 +443,7 @@
                     { field: "ClaimDescription", label: "Claim Description:", validation: { required: { message: "Claim Description is required" } } },
                     {
                         field: "IsActive",
-                        label: "Is Active:",
+                        label: "Status:",
                         editor: function (container, options) {
                             var switchElement = $('<input type="checkbox" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
 
@@ -434,57 +459,57 @@
                 submit: function (e) {
                     e.preventDefault();
 
-                    Swal.fire({
-                        title: 'Are you sure?',
-                        text: "Do you want to update this claim?",
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, update it!'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            utility().makeAjaxRequest(
-                                '@Url.Action("EditClaim", "Claim")',
-                                'POST',
-                                { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription, IsActive: e.model.IsActive },
-                                function (response) {
-                                    if (response && response.isUpdated) {
-                                        // Revert back to list and show add claim tab
-                                        //tabStrip.select(0); - Removed for redirect
-                                        $(".edit-claim-menu-item").hide();
-                                        $("#addClaimTab").show();
+                    utility().makeAjaxRequest(
+                        '@Url.Action("EditClaim", "Claim")',
+                        'POST',
+                        { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription, IsActive: e.model.IsActive },
+                        function (response) {
+                            if (response && response.isUpdated) {
+                                // Revert back to list and show add claim tab
+                                //tabStrip.select(0); - Removed for redirect
+                                $("#editClaimTab").hide();
+                                $("#addClaimTab").show();
 
-                                        // Refresh the entire grid to reflect the changes
-                                        var grid = $("#claimListContainer").data("kendoGrid");
-                                        grid.dataSource.read();
-                                        grid.refresh();
+                                // Refresh the entire grid to reflect the changes
+                                var grid = $("#claimListContainer").data("kendoGrid");
+                                grid.dataSource.read();
+                                grid.refresh();
 
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'Claim Updated Successfully!',
-                                            showConfirmButton: false,
-                                            timer: 1500
-                                        }).then(function () {
-                                            // Redirect to the claim List
-                                            window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
-                                        });
-                                    }
-                                },
-                                function (xhr, status, error) {
-                                    console.error("Error updating claim:", xhr, status, error);
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Error!',
-                                        text: 'Failed to update claim.  Please check the console for details.',
-                                    }).then(function () {
-                                        window.location.href = '@Url.Action("Index", "Claim")';
-                                    });
-                                    $(".edit-claim-menu-item").hide();
-                                }
-                            );
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Claim Updated Successfully!',
+                                    showConfirmButton: true,
+                                    timer: 2000
+                                }).then(function () {
+                                    // Redirect to the claim List
+                                    window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
+                                });
+                            }
+                        },
+                        function (xhr, status, error) {
+                            var claimFailedAlertMsg;
+                            if (xhr.responseJSON.result == -1 || xhr.responseJSON.result == -2) {
+                                claimFailedAlertMsg = xhr.responseJSON.message;
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Information!',
+                                    text: claimFailedAlertMsg,
+                                });
+                            }
+                            else {
+                                claimFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: claimFailedAlertMsg,
+                                }).then(function () {
+                                    window.location.href = '@Url.Action("Index", "Claim")';
+                                    $("#editClaimTab").hide();
+                                });
+                            }
+                            console.error("Error updating claim:", xhr, status, error);
                         }
-                    });
+                    );
                 }
             }).data("kendoForm");  // Re-initialize Kendo Form
 

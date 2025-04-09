@@ -26,7 +26,6 @@ namespace StockManagementSystem.Controllers
         #region Login
         //GET: LoginController/Login
        [HttpGet]
-
         public IActionResult Index()
         {
             try
@@ -69,10 +68,10 @@ namespace StockManagementSystem.Controllers
                 {
                     Log.Information("Login failed [adminId = {0}]", userId);
                     TempData["Title"] = "Login failed!";
-                    TempData["FailureMessage"] = "Email or Password is incorrect";
+                    TempData["FailureMessage"] = "The credentials you entered are incorrect. Please try again.";
                     _httpContextAccessor.HttpContext?.Session.Remove("UserId");
                     Log.Information("Login is failed [adminId={0}]", userId);
-                    return View();
+                    return RedirectToAction("Index", "Dashboard");
                 }
             }
             catch (Exception ex)

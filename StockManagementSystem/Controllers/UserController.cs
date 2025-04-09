@@ -241,7 +241,7 @@ namespace StockManagementSystem.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error occured in SetClaimStatus");
+                Log.Error(ex, "Error occured in SetUserStatus");
                 return StatusCode(500, new { Message = "Failed to update user status", IsSuccess = false });
             }
         }

@@ -1,6 +1,22 @@
 ﻿@{
     ViewData["Title"] = "Store Dashboard";
     ViewData["View"] = "Dashboard";
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: '@TempData["Title"]',
+                html: '@TempData["SuccessMessage"]<br>@TempData["FooterMessage"]',
+                confirmButtonColor: '#3B4ACC',
+                confirmButtonText: 'Ok',
+                allowOutsideClick: false,
+                position: 'center',
+                backdrop: 'rgba(0,0,0,0.9)'
+            });
+        </script>
+    }
 }
 
 <div class="container content-page d-flex flex-column min-vh-100">

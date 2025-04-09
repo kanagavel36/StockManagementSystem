@@ -2,7 +2,8 @@
     @Id INT,
     @Name VARCHAR(100),
     @Description VARCHAR(255),
-    @IsActive BIT
+    @IsActive BIT,
+    @LastUpdatedBy VARCHAR(255)
 AS
 BEGIN
     SET NOCOUNT ON; -- Suppress row count messages
@@ -29,7 +30,8 @@ BEGIN
         Name = @Name,
         Description = @Description,
         IsActive = @IsActive,
-        LastUpdated = GETDATE() -- Update the timestamp
+        LastUpdated = GETUTCDATE(), -- Update the timestamp,
+        UpdatedBy = @LastUpdatedBy
     WHERE
         Id = @Id;
 

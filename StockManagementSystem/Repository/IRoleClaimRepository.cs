@@ -6,7 +6,7 @@ namespace StockManagementSystem.Repository
     public interface IRoleClaimRepository
     {
         public List<Claim> GetAllClaims();
-        public void SetClaimStatus(int ClaimId);
+        public void SetClaimStatus(int ClaimId,string LastUpdatedBy);
         public int AddClaim(Claim claim);
         public Claim GetClaimById(int claimId);
         public List<Role> GetAllRoles();

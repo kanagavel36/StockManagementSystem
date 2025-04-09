@@ -207,7 +207,7 @@
                     Swal.fire({
                         title: 'Are you sure?',
                         text: confirmMessage,
-                        icon: 'warning',
+                        icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
@@ -401,7 +401,8 @@
                 CityId: null,
                 AddressContent: "",
                 Pincode: "",
-                Roles: []
+                Roles: [],
+                ProfileImage: null // Add this property
             },
             items: [
                 {
@@ -410,6 +411,62 @@
                     editor: function (container, options) {
                         $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
+                },
+                {
+                    // Add this section at the *beginning* of the `items` array
+                    type: "group",
+                    label: "",  // No label needed
+                    layout: "grid",
+                    items: [
+                        {
+                            field: "ProfileImage",
+                            label: "", // You can remove the label if you only want the image.
+                            editor: function (container, options) {
+                                // Image preview area
+                                var imagePreview = $('<div style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; margin: 0 auto; border: 1px solid #ccc; position: relative;">' +
+                                    '<img id="profileImagePreview" src="#" alt="Profile Image" style="width: 100%; height: 100%; object-fit: cover; display: none;">' +
+                                    '</div>').appendTo(container);
+
+                                // File input (hidden initially)
+                                var fileInput = $('<input type="file" id="profileImageUpload" name="profileImageUpload" accept="image/*" style="display: none;">').appendTo(container);
+
+                                // Upload button
+                                var uploadButton = $('<button type="button" class="k-button">Upload Profile</button>').appendTo(container);
+
+                                // Position the upload button at the bottom
+                                uploadButton.css({
+                                    'position': 'absolute',
+                                    'left': '50%',
+                                    'transform': 'translateX(-50%)',
+                                });
+
+                                // Event listener for upload button click
+                                uploadButton.on("click", function () {
+                                    fileInput.click(); // Trigger the file input
+                                });
+
+                                // Event listener for file selection (same as before)
+                                fileInput.on("change", function () {
+                                    var file = this.files[0];
+
+                                    if (file) {
+                                        var reader = new FileReader();
+
+                                        reader.onload = function (e) {
+                                            $("#profileImagePreview").attr("src", e.target.result).show();
+                                        };
+
+                                        reader.readAsDataURL(file);
+                                    } else {
+                                        $("#profileImagePreview").attr("src", "#").hide(); // Clear preview if no file
+                                    }
+                                });
+
+                                // Hidden input to hold the base64 string
+                                $('<input type="hidden" id="ProfileImageBase64" name="ProfileImageBase64" />').appendTo(container);
+                            }
+                        }
+                    ]
                 },
                 {
                     field: "UserName",
@@ -640,6 +697,12 @@
                     if (result.isConfirmed) {
                         var selectedRoles = $("#Roles").data("kendoMultiSelect").value().join(",");
 
+                          // Get the base64 image data
+                        var profileImageBase64 = $("#profileImagePreview").attr("src");
+                        if (profileImageBase64 === "#" || profileImageBase64 === undefined) {
+                            profileImageBase64 = null;
+                        }
+
                         utility().makeAjaxRequest(
                             '@Url.Action("AddUser", "User")',
                             'POST',
@@ -653,7 +716,8 @@
                                 CityId: e.model.CityId.value,
                                 RoleIds: selectedRoles,
                                 AddressContent: e.model.AddressContent,
-                                Pincode: e.model.Pincode
+                                Pincode: e.model.Pincode,
+                                ProfileImageBase64: profileImageBase64
                             },
                             function (response) {
                                 if (response && response.isAdded) {

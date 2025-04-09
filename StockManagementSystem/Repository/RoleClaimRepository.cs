@@ -32,17 +32,19 @@ namespace StockManagementSystem.Repository
                     Name = Utility.NullToString(row["Name"]),
                     Description = Utility.NullToString(row["Description"]),
                     IsActive = Utility.NullToBool(row["IsActive"]),
-                    LastUpdated = Utility.NullToDateTime(row["LastUpdated"])
+                    LastUpdated = Utility.NullToDateTime(row["LastUpdated"]),
+                    LastUpdatedBy = Utility.NullToString(row["LastUpdatedBy"])
                 };
                 claims.Add(claim);
             }
             return claims;
         }
 
-        public void SetClaimStatus(int ClaimId)
+        public void SetClaimStatus(int ClaimId,string LastUpdatedBy)
         {
             SqlParameter[] parameters = [
-                         new SqlParameter("@ClaimId", SqlDbType.Int) { Value = Utility.NullToInt(ClaimId) }
+                         new SqlParameter("@ClaimId", SqlDbType.Int) { Value = Utility.NullToInt(ClaimId) },
+                         new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = LastUpdatedBy ?? (object)DBNull.Value }
                      ];
             _sqlConnect.ExecuteStoredProcedureNonQuery("SetClaimStatus", parameters);
         }
@@ -52,7 +54,8 @@ namespace StockManagementSystem.Repository
             SqlParameter[] parameters =
             [
                 new SqlParameter("@Name", SqlDbType.VarChar) { Value = claim.Name ?? (object)DBNull.Value },
-                new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value }
+                new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value },
+                new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = claim.LastUpdatedBy ?? (object)DBNull.Value }
             ];
             return _sqlConnect.ExecuteStoredProcedureNonQuery("AddClaim", parameters);
         }
@@ -64,7 +67,8 @@ namespace StockManagementSystem.Repository
                 new SqlParameter("@Id", SqlDbType.Int) { Value = claim.Id },
                 new SqlParameter("@Name", SqlDbType.VarChar) { Value = claim.Name ?? (object)DBNull.Value },
                 new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value },
-                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = claim.IsActive }
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = claim.IsActive },
+                new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = claim.LastUpdatedBy ?? (object)DBNull.Value }
             ];
 
             try

@@ -13,6 +13,7 @@ public partial class Claim
 
     public bool? IsActive { get; set; }
     public DateTime LastUpdated { get; set; }
+    public string? LastUpdatedBy { get; set; }
 
     public virtual IList<RoleClaimMapping> RoleClaimMappings { get; set; } = new List<RoleClaimMapping>();//
 }
