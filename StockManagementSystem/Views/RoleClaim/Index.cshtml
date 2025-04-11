@@ -6,10 +6,10 @@
         <div class="col-1"></div>
         <div class="col-10">
             <!-- Kendo TabStrip -->
-            <div id="RoleTabstrip">
+            <div id="RoleTabstrip" class="AllTabstrip">
                 <ul>
                     <!-- Tab 1: List Roles -->
-                    <li>List Role</li>
+                    <li>Role List</li>
 
                     <!-- Tab 2: Add Role -->
                     <li id="addRoleTab">Add Role</li>
@@ -20,7 +20,7 @@
                 <div>
                     <!-- Tab 1: List Role -->
                     <div id="listRole">
-                        <div id="RoleListContainer"></div>
+                        <div id="RoleListContainer" class="AllGridListContainer"></div>
                         <ul id="RoleListContextMenu">
                             <li data-action="view">View</li>
                             <li data-action="edit">Edit</li>
@@ -33,13 +33,13 @@
                     <!-- Tab 2: Add Role -->
                     <div id="addRole">
                         <!-- Add Role form -->
-                        <form id="addRoleForm"></form>
+                        <form id="addRoleForm" class="AllKendoForm"></form>
                     </div>
                 </div>
                 <div>
                     <!-- Tab 4: Edit Role -->
                     <div id="editRole">
-                        <form id="editRoleForm"></form>
+                        <form id="editRoleForm" class="AllKendoForm"></form>
                         <!-- Edit Role form will be loaded here by jQuery -->
                     </div>
                 </div>
@@ -104,6 +104,26 @@
 
         // Initialize Role List Grid
         var roleList = $("#RoleListContainer").kendoGrid({
+            toolbar: [
+                {
+                    name: "excel",
+                    text: "Export to Excel"
+                },
+                { name: "pdf", text: "Export to PDF" }
+            ],
+            excel: {
+                fileName: "All Role Details.xlsx",
+                filterable: true,
+                allPages: true
+            },
+            pdf: {
+                fileName: "All Role Details.pdf",
+                allPages: true,
+                paperSize: "A4",
+                margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" },
+                landscape: true,
+                scale: 0.5
+            },
             dataSource: {
                 transport: {
                     read: {
@@ -312,63 +332,51 @@
             submit: function (e) {
                 e.preventDefault();
 
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "Do you want to add this role?",
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, add it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        var selectedClaimIds = [];
-                        $("#addRoleForm .claim-switch-item input[type='checkbox']").each(function () {
-                            var switchInstance = $(this).data("kendoSwitch");
-                            if (switchInstance && switchInstance.check()) {
-                                selectedClaimIds.push($(this).data("claim-id"));
-                            }
-                        });
-                        var claimIdsString = selectedClaimIds.join(",");
-                        utility().makeAjaxRequest(
-                            '@Url.Action("AddRole", "RoleClaim")',
-                            'POST',
-                            {
-                                Name: e.model.RoleName,
-                                Description: e.model.RoleDescription,
-                                ClaimIds: claimIdsString
-                            },
-                            function (response) {
-                                if (response && response.isAdded) {
-                                    roleList.dataSource.read();
-                                    //window.location.href = '@Url.Action("Index", "RoleClaim")';
-
-                                    // Show Add Role Tab After Add Role Form Submit
-                                    $("#addRoleTab").show();
-
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Role Added Successfully!',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    }).then(function () {
-                                        window.location.href = '@Url.Action("Index", "RoleClaim")';
-                                    });
-
-                                }
-                            },
-                            function (xhr, status, error) {
-                                console.error("Error adding role:", xhr, status, error);
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error!',
-                                    text: 'Failed to add role. Please contact the administrator.',
-                                });
-
-                            }
-                        );
+                var selectedClaimIds = [];
+                $("#addRoleForm .claim-switch-item input[type='checkbox']").each(function () {
+                    var switchInstance = $(this).data("kendoSwitch");
+                    if (switchInstance && switchInstance.check()) {
+                        selectedClaimIds.push($(this).data("claim-id"));
                     }
                 });
+                var claimIdsString = selectedClaimIds.join(",");
+                utility().makeAjaxRequest(
+                    '@Url.Action("AddRole", "RoleClaim")',
+                    'POST',
+                    {
+                        Name: e.model.RoleName,
+                        Description: e.model.RoleDescription,
+                        ClaimIds: claimIdsString
+                    },
+                    function (response) {
+                        if (response && response.isAdded) {
+                            roleList.dataSource.read();
+                            //window.location.href = '@Url.Action("Index", "RoleClaim")';
+
+                            // Show Add Role Tab After Add Role Form Submit
+                            $("#addRoleTab").show();
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Role Added Successfully!',
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(function () {
+                                window.location.href = '@Url.Action("Index", "RoleClaim")';
+                            });
+
+                        }
+                    },
+                    function (xhr, status, error) {
+                        console.error("Error adding role:", xhr, status, error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Failed to add role. Please contact the administrator.',
+                        });
+
+                    }
+                );
             }
         });
 
@@ -518,62 +526,47 @@
                 ],
                 submit: function (e) {
                     e.preventDefault();
-
-                    Swal.fire({
-                        title: 'Are you sure?',
-                        text: "Do you want to update this role?",
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, update it!'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-
-                            var selectedClaimIds = [];
-                            $("#editRoleForm .claim-switch-item input[type='checkbox']").each(function () {
-                                var switchInstance = $(this).data("kendoSwitch");
-                                if (switchInstance && switchInstance.check()) {
-                                    selectedClaimIds.push($(this).data("claim-id"));
-                                }
-                            });
-                            var claimIdsString = selectedClaimIds.join(",");
-                            utility().makeAjaxRequest(
-                                '@Url.Action("EditRole", "RoleClaim")',
-                                'POST',
-                                { id: e.model.RoleId, name: e.model.RoleName, description: e.model.RoleDescription, isActive: e.model.IsActive, claimIds: claimIdsString },
-                                function (response) {
-                                    if (response && response.isUpdated) {
-                                        roleList.dataSource.read(); //Refresh Grid
-                                        //window.location.href = '@Url.Action("Index", "RoleClaim")';
-                                        $(".edit-Role-menu-item").hide();//Hide edit Menu item
-
-                                        // Show Add Role Tab after Edit
-                                        $("#addRoleTab").show();
-
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'Role Updated Successfully!',
-                                            showConfirmButton: false,
-                                            timer: 1500
-                                        }).then(function () {
-                                            window.location.href = '@Url.Action("Index", "RoleClaim")';
-                                        });
-
-                                    }
-                                },
-                                function (xhr, status, error) {
-                                    console.error("Error updating role:", xhr, status, error);
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Error!',
-                                        text: 'Failed to update role. Please contact the administrator.',
-                                    });
-                                    $(".edit-Role-menu-item").hide();
-                                }
-                            );
+                    $("#editRoleForm .claim-switch-item input[type='checkbox']").each(function () {
+                        var switchInstance = $(this).data("kendoSwitch");
+                        if (switchInstance && switchInstance.check()) {
+                            selectedClaimIds.push($(this).data("claim-id"));
                         }
                     });
+                    var claimIdsString = selectedClaimIds.join(",");
+                    utility().makeAjaxRequest(
+                        '@Url.Action("EditRole", "RoleClaim")',
+                        'POST',
+                        { id: e.model.RoleId, name: e.model.RoleName, description: e.model.RoleDescription, isActive: e.model.IsActive, claimIds: claimIdsString },
+                        function (response) {
+                            if (response && response.isUpdated) {
+                                roleList.dataSource.read(); //Refresh Grid
+                                //window.location.href = '@Url.Action("Index", "RoleClaim")';
+                                $(".edit-Role-menu-item").hide();//Hide edit Menu item
+
+                                // Show Add Role Tab after Edit
+                                $("#addRoleTab").show();
+
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Role Updated Successfully!',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(function () {
+                                    window.location.href = '@Url.Action("Index", "RoleClaim")';
+                                });
+
+                            }
+                        },
+                        function (xhr, status, error) {
+                            console.error("Error updating role:", xhr, status, error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: 'Failed to update role. Please contact the administrator.',
+                            });
+                            $(".edit-Role-menu-item").hide();
+                        }
+                    );
                 }
             });
 

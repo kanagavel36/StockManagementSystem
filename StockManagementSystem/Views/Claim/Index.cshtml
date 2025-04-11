@@ -7,10 +7,10 @@
         <div class="col-1"></div>
         <div class="col-10">
             <!-- Kendo TabStrip -->
-            <div id="claimTabstrip">
+            <div id="claimTabstrip" class="AllTabstrip">
                 <ul>
                     <!-- Tab 1: List Claims -->
-                    <li id="ListClaimTab">List Claim</li>
+                    <li id="ListClaimTab">Claim List</li>
 
                     <!-- Tab 2: Add Claim -->
                     <li id="addClaimTab">Add Claim</li>
@@ -22,7 +22,7 @@
                 <div>
                     <!-- Tab 1: List Claim -->
                     <div id="listClaim">
-                        <div id="claimListContainer"></div>
+                        <div id="claimListContainer" class="AllGridListContainer"></div>
                         <ul id="claimListContextMenu">
                             @if (userContextHelper.HasClaim("VIEW_CLAIM") || userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
                             {
@@ -43,13 +43,13 @@
                         <!-- Tab 2: Add Claim -->
                         <div id="addClaim">
                             <!-- Add Claim form -->
-                            <form id="addClaimForm"></form>
+                            <form id="addClaimForm" class="AllKendoForm"></form>
                         </div>
                     </div>
                     <div>
                         <!-- Tab 3: Edit Claim-->
                         <div id="editClaim">
-                            <form id="editClaimForm"></form>
+                            <form id="editClaimForm" class="AllKendoForm"></form>
                         </div>
                     </div>
                 }
@@ -81,6 +81,10 @@
             <label>Status:</label>
             <span>#: IsActive ? 'Active' : 'Inactive' #</span>
         </div>
+        <div class="claim-detail-row"> 
+            <label>Last Updated By:</label>
+            <span>#: LastUpdatedBy #</span>
+        </div>
         <div class="claim-detail-row">
             <label>Last Updated:</label>
             <span>#: kendo.toString(LastUpdated, "MM/dd/yyyy hh:mm:ss tt") #</span>
@@ -108,6 +112,9 @@
         .claim-detail-row span {
             display: inline-block;
         }
+
+        @* # *@
+}
 </style>
 
 <script>
@@ -213,11 +220,11 @@
                 { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
                 { field: "LastUpdatedBy", title: "Last UpdatedBy" },
                 {
-                    field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
+                    field: "LastUpdated", title: "Last Updated", format: "{0:dd/MM/yyyy hh:mm:ss tt}",
                     filterable: {
                         ui: function (element) {
                             element.kendoDateTimePicker({
-                                format: "MM/dd/yyyy hh:mm:ss tt",
+                                format: "dd/MM/yyyy hh:mm:ss tt",
                                 timeFormat: "hh:mm:ss tt"
                             });
                         }
@@ -419,7 +426,6 @@
         }
 
         function showEditTab(dataItem) {
-            debugger
             var tabStrip = $("#claimTabstrip").data("kendoTabStrip");
             tabStrip.select(2);  // Select the "Edit/View" tab.
             $("#editClaimTab").show();
@@ -536,28 +542,30 @@
         }
 
         function showViewTab(dataItem) {
-            // Get the template content.
+            dataItem.LastUpdatedBy = dataItem.LastUpdatedBy || 'N/A';
+
             var template = kendo.template($("#claimDetailsTemplateHTML").html());
-
-            // Populate the template with the data.
             var result = template(dataItem);
-
-            // Set the template result in the container.
             $("#claimDetailsTemplate").html(result);
 
-            // Initialize the Kendo Window if it's not already
             var viewClaimWindow = $("#viewClaimWindow").data("kendoWindow");
             if (!viewClaimWindow) {
                 $("#viewClaimWindow").kendoWindow({
                     width: "600px",
                     title: "Claim Details",
                     modal: true,
-                    actions: ["Close"]
+                    actions: ["Maximize", "Close"],
+                    resizable: false,
+                    draggable: false 
+                });
+                viewClaimWindow = $("#viewClaimWindow").data("kendoWindow");
+            } else {
+                viewClaimWindow.setOptions({
+                    title: "Claim Details"
                 });
             }
 
-            // Open the Kendo Window
-            viewClaimWindow = $("#viewClaimWindow").data("kendoWindow").center().open();
+            viewClaimWindow.center().open();
         }
 
         // Initialize the Kendo Window
@@ -565,8 +573,10 @@
             width: "600px",
             title: "Claim Details",
             modal: true,
-            visible: false,  // Initially hidden
-            actions: ["Close"]
+            visible: false,
+            actions: ["Maximize", "Close"],
+            resizable: false,
+            draggable: false 
         });
     });
 </script>

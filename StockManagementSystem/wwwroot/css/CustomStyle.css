@@ -269,14 +269,133 @@ body {
 }
 
 
-/*Start-Grid toolbar right aside alignment*/
-#claimListContainer .k-grid-toolbar.k-toolbar {
+/*Start-Grid toolbar*/
+/*1.toolbar*/
+.AllGridListContainer .k-grid-toolbar.k-toolbar {
     display: flex;
     justify-content: flex-end;
 }
 
-#claimListContainer .k-grid-toolbar.k-toolbar > .k-toolbar-tool {
+.AllGridListContainer .k-grid-toolbar.k-toolbar > .k-toolbar-tool {
     margin-left: 0px;
     margin-right: 0px;
 }
-/*End-Grid toolbar right aside alignment*/
+
+.AllGridListContainer .k-grid-toolbar.k-toolbar {
+    background-color: #18187f !important;
+    color: #ffffff;
+}
+
+/*2.tab*/
+
+/* --- Base Styles & Transitions --- */
+.AllTabstrip ul.k-tabstrip-items li.k-item {
+    background-color: #18187f !important;
+    border: 1px solid #18187f !important;
+    margin-right: 2px;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+}
+
+    /* Style the link text inside the tab (Normal State) */
+.AllTabstrip ul.k-tabstrip-items li.k-item > .k-link {
+    color: #D8D8D8 !important; /* <<< CHANGED: Light Gray text (Normal) */
+    padding: 8px 15px;
+    display: inline-block;
+    font-size: 1em;
+    font-weight: 500;
+    transition: font-size 0.2s ease, color 0.2s ease;
+}
+
+
+/* --- Hover State --- */
+.AllTabstrip ul.k-tabstrip-items li.k-item:hover {
+    cursor: pointer;
+}
+
+.AllTabstrip ul.k-tabstrip-items li.k-item:hover > .k-link {
+    color: #e0e0e0 !important; /* <<< Darker White / Light Grey text (Hover) */
+    font-size: 1.1em !important;
+}
+
+
+/* --- Active State (Selected Tab) --- */
+.AllTabstrip ul.k-tabstrip-items li.k-item.k-active {
+    border-bottom-color: transparent !important;
+    z-index: 2;
+}
+
+.AllTabstrip ul.k-tabstrip-items li.k-item.k-active > .k-link {
+    color: #fff !important; /* <<< Darker White / Light Grey text (Active) */
+    font-size: 1em;
+    font-weight: 600;
+}
+
+/* --- Style the Active Content Area --- */
+.AllTabstrip div.k-content.k-active {
+    padding: 20px;
+    border: 1px solid #dddddd;
+    border-top: none;
+    background-color: #ffffff;
+    margin-top: -1px;
+}
+
+/*3.buttons*/
+
+/* Target the submit button specifically within the form with ID "addClaimForm" */
+.AllKendoForm .k-form-submit {
+    background-color: #18187f; /* Your desired background color */
+    border-color: #18187f; /* Match border color for a solid look */
+    color: white; /* Ensure text is readable on the dark background */
+    /* Kendo themes might apply background images/gradients for states,
+       override them if the color doesn't apply correctly */
+    background-image: none;
+}
+
+/* Optional: Style the hover state for better user feedback */
+.AllKendoForm .k-form-submit:hover {
+    background-color: #2a2a9f; /* A slightly lighter shade for hover */
+    border-color: #2a2a9f;
+    color: white;
+}
+
+/* Optional: Style the active state (when clicked) */
+.AllKendoForm .k-form-submit:active {
+    background-color: #10105d; /* A slightly darker shade for active */
+    border-color: #10105d;
+    color: white;
+}
+
+    /*4.Kendo Window*/
+/* Global Styles for ALL Kendo Window Title Bars */
+.k-window .k-window-titlebar {
+    background-color: #18187f;
+    color: white;
+}
+
+.k-window .k-window-title {
+    color: white;
+}
+
+.k-window .k-window-titlebar-action .k-svg-icon {
+    color: white;
+    fill: white;
+}
+
+.k-window .k-window-titlebar-action .k-icon {
+    color: white;
+}
+
+.k-window .k-window-titlebar-action:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+    .k-window .k-window-titlebar-action:hover .k-svg-icon {
+        color: #e0e0e0;
+        fill: #e0e0e0;
+    }
+
+    .k-window .k-window-titlebar-action:hover .k-icon {
+        color: #e0e0e0;
+    }
+/*End-Grid toolbar*/
