@@ -129,6 +129,26 @@
         tabStrip.select(0); // Select the first tab initially.
 
         var claimList = $("#claimListContainer").kendoGrid({
+            toolbar: [
+                {
+                    name: "excel",
+                    text: "Export to Excel"
+                },
+                { name: "pdf", text: "Export to PDF" }
+            ],
+            excel: {
+                fileName: "All Claim Details.xlsx",
+                filterable: true,
+                allPages: true
+            },
+            pdf: {
+                fileName: "All Claim Details.pdf",
+                allPages: true,
+                paperSize: "A4",
+                margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" },
+                landscape: true,
+                scale: 0.5
+            },
             dataSource: {
                 transport: {
                     read: {
@@ -169,7 +189,7 @@
             pageable: {
                 buttonCount: 1,
                 numeric: true,
-                pageSizes: [5, 10, 20, "all"],
+                pageSizes: [5, 10, 20,50,100, "all"],
                 previousNext: true,
                 refresh: true
             },

@@ -253,11 +253,17 @@
 
         // Show Edit Tab
         function showEditTab(dataItem) {
-            debugger
             tabStrip.select(2);  // Change to the correct tab index
             $("#editUserTab").show();
+            var formContainer = $("#editUserForm");
 
-            $("#editUserForm").empty();
+            if (formContainer.data("kendoForm")) {
+                formContainer.data("kendoForm").destroy();
+            }
+            formContainer.empty(); // Clear old content
+
+            // OPTIONAL: recreate the element to be 100% sure
+            formContainer.replaceWith('<form id="editUserForm"></form>');
 
             var editUserForm = $("#editUserForm").kendoForm({
                 size: 'large',

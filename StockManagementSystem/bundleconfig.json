@@ -1,8 +1,8 @@
 ﻿[
   {
-    "outputFileName": "wwwroot/lib/MySite/MySite.min.js",
+    "outputFileName": "wwwroot/lib/MySite/Common.min.js",
     "inputFiles": [
-      "wwwroot/js/*.js"
+      "wwwroot/js/Common.js"
     ],
     "minify": {
       "enabled": true,
@@ -11,9 +11,53 @@
     "includeInProject": false
   },
   {
-    "outputFileName": "wwwroot/lib/MySite/MySite.min.css",
+    "outputFileName": "wwwroot/lib/MySite/Kendoui-editor.min.js",
     "inputFiles": [
-      "wwwroot/css/*.css"
+      "wwwroot/js/Kendoui-editor.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "includeInProject": false
+  },
+  {
+    "outputFileName": "wwwroot/lib/MySite/Utility.min.js",
+    "inputFiles": [
+      "wwwroot/js/Utility.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "includeInProject": false
+  },
+  {
+    "outputFileName": "wwwroot/lib/MySite/CustomStyle.min.css",
+    "inputFiles": [
+      "wwwroot/css/CustomStyle.css"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "includeInProject": false
+  },
+  {
+    "outputFileName": "wwwroot/lib/MySite/Login.min.css",
+    "inputFiles": [
+      "wwwroot/css/Login.css"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "includeInProject": false
+  },
+  {
+    "outputFileName": "wwwroot/lib/MySite/spinner.min.css",
+    "inputFiles": [
+      "wwwroot/css/spinner.css"
     ],
     "minify": {
       "enabled": true,

@@ -267,3 +267,16 @@ body {
 .k {
     font-family: "Jokerman", "Comic Sans MS", cursive;
 }
+
+
+/*Start-Grid toolbar right aside alignment*/
+#claimListContainer .k-grid-toolbar.k-toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#claimListContainer .k-grid-toolbar.k-toolbar > .k-toolbar-tool {
+    margin-left: 0px;
+    margin-right: 0px;
+}
+/*End-Grid toolbar right aside alignment*/
