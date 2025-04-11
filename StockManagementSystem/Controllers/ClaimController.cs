@@ -78,7 +78,7 @@ namespace StockManagementSystem.Controllers
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in AddClaim");
-                return StatusCode(500, new { isAdded = false, message = "Claim added failed" });
+                return StatusCode(500, new { isAdded = false, message = "Claim added failed." });
             }
         }
 
@@ -106,7 +106,7 @@ namespace StockManagementSystem.Controllers
         {
             if (claim == null)
             {
-                return BadRequest(new { isUpdated = false, message = "Claim data is invalid." });
+                return BadRequest(new { isUpdated = false, message = "Request payload is empty." });
             }
 
             try

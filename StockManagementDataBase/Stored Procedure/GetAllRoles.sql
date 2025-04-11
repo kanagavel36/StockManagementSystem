@@ -1,5 +1,7 @@
-﻿CREATE PROCEDURE GetAllRoles
+﻿Create PROCEDURE GetAllRoles
 AS
 BEGIN
-   SELECT *FROM [Role];
+    SELECT Id, Name, Description,IsActive,LastUpdated,UpdatedBy LastUpdatedBy
+    FROM Role
+    ORDER BY LastUpdated DESC;
 END;

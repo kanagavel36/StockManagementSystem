@@ -31,8 +31,8 @@
                             @if (userContextHelper.HasClaim("MANAGE_CLAIM") || userContextHelper.HasClaim("SUPER_USER"))
                             {
                                 <li data-action="edit">Edit</li>
-                                <li data-action="active">Active</li>
-                                <li data-action="inactive">InActive</li>
+                                <li data-action="active">Activate</li>
+                                <li data-action="inactive">Deactivate</li>
                             }
                         </ul>
                     </div>
@@ -70,23 +70,23 @@
 <script id="claimDetailsTemplateHTML" type="text/x-kendo-template">
     <div class="claim-details">
         <div class="claim-detail-row">
-            <label>Claim Name:</label>
+            <label>Claim Name :</label>
             <span>#: ClaimName #</span>
         </div>
         <div class="claim-detail-row">
-            <label>Description:</label>
+            <label>Description :</label>
             <span>#: ClaimDescription #</span>
         </div>
         <div class="claim-detail-row">
-            <label>Status:</label>
+            <label>Status :</label>
             <span>#: IsActive ? 'Active' : 'Inactive' #</span>
         </div>
         <div class="claim-detail-row"> 
-            <label>Last Updated By:</label>
+            <label>Last Updated By :</label>
             <span>#: LastUpdatedBy #</span>
         </div>
         <div class="claim-detail-row">
-            <label>Last Updated:</label>
+            <label>Last Updated :</label>
             <span>#: kendo.toString(LastUpdated, "MM/dd/yyyy hh:mm:ss tt") #</span>
         </div>
     </div>
@@ -277,8 +277,8 @@
                     }
                 };
 
-                handleMenuItem("Active", !dataItem.IsActive);
-                handleMenuItem("InActive", dataItem.IsActive);
+                handleMenuItem("Activate", !dataItem.IsActive);
+                handleMenuItem("Deactivate", dataItem.IsActive);
             },
             select: function (e) {
                 var row = $(e.target).closest("tr");
@@ -290,13 +290,13 @@
                     var action = $(e.item).data("action");
 
                     if (action === "view") {
-                        showViewTab(dataItem);
+                        showViewDialog(dataItem);
                     } else if (action === "edit") {
                         showEditTab(dataItem); //Call ShowEditTab Directly
                     }
                     else if (action === "active" || action === "inactive") {
                         let isActivating = action === "active";
-                        let confirmMessage = isActivating ? "Do you want to Activate this claim?" : "Do you want to deactivate this claim?";
+                        let confirmMessage = isActivating ? "Do you want to Activate this claim?" : "Do you want to Deactivate this claim?";
                         let successMessage = isActivating ? "Claim activated successfully!" : "Claim deactivated successfully!";
 
                         Swal.fire({
@@ -350,15 +350,10 @@
                     function (response) {
                         if (response && response.isAdded) {
                             $("#addClaimForm").data("kendoForm").clear();
-                            //tabStrip.select(0);  // Go back to the list tab - Removed for redirect
 
-                            // Refresh the entire grid to reflect the new data
                             var grid = $("#claimListContainer").data("kendoGrid");
                             grid.dataSource.read();
                             grid.refresh();
-
-                            // // Show Add Claim Tab After Add Claim Form Submit
-                            // $("#addClaimTab").show();
 
                             Swal.fire({
                                 icon: 'success',
@@ -366,7 +361,6 @@
                                 showConfirmButton: true,
                                 timer: 3000
                             }).then(function () { 
-                                // Redirect to the claim List
                                 window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result
                             });
                         }
@@ -491,8 +485,6 @@
                         { Id: e.model.ClaimId, Name: e.model.ClaimName, Description: e.model.ClaimDescription, IsActive: e.model.IsActive },
                         function (response) {
                             if (response && response.isUpdated) {
-                                // Revert back to list and show add claim tab
-                                //tabStrip.select(0); - Removed for redirect
                                 $("#editClaimTab").hide();
                                 $("#addClaimTab").show();
 
@@ -541,7 +533,19 @@
 
         }
 
-        function showViewTab(dataItem) {
+        
+        // Initialize the Kendo Window
+        $("#viewClaimWindow").kendoWindow({
+            width: "600px",
+            title: "Claim Details",
+            modal: true,
+            visible: false,
+            actions: ["Maximize", "Close"],
+            resizable: false,
+            draggable: false 
+        });
+
+        function showViewDialog(dataItem) {
             dataItem.LastUpdatedBy = dataItem.LastUpdatedBy || 'N/A';
 
             var template = kendo.template($("#claimDetailsTemplateHTML").html());
@@ -567,16 +571,5 @@
 
             viewClaimWindow.center().open();
         }
-
-        // Initialize the Kendo Window
-        $("#viewClaimWindow").kendoWindow({
-            width: "600px",
-            title: "Claim Details",
-            modal: true,
-            visible: false,
-            actions: ["Maximize", "Close"],
-            resizable: false,
-            draggable: false 
-        });
     });
 </script>

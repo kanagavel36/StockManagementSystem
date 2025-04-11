@@ -1,9 +1,10 @@
-﻿ alter PROCEDURE EditRole
+﻿ CREATE PROCEDURE EditRole
     @RoleId INT,
     @RoleName VARCHAR(50),
     @RoleDescription VARCHAR(255),
     @IsActive BIT,
-    @ClaimIds VARCHAR(MAX)
+    @ClaimIds VARCHAR(MAX),
+     @LastUpdatedBy VARCHAR(255)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -11,16 +12,16 @@ BEGIN
     -- Check if the role exists
     IF NOT EXISTS (SELECT 1 FROM [Role] WHERE Id = @RoleId)
     BEGIN
-        -- If not exists, return an error code (e.g., -2)  Different than add, to signal different error
-        SELECT -2 AS RoleId;  -- Or another appropriate error code
+        -- If not exists, return -1 indicating the role wasn't found
+        SELECT -1 AS Result;
         RETURN;
     END
 
     -- Check if a role with the same name already exists (excluding the current role)
     IF EXISTS (SELECT 1 FROM [Role] WHERE Name = @RoleName AND Id <> @RoleId)
     BEGIN
-        -- If exists, return an error code (e.g., -1)
-        SELECT -1 AS RoleId;
+        -- If a role with the same name exists (other than the one being updated), return -2 indicating a conflict
+        SELECT -2 AS Result;
         RETURN;
     END
     BEGIN TRY
@@ -29,7 +30,8 @@ BEGIN
         SET
             Name = @RoleName,
             Description = @RoleDescription,
-            IsActive = @IsActive
+            IsActive = @IsActive,
+            UpdatedBy = @LastUpdatedBy
         WHERE
             Id = @RoleId;
 
@@ -57,11 +59,11 @@ BEGIN
         END
 
         -- Return the RoleId to indicate success
-        SELECT @RoleId AS RoleId;
+        SELECT @RoleId AS Result;
     END TRY
     BEGIN CATCH
          --If error occurred, return an error code (e.g., 0)
-         SELECT 0 AS RoleId;
+         SELECT 0 AS Result;
     END CATCH
 END;
 GO

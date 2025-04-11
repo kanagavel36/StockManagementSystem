@@ -17,8 +17,8 @@
                         <ul id="userListContextMenu">
                             <li data-action="view">View</li>
                             <li data-action="edit">Edit</li>
-                            <li data-action="active">Active</li>
-                            <li data-action="inactive">InActive</li>
+                            <li data-action="active">Activate</li>
+                            <li data-action="inactive">Deactivate</li>
                         </ul>
                     </div>
                 </div>
@@ -165,8 +165,8 @@
                     }
                 };
 
-                handleMenuItem("Active", !dataItem.IsActive);
-                handleMenuItem("InActive", dataItem.IsActive);
+                handleMenuItem("Activate", !dataItem.IsActive);
+                handleMenuItem("Deactivate", dataItem.IsActive);
             },
             select: function (e) {
                 var row = $(e.target).closest("tr");

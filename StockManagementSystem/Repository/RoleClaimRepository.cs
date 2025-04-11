@@ -57,7 +57,23 @@ namespace StockManagementSystem.Repository
                 new SqlParameter("@Description", SqlDbType.VarChar) { Value = claim.Description ?? (object)DBNull.Value },
                 new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = claim.LastUpdatedBy ?? (object)DBNull.Value }
             ];
-            return _sqlConnect.ExecuteStoredProcedureNonQuery("AddClaim", parameters);
+            try
+            {
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("AddClaim", parameters);
+                if (result != null && result.Rows.Count > 0 && result.Rows[0] != null)
+                {
+                    return Utility.NullToInt(result.Rows[0]["ClaimId"]);
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in AddClaim: {ex.Message}");
+                return 0;
+            }
         }
 
         public int EditClaim(Claim claim)
@@ -88,10 +104,9 @@ namespace StockManagementSystem.Repository
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in UpdateClaim: {ex.Message}");
-                return -99;
+                return 0;
             }
         }
-
 
         public Claim GetClaimById(int claimId)
         {
@@ -141,49 +156,53 @@ namespace StockManagementSystem.Repository
                     Name = Utility.NullToString(row["Name"]),
                     Description = Utility.NullToString(row["Description"]),
                     IsActive = Utility.NullToBool(row["IsActive"]),
+                    LastUpdatedBy = Utility.NullToString(row["LastUpdatedBy"]),
                     LastUpdated = Utility.NullToDateTime(row["LastUpdated"])
+                   
                 };
                 roles.Add(role);
             }
             return roles;
         }
 
-        public int AddRole(Role role, string claimIds)
+        public int AddRole(Role role)
         {
             SqlParameter[] parameters =
             [
                 new SqlParameter("@Name", SqlDbType.VarChar) { Value = role.Name ?? (object)DBNull.Value },
-        new SqlParameter("@Description", SqlDbType.VarChar) { Value = role.Description ?? (object)DBNull.Value },
-        new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = claimIds ?? (object)DBNull.Value }
+                new SqlParameter("@Description", SqlDbType.VarChar) { Value = role.Description ?? (object)DBNull.Value },
+                new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = role.claimIds ?? (object)DBNull.Value },
+                new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = role.LastUpdatedBy ?? (object)DBNull.Value }
             ];
-
-            DataTable result = _sqlConnect.ExecuteStoredProcedure("AddRole", parameters);
-
-            if (result != null && result.Rows.Count > 0)
+            try
             {
-                // Extract the RoleId from the DataTable
-                DataRow row = result.Rows[0];
-                int roleId = Utility.NullToInt(row["RoleId"]); // Assuming "RoleId" is the column name
-
-                return roleId;
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("AddRole", parameters);
+                if (result != null && result.Rows.Count > 0 && result.Rows[0] != null)
+                {
+                    return Utility.NullToInt(result.Rows[0]["RoleId"]);
+                }
+                else
+                {
+                    return 0;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // Handle the case where the stored procedure didn't return a result set
-                // This could indicate an error in the stored procedure
-                return -2; // Or another appropriate error code
+                Console.WriteLine($"Error in AddRole: {ex.Message}");
+                return 0;
             }
         }
 
-        public bool EditRole(int id, string name, string description, bool isActive, string claimIds)
+        public int EditRole(Role role)
         {
             SqlParameter[] parameters =
             [
-                new SqlParameter("@RoleId", SqlDbType.Int) { Value = id },
-                new SqlParameter("@RoleName", SqlDbType.VarChar) { Value = name ?? (object)DBNull.Value },
-                new SqlParameter("@RoleDescription", SqlDbType.VarChar) { Value = description ?? (object)DBNull.Value },
-                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = isActive },
-                new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = claimIds ?? (object)DBNull.Value }
+                new SqlParameter("@RoleId", SqlDbType.Int) { Value = role.Id },
+                new SqlParameter("@RoleName", SqlDbType.VarChar) { Value = role.Name ?? (object)DBNull.Value },
+                new SqlParameter("@RoleDescription", SqlDbType.VarChar) { Value = role.Description ?? (object)DBNull.Value },
+                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = role.IsActive },
+                new SqlParameter("@ClaimIds", SqlDbType.VarChar) { Value = role.claimIds ?? (object)DBNull.Value },
+                new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = role.LastUpdatedBy ?? (object)DBNull.Value }
             ];
 
             try
@@ -193,29 +212,25 @@ namespace StockManagementSystem.Repository
                 if (result != null && result.Rows.Count > 0)
                 {
                     DataRow row = result.Rows[0];
-                    // Assuming the stored procedure returns a result set with a 'RoleId' column.
-                    int roleId = Utility.NullToInt(row["RoleId"]);
-                    return roleId > 0;  // Indicate success if RoleId is greater than zero
+                    return Utility.NullToInt(row["Result"]);
                 }
                 else
                 {
-                    // Handle the case where the stored procedure doesn't return a result set.
-                    return false; // Or another appropriate error code
+                    return 0;
                 }
             }
             catch (Exception ex)
             {
-                // Log the exception properly
                 Console.WriteLine($"Error in UpdateRole: {ex.Message}");
-                return false; // Or another appropriate error code for exceptions
+                return 0;
             }
         }
-        public void SetRoleStatus(int roleId, bool isActive)  // Updated implementation
+        public void SetRoleStatus(int roleId, string LastUpdatedBy)
         {
             SqlParameter[] parameters = [
-                new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId },
-                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = isActive }
-            ];
+             new SqlParameter("@RoleId", SqlDbType.Int) { Value = Utility.NullToInt(roleId) },
+                         new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = LastUpdatedBy ?? (object)DBNull.Value }
+         ];
 
             _sqlConnect.ExecuteStoredProcedureNonQuery("SetRoleStatus", parameters);
         }

@@ -43,11 +43,12 @@ namespace StockManagementSystem.Controllers
             }
         }
         [HttpPost]
-        public IActionResult SetRoleStatus(int roleId, bool isActive)
+        public IActionResult SetRoleStatus(int roleId)
         {
             try
             {
-                _roleClaimRepository.SetRoleStatus(roleId, isActive); // Pass isActive
+                string LastUpdatedBy = CurrentUserDetails?.Email;
+                _roleClaimRepository.SetRoleStatus(roleId, LastUpdatedBy); // Pass isActive
 
                 return Ok(new { success = true, message = "Role status updated successfully." });
             }
@@ -59,51 +60,64 @@ namespace StockManagementSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddRole(Role role, string claimIds)
+        public IActionResult AddRole(Role role)
         {
             if (role == null)
             {
-                return BadRequest(new { IsAdded = false, Message = "Request payload is empty." });
+                return BadRequest(new { isAdded = false, Message = "Request payload is empty." });
             }
             try
             {
-                int roleId = _roleClaimRepository.AddRole(role, claimIds);
+                role.LastUpdatedBy = CurrentUserDetails?.Email;
+                int roleId = _roleClaimRepository.AddRole(role);
 
                 return roleId switch
                 {
-                    -1 => BadRequest(new { IsAdded = false, Message = "Role already exists" }),
-                    <= 0 => BadRequest(new { IsAdded = false, Message = "Role added failed" }),
-                    _ => Ok(new { IsAdded = true, Message = "Role added successfully" })
+                    -1 => BadRequest(new { isAdded = false, Message = "Role already exists.", IsExists = true }),
+                    <= 0 => BadRequest(new { isAdded = false, Message = "Role added failed." }),
+                    _ => Ok(new { isAdded = true, Message = "Role added successfully!." })
                 };
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error occurred in AddRole", ex); // Include the exception in the log
-                return StatusCode(500, new { IsAdded = false, Message = "Error adding role: " + ex.Message });
+                Log.Error(ex, "Error occurred in AddRole");
+                return StatusCode(500, new { isAdded = false, Message = "Role added failed." });
             }
         }
 
         [HttpPost]
-        public IActionResult EditRole(int Id, string Name, string Description, bool IsActive, string claimIds)
+        public IActionResult EditRole(Role role)
         {
-            if (string.IsNullOrEmpty(Name))
+            if (role == null)
             {
-                return BadRequest("Role Name is required.");
+                return BadRequest(new { isUpdated = false, Message = "Request payload is empty." });
             }
-
             try
             {
-                bool isUpdated = _roleClaimRepository.EditRole(Id, Name, Description, IsActive, claimIds);
-                if (!isUpdated)
+                role.LastUpdatedBy = CurrentUserDetails?.Email;
+                int result = _roleClaimRepository.EditRole(role);
+
+                if (result > 0)
                 {
-                    return StatusCode(500, "Failed to update role.");
+                    return Ok(new { isUpdated = true, message = "Role updated successfully", RoleId = role.Id }); // Return success.
                 }
-                return Ok(new { isUpdated = true, message = "Role updated successfully." });
+                else if (result == -1)
+                {
+                    return NotFound(new { isUpdated = false, message = "Role not found", result = -1 });  // Return 404 if not found.
+                }
+                else if (result == -2)
+                {
+                    return BadRequest(new { isUpdated = false, message = "The Role name you've entered already exists. Please modify it.", result = -2 }); // Return 400 if name exists.
+                }
+                else
+                {
+                    return StatusCode(500, new { isUpdated = false, message = "Failed to update Role." });  // Return 500 on error.
+                }
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error occurred in EditRole", ex); //Include the exception in the log
-                return StatusCode(500, "Failed to update role: " + ex.Message);
+                Log.Error(ex, "Error occurred in EditRole"); 
+                return StatusCode(500, new { isUpdated = false, Message = "Failed to update Role." });
             }
         }
 

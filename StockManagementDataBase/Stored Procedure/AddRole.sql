@@ -1,7 +1,8 @@
 ﻿CREATE PROCEDURE AddRole
     @Name VARCHAR(50),
     @Description VARCHAR(255),
-    @ClaimIds VARCHAR(MAX)
+    @ClaimIds VARCHAR(MAX),
+    @LastUpdatedBy VARCHAR(255)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -11,12 +12,13 @@ BEGIN
     BEGIN
         -- If exists, return an error code (e.g., -1)
         SELECT -1 AS RoleId;
-        RETURN;
     END
+        ELSE
+    BEGIN
 
         -- 1. Insert into Role table
-        INSERT INTO Role (Name, Description,IsActive)
-        VALUES (@Name, @Description,1);
+        INSERT INTO Role (Name, Description,IsActive,UpdatedBy)
+        VALUES (@Name, @Description,1,@LastUpdatedBy);
 
         -- Get the newly inserted RoleId
         DECLARE @RoleId INT;
@@ -39,8 +41,7 @@ BEGIN
             FROM @ClaimIdsTable;
         END
 
-
         -- Return the newly created RoleId
         SELECT @RoleId AS RoleId;
-
+     END;
 END;

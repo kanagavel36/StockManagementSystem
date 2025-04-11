@@ -17,8 +17,8 @@
                         <ul id="userListContextMenu">
                             <li data-action="view">View</li>
                             <li data-action="edit">Edit</li>
-                            <li data-action="active">Active</li>
-                            <li data-action="inactive">InActive</li>
+                            <li data-action="active">Activate</li>
+                            <li data-action="inactive">Deactivate</li>
                         </ul>
                     </div>
                 </div>
@@ -182,8 +182,8 @@
                     }
                 };
 
-                handleMenuItem("Active", !dataItem.Status);
-                handleMenuItem("InActive", dataItem.Status);
+                handleMenuItem("Activate", !dataItem.Status);
+                handleMenuItem("Deactivate", dataItem.Status);
             },
             select: function (e) {
                 e.preventDefault(); // Prevent default action
@@ -194,7 +194,7 @@
                 var dataItem = grid.dataItem(row);
 
                 if (action === "view") {
-                    showViewDialog(dataItem);  // Call showViewDialog instead of showViewTab
+                    showViewDialog(dataItem);  // Call showViewDialog instead of showViewDialog
                 } else if (action === "edit") {
                     showEditTab(dataItem);
 

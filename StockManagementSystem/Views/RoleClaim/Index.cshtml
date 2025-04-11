@@ -15,7 +15,7 @@
                     <li id="addRoleTab">Add Role</li>
 
                     <!-- Tab 4: Edit Role -->
-                    <li class="edit-Role-menu-item" style="display:none;">Edit Role</li>
+                    <li id="editRoleTab" style="display:none;">Edit Role</li>
                 </ul>
                 <div>
                     <!-- Tab 1: List Role -->
@@ -24,8 +24,8 @@
                         <ul id="RoleListContextMenu">
                             <li data-action="view">View</li>
                             <li data-action="edit">Edit</li>
-                            <li data-action="active">Active</li>
-                            <li data-action="inactive">Inactive</li>
+                            <li data-action="active">Activate</li>
+                            <li data-action="inactive">Deactivate</li>
                         </ul>
                     </div>
                 </div>
@@ -50,9 +50,6 @@
 
     <!-- Kendo UI Window for View Role -->
     <div id="viewRoleWindow">
-        <div id="viewRoleContent">
-            <!-- Content will be dynamically loaded here -->
-        </div>
     </div>
 </div>
 
@@ -99,8 +96,21 @@
 
 <script>
     $(document).ready(function () {
-        var tabStrip = $("#RoleTabstrip").kendoTabStrip().data("kendoTabStrip");
-        tabStrip.select(0);
+        var tabStrip = $("#RoleTabstrip").kendoTabStrip({
+            select: function (e) {
+                var selectedIndex = $(e.item).index();
+                if (selectedIndex === 0) {  //Role List
+                    $("#addRoleTab").show();
+                    $("#editRoleTab").hide();
+                }
+                else if (selectedIndex === 1) {  //Add Role
+                    $("#addRoleForm").data("kendoForm").clear();
+                }
+                else if (selectedIndex === 2) {  //Edit Role
+                }
+            }
+        }).data("kendoTabStrip");
+        tabStrip.select(0); // Select the first tab initially.
 
         // Initialize Role List Grid
         var roleList = $("#RoleListContainer").kendoGrid({
@@ -146,6 +156,7 @@
                             RoleName: { from: "name", type: "string", validation: { required: true } },
                             RoleDescription: { from: "description", type: "string" },
                             IsActive: { from: "isActive", type: "boolean" },
+                            LastUpdatedBy: { from: "lastUpdatedBy", type: "string" },
                             LastUpdated: {
                                 from: "lastUpdated",
                                 type: "date",
@@ -171,7 +182,7 @@
             pageable: {
                 buttonCount: 1,
                 numeric: true,
-                pageSizes: [5, 10, 20, "all"],
+                pageSizes: [5, 10, 20, 50, 100, "all"],
                 previousNext: true,
                 refresh: true
             },
@@ -191,9 +202,8 @@
                 { field: "RoleId", hidden: true },
                 { field: "RoleName", title: "Role Name" },
                 { field: "RoleDescription", title: "Description" },
-
                 { field: "IsActive", title: "Status", template: "# if(IsActive) { # Active # } else { # Inactive # } #" },
-                { field: "UpdatedBy", title: "UpdatedBy" },
+                { field: "LastUpdatedBy", title: "Last UpdatedBy" },
                 {
                     field: "LastUpdated", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
                     filterable: {
@@ -254,8 +264,8 @@
                     }
                 };
 
-                handleMenuItem("Active", !dataItem.IsActive);
-                handleMenuItem("Inactive", dataItem.IsActive);
+                handleMenuItem("Activate", !dataItem.IsActive);
+                handleMenuItem("Deactivate", dataItem.IsActive);
             },
             select: function (e) {
                 e.preventDefault(); // Prevent default action
@@ -266,14 +276,14 @@
                 var dataItem = grid.dataItem(row);
 
                 if (action === "view") {
-                    showViewDialog(dataItem);  // Call showViewDialog instead of showViewTab
+                    showViewDialog(dataItem);  // Call showViewDialog instead of showViewDialog
                 } else if (action === "edit") {
                     //Sweet Alert Removed for Edit Functionality
                     showEditTab(dataItem);
                 } else if (action === "active" || action === "inactive") {
                     var isActive = (action === "active");
-                    var confirmMessage = isActive ? "Do you want to activate this role?" : "Do you want to inactivate this role?";
-                    var successMessage = isActive ? "Role activated successfully!" : "Role inactivated successfully!";
+                    var confirmMessage = isActive ? "Do you want to Activate this role?" : "Do you want to Deactivate this role?";
+                    var successMessage = isActive ? "Role activated successfully!" : "Role deactivated successfully!";
 
                     Swal.fire({
                         title: 'Are you sure?',
@@ -307,7 +317,7 @@
             },
             items: [
                 { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
-                { field: "RoleDescription", label: "Role Description:" },
+                { field: "RoleDescription", label: "Role Description:", validation: { required: { message: "Role Description is required" } } },
                 {
                     field: "ClaimSwitches",
                     label: "Claims:",
@@ -350,31 +360,43 @@
                     },
                     function (response) {
                         if (response && response.isAdded) {
-                            roleList.dataSource.read();
-                            //window.location.href = '@Url.Action("Index", "RoleClaim")';
+                            $("#addRoleForm").data("kendoForm").clear();
 
-                            // Show Add Role Tab After Add Role Form Submit
-                            $("#addRoleTab").show();
+                            var grid = $("#RoleListContainer").data("kendoGrid");
+                            grid.dataSource.read();
+                            grid.refresh();
 
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Role Added Successfully!',
-                                showConfirmButton: false,
-                                timer: 1500
-                            }).then(function () {
+                                title: response.message,
+                                showConfirmButton: true,
+                                timer: 3000
+                            }).then(function () { 
                                 window.location.href = '@Url.Action("Index", "RoleClaim")';
                             });
-
                         }
                     },
                     function (xhr, status, error) {
-                        console.error("Error adding role:", xhr, status, error);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: 'Failed to add role. Please contact the administrator.',
-                        });
-
+                        var roleFailedAlertMsg;
+                        if (xhr.responseJSON.isExists) {
+                            roleFailedAlertMsg = xhr.responseJSON.message;
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Information!',
+                                text: roleFailedAlertMsg,
+                            });
+                        }
+                        else {
+                            roleFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: roleFailedAlertMsg,
+                            }).then(function () {
+                                tabStrip.select(0);
+                            });
+                        }
+                        console.error("Error in Adding role:", xhr, status, error);
                     }
                 );
             }
@@ -383,23 +405,40 @@
         // Initialize Kendo UI Window
         $("#viewRoleWindow").kendoWindow({
             width: "600px",
-            title: "View Role",
+            title: "Role Details",
             modal: true,
             visible: false,
-            actions: ["Close"]
+            actions: ["Maximize", "Close"],
+            resizable: false,
+            draggable: false
         });
 
         // Function to show the View Role in a Kendo UI Window
         function showViewDialog(dataItem) {
+            dataItem.LastUpdatedBy = dataItem.LastUpdatedBy || 'N/A';
             var viewRoleWindow = $("#viewRoleWindow").data("kendoWindow");
-
+            if (!viewRoleWindow) {
+                $("#viewRoleWindow").kendoWindow({
+                    width: "600px",
+                    title: "Role Details",
+                    modal: true,
+                    actions: ["Maximize", "Close"],
+                    resizable: false,
+                    draggable: false
+                });
+                viewRoleWindow = $("#viewRoleWindow").data("kendoWindow");
+            } else {
+                viewRoleWindow.setOptions({
+                    title: "Role Details"
+                });
+            }
+            
             // Load claims for the role
             $.ajax({
                 url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
                 type: "GET",
                 dataType: "json",
                 success: function (roleClaims) {
-                    // Fetch ALL claims to display only the selected ones
                     $.ajax({
                         url: "/Claim/GetAllClaims",
                         type: "GET",
@@ -407,41 +446,43 @@
                         success: function (allClaims) {
                             var viewContent = '<div class="container-fluid">';
                             viewContent += '<dl class="row">';
-                            viewContent += '<dt class="col-sm-3">Role Name:</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Description:</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Status:</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Last Updated:</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Claims:</dt><dd class="col-sm-9">';
-                            viewContent += '<ul style="list-style-type: square; padding-left: 20px;">';
-                            // Filter only the claims that are assigned to the role
+                            viewContent += '<dt class="col-sm-3">Role Name :</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Description :</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Status :</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Last Updated :</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Last Updated By :</dt><dd class="col-sm-9">' +dataItem.LastUpdatedBy + '</dd>';
+                            viewContent += '<dt class="col-sm-3">Claims :</dt><dd class="col-sm-9">';
+                            viewContent += '<ul style="list-style-type: square; padding-left: 0px;">';
                             var assignedClaims = allClaims.filter(function (claim) {
                                 return roleClaims.some(rc => rc.claimId === claim.id);
                             });
 
+
                             $.each(assignedClaims, function (i, claim) {
-                                viewContent += '<li style="margin-bottom: 5px;">' + claim.name + '</li>'; // Display the claim name
+                                viewContent += '<li style="list-style: none;">'
+                                    + '<i class="fa-solid fa-caret-right fa-beat-fade me-1"></i> '
+                                    + claim.name 
+                                    + '</li>';
                             });
+
                             viewContent += '</ul>';
                             viewContent += '</dd>';
                             viewContent += '</dl>';
                             viewContent += '</div>';
 
-                            $("#viewRoleContent").html(viewContent);
-                            viewRoleWindow.content(viewContent); // Set the content of the window
-                            viewRoleWindow.center().open();  // Open the window in the center
+                            viewRoleWindow.content(viewContent);
+                            viewRoleWindow.center().open(); 
                         },
                         error: function (xhr, status, error) {
                             console.error("Error fetching all claims:", error);
-                            $("#viewRoleContent").html("<p>Error loading claims.</p>");
-                            viewRoleWindow.content("<p>Error loading claims.</p>"); // Set error content to the window
+                            viewRoleWindow.content("<p>Something went wrong, please contact the administrator.</p>");
                             viewRoleWindow.center().open();
                         }
                     });
                 },
                 error: function (xhr, status, error) {
-                    console.error("Error fetching claims for role:", error);
-                    $("#viewRoleContent").html("<p>Error loading claims.</p>");
-                    viewRoleWindow.content("<p>Error loading claims.</p>"); // Set error content to the window
+                    console.error("Error fetching claims for role details:", error);
+                    viewRoleWindow.content("<p>Something went wrong, please contact the administrator.</p>");
                     viewRoleWindow.center().open();
                 }
             });
@@ -449,12 +490,24 @@
 
         // Show Edit Tab
         function showEditTab(dataItem) {
+            var tabStrip = $("#RoleTabstrip").data("kendoTabStrip");
             tabStrip.select(2);  // Change to the correct tab index
-            $(".edit-Role-menu-item").show();
-            // Hide Add Role Tab
+
+            $("#editRoleTab").show();
+            $("#editRole").show();
             $("#addRoleTab").hide();
 
-            $("#editRoleForm").empty();
+            // Destroy and replace the form element
+            var formContainer = $("#editRoleForm");
+
+            if (formContainer.data("kendoForm")) {
+                formContainer.data("kendoForm").destroy();
+            }
+
+            formContainer.empty(); // Clear old content
+
+            // OPTIONAL: recreate the element to be 100% sure
+            formContainer.replaceWith('<form id="editRoleForm"></form>');
 
             $("#editRoleForm").kendoForm({
                 size: 'large',
@@ -478,7 +531,7 @@
                         }
                     },
                     { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
-                    { field: "RoleDescription", label: "Role Description:" },
+                    { field: "RoleDescription", label: "Role Description:", validation: { required: { message: "Role Description is required" } } },
                     {
                         field: "IsActive",
                         label: "Status :",
@@ -526,6 +579,7 @@
                 ],
                 submit: function (e) {
                     e.preventDefault();
+                    var selectedClaimIds = [];
                     $("#editRoleForm .claim-switch-item input[type='checkbox']").each(function () {
                         var switchInstance = $(this).data("kendoSwitch");
                         if (switchInstance && switchInstance.check()) {
@@ -539,38 +593,51 @@
                         { id: e.model.RoleId, name: e.model.RoleName, description: e.model.RoleDescription, isActive: e.model.IsActive, claimIds: claimIdsString },
                         function (response) {
                             if (response && response.isUpdated) {
-                                roleList.dataSource.read(); //Refresh Grid
-                                //window.location.href = '@Url.Action("Index", "RoleClaim")';
-                                $(".edit-Role-menu-item").hide();//Hide edit Menu item
-
-                                // Show Add Role Tab after Edit
+                                $("#editRoleTab").hide();
                                 $("#addRoleTab").show();
+
+                                var grid = $("#RoleListContainer").data("kendoGrid");
+                                grid.dataSource.read();
+                                grid.refresh();
 
                                 Swal.fire({
                                     icon: 'success',
                                     title: 'Role Updated Successfully!',
-                                    showConfirmButton: false,
-                                    timer: 1500
+                                    showConfirmButton: true,
+                                    timer: 2000
                                 }).then(function () {
-                                    window.location.href = '@Url.Action("Index", "RoleClaim")';
+                                    window.location.href = '@Url.Action("Index", "RoleClaim")'; 
                                 });
-
                             }
                         },
                         function (xhr, status, error) {
+                             var roleFailedAlertMsg;
+                            if (xhr.responseJSON.result == -1 || xhr.responseJSON.result == -2) {
+                                roleFailedAlertMsg = xhr.responseJSON.message;
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Information!',
+                                    text: roleFailedAlertMsg,
+                                });
+                            }
+                            else {
+                                roleFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: roleFailedAlertMsg,
+                                }).then(function () {
+                                    window.location.href = '@Url.Action("Index", "RoleClaim")';
+                                    $("#editRoleTab").hide();
+                                });
+                            }
                             console.error("Error updating role:", xhr, status, error);
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Error!',
-                                text: 'Failed to update role. Please contact the administrator.',
-                            });
-                            $(".edit-Role-menu-item").hide();
                         }
                     );
                 }
             });
 
-            kendo.bind($("#editRoleForm"), dataItem); // Bind the dataItem to the form
+            kendo.bind($("#editRoleForm"), dataItem);
 
         }
 
