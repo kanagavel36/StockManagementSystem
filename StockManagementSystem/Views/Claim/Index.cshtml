@@ -338,8 +338,8 @@
                         $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
                 },
-                { field: "ClaimName", label: "Claim Name:", validation: { required: { message: "Claim Name is required" } } },
-                { field: "ClaimDescription", label: "Claim Description:", validation: { required: { message: "Claim Description is required" } } }
+                { field: "ClaimName", label: "Claim Name :", validation: { required: { message: "Claim Name is required" } } },
+                { field: "ClaimDescription", label: "Claim Description :", validation: { required: { message: "Claim Description is required" } } }
             ],
             submit: function (e) {
                 e.preventDefault();
@@ -436,7 +436,7 @@
             formContainer.empty(); // Clear old content
 
             // OPTIONAL: recreate the element to be 100% sure
-            formContainer.replaceWith('<form id="editClaimForm"></form>');
+            formContainer.replaceWith('<form id="editClaimForm"  class="AllKendoForm"></form>');
 
             $("#editClaimForm").kendoForm({
                 size: 'large',
@@ -459,8 +459,8 @@
                             $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                         }
                     },
-                    { field: "ClaimName", label: "Claim Name:", validation: { required: { message: "Claim Name is required" } } },
-                    { field: "ClaimDescription", label: "Claim Description:", validation: { required: { message: "Claim Description is required" } } },
+                    { field: "ClaimName", label: "Claim Name :", validation: { required: { message: "Claim Name is required" } } },
+                    { field: "ClaimDescription", label: "Claim Description :", validation: { required: { message: "Claim Description is required" } } },
                     {
                         field: "IsActive",
                         label: "Status:",

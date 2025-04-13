@@ -303,6 +303,72 @@
         });
 
 
+        function initializeClaimGrid() {
+            $("#RoleClaimMappingClaimGrid").kendoGrid({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: '@Url.Action("GetAllClaims", "Claim")',
+                            data: function () {
+                                return {
+                                    excludeInActive: true
+                                };
+                            },
+                            dataType: "json"
+                        }
+                    },
+                    schema: {
+                        model: {
+                            id: "Id",
+                            fields: {
+                                Id: { from:"id", type: "number" },
+                                Name: { from: "name", type: "string"},
+                                Description: { from: "description", type: "string" }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 300,
+                sortable: true,
+                pageable: {
+                    buttonCount: 1,
+                    numeric: true,
+                    pageSizes: [5, 10, 20, 50, 100, "all"],
+                    previousNext: true,
+                    refresh: true
+                },
+                filterable: true,
+                selectable: false,
+                columns: [
+                    {
+                        title: "Select",
+                        width: 80,
+                        headerTemplate: function () {
+                            return `<input type="checkbox" class="select-all-checkbox" />`; // Add checkbox in header for "Select All"
+                        },
+                        template: function (dataItem) {
+                            return `<input type="checkbox" class="claim-checkbox" data-claim-id="${dataItem.Id}" />`;
+                        }
+                    },
+                    { field: "Name", title: "Claim Name" },
+                    { field: "Description", title: "Claim Description" }
+                ],
+                dataBound: function () {
+                    $(".select-all-checkbox").on("click", function () {
+                        var checked = $(this).prop("checked");
+                        $(".claim-checkbox").prop("checked", checked);
+                    });
+                }
+            });
+        }
+
+        $(document).on("change", ".claim-checkbox", function () {
+            var allChecked = $(".claim-checkbox").length === $(".claim-checkbox:checked").length;
+            $(".select-all-checkbox").prop("checked", allChecked);
+        });
+
+
         // Initialize Add Role Form
         $("#addRoleForm").kendoForm({
             size: 'large',
@@ -316,26 +382,14 @@
                 RoleDescription: ""
             },
             items: [
-                { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
-                { field: "RoleDescription", label: "Role Description:", validation: { required: { message: "Role Description is required" } } },
+                { field: "RoleName", label: "Role Name :", validation: { required: { message: "Role Name is required" } } },
+                { field: "RoleDescription", label: "Role Description :", validation: { required: { message: "Role Description is required" } } },
                 {
-                    field: "ClaimSwitches",
-                    label: "Claims:",
+                    field: "RoleClaimMappingClaimGridField",
+                    label: "Select Claims :",
                     editor: function (container, options) {
-                        $.ajax({
-                            url: "/Claim/GetAllClaims",
-                            type: "GET",
-                            dataType: "json",
-                            success: function (claims) {
-                                var claimRow = $('<div class="claim-row"></div>').appendTo(container);
-                                $.each(claims, function (i, claim) {
-                                    var claimDiv = $('<div class="claim-switch-item"></div>').appendTo(claimRow);
-                                    $('<label class="k-label">' + claim.name + '</label>').appendTo(claimDiv);
-                                    var switchElement = $('<input type="checkbox" data-claim-id="' + claim.id + '" />').appendTo(claimDiv);
-                                    switchElement.kendoSwitch();
-                                });
-                            }
-                        });
+                        var claimGridDiv = $('<div id="RoleClaimMappingClaimGrid" class="RoleClaimMappingGrid"></div>')
+                            .appendTo(container);
                     }
                 }
             ],
@@ -343,13 +397,11 @@
                 e.preventDefault();
 
                 var selectedClaimIds = [];
-                $("#addRoleForm .claim-switch-item input[type='checkbox']").each(function () {
-                    var switchInstance = $(this).data("kendoSwitch");
-                    if (switchInstance && switchInstance.check()) {
-                        selectedClaimIds.push($(this).data("claim-id"));
-                    }
+                $("#RoleClaimMappingClaimGrid").find("input.claim-checkbox:checked").each(function () {
+                    selectedClaimIds.push($(this).data("claim-id"));
                 });
                 var claimIdsString = selectedClaimIds.join(",");
+
                 utility().makeAjaxRequest(
                     '@Url.Action("AddRole", "RoleClaim")',
                     'POST',
@@ -401,6 +453,12 @@
                 );
             }
         });
+
+        setTimeout(function () {
+            if ($("#RoleClaimMappingClaimGrid").length) {
+                initializeClaimGrid();
+            }
+        }, 1000);
 
         // Initialize Kendo UI Window
         $("#viewRoleWindow").kendoWindow({
@@ -460,7 +518,7 @@
 
                             $.each(assignedClaims, function (i, claim) {
                                 viewContent += '<li style="list-style: none;">'
-                                    + '<i class="fa-solid fa-caret-right fa-beat-fade me-1"></i> '
+                                    + '<i class="fa-sharp-duotone fa-solid fa-caret-right me-1"></i>'
                                     + claim.name 
                                     + '</li>';
                             });
@@ -488,6 +546,103 @@
             });
         }
 
+        function loadAssignedClaimsAndInitializeGrid(roleId) {
+            if ($("#EditFlowRoleClaimMappingClaimGrid").length) {
+                $.ajax({
+                    url: "/RoleClaim/GetClaimsForRole?roleId=" + roleId,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (roleClaims) {
+                        var assignedClaimIds = roleClaims.map(function (rc) {
+                            return rc.claimId;
+                        });
+
+                        initializeClaimGridEditFlow(assignedClaimIds);
+                    },
+                    error: function () {
+                        console.error("Failed to load assigned claims.");
+                        initializeClaimGridEditFlow([]); // fallback to empty
+                    }
+                });
+            }
+        }
+
+
+        function initializeClaimGridEditFlow(assignedClaimIds) {
+            $("#EditFlowRoleClaimMappingClaimGrid").kendoGrid({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: '@Url.Action("GetAllClaims", "Claim")',
+                            data: function () {
+                                return {
+                                    excludeInActive: true
+                                };
+                            },
+                            dataType: "json"
+                        }
+                    },
+                    schema: {
+                        model: {
+                            id: "Id",
+                            fields: {
+                                Id: { from: "id", type: "number" },
+                                Name: { from: "name", type: "string" },
+                                Description: { from: "description", type: "string" }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 300,
+                sortable: true,
+                pageable: {
+                    buttonCount: 1,
+                    numeric: true,
+                    pageSizes: [5, 10, 20, 50, 100, "all"],
+                    previousNext: true,
+                    refresh: true
+                },
+                filterable: true,
+                selectable: false,
+                columns: [
+                    {
+                        title: "Select",
+                        width: 80,
+                        headerTemplate: function () {
+                            return `<input type="checkbox" class="select-all-checkbox-editflow" />`; // Add checkbox in header for "Select All"
+                        },
+                        template: function (dataItem) {
+                            return `<input type="checkbox" class="claim-checkbox-editflow" data-claim-id="${dataItem.Id}" />`;
+                        }
+                    },
+                    { field: "Name", title: "Claim Name" },
+                    { field: "Description", title: "Claim Description" }
+                ],
+                dataBound: function () {
+                    $(".select-all-checkbox-editflow").on("click", function () {
+                        var checked = $(this).prop("checked");
+                        $(".claim-checkbox-editflow").prop("checked", checked);
+                    });
+
+                    // Pre-select checkboxes based on assignedClaimIds
+                    if (assignedClaimIds && assignedClaimIds.length > 0) {
+                        $(".claim-checkbox-editflow").each(function () {
+                            var claimId = parseInt($(this).data("claim-id"));
+                            if (assignedClaimIds.includes(claimId)) {
+                                $(this).prop("checked", true);
+                            }
+                        });
+
+                        // Update "select all" checkbox if all are checked
+                        var total = $(".claim-checkbox-editflow").length;
+                        var checked = $(".claim-checkbox-editflow:checked").length;
+                        $(".select-all-checkbox-editflow").prop("checked", total === checked);
+                    }
+                }
+            });
+        }
+
         // Show Edit Tab
         function showEditTab(dataItem) {
             var tabStrip = $("#RoleTabstrip").data("kendoTabStrip");
@@ -507,7 +662,7 @@
             formContainer.empty(); // Clear old content
 
             // OPTIONAL: recreate the element to be 100% sure
-            formContainer.replaceWith('<form id="editRoleForm"></form>');
+            formContainer.replaceWith('<form id="editRoleForm" class="AllKendoForm"></form>');
 
             $("#editRoleForm").kendoForm({
                 size: 'large',
@@ -530,8 +685,8 @@
                             $('<input type="hidden" id="' + options.field + '" name="' + options.field + '" data-bind="value:' + options.field + '"/>').appendTo(container);
                         }
                     },
-                    { field: "RoleName", label: "Role Name:", validation: { required: { message: "Role Name is required" } } },
-                    { field: "RoleDescription", label: "Role Description:", validation: { required: { message: "Role Description is required" } } },
+                    { field: "RoleName", label: "Role Name :", validation: { required: { message: "Role Name is required" } } },
+                    { field: "RoleDescription", label: "Role Description :", validation: { required: { message: "Role Description is required" } } },
                     {
                         field: "IsActive",
                         label: "Status :",
@@ -544,47 +699,19 @@
                         }
                     },
                     {
-                        field: "ClaimSwitches",
-                        label: "Claims:",
+                        field: "EditFlowRoleClaimMappingClaimGridField",
+                        label: "Select Claims :",
                         editor: function (container, options) {
-                            container.empty();
-                            $.ajax({
-                                url: "/Claim/GetAllClaims",
-                                type: "GET",
-                                dataType: "json",
-                                success: function (allClaims) {
-                                    $.ajax({
-                                        url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
-                                        type: "GET",
-                                        dataType: "json",
-                                        success: function (roleClaims) {
-                                            var assignedClaimIds = roleClaims.map(function (rc) { return rc.claimId; });
-                                            var claimRow = $('<div class="claim-row"></div>').appendTo(container); // Create the row
-
-                                            $.each(allClaims, function (i, claim) {
-                                                var claimDiv = $('<div class="claim-switch-item"></div>').appendTo(claimRow);
-                                                $('<label class="k-label">' + claim.name + '</label>').appendTo(claimDiv);
-                                                var switchElement = $('<input type="checkbox" data-claim-id="' + claim.id + '" />').appendTo(claimDiv);
-                                                var isChecked = assignedClaimIds.indexOf(claim.id) !== -1;
-                                                switchElement.kendoSwitch({
-                                                    checked: isChecked
-                                                });
-                                            });
-                                        }
-                                    });
-                                }
-                            });
+                            var claimGridDiv = $('<div id="EditFlowRoleClaimMappingClaimGrid" class="RoleClaimMappingGrid"></div>')
+                                .appendTo(container);
                         }
                     }
                 ],
                 submit: function (e) {
                     e.preventDefault();
                     var selectedClaimIds = [];
-                    $("#editRoleForm .claim-switch-item input[type='checkbox']").each(function () {
-                        var switchInstance = $(this).data("kendoSwitch");
-                        if (switchInstance && switchInstance.check()) {
-                            selectedClaimIds.push($(this).data("claim-id"));
-                        }
+                    $("#EditFlowRoleClaimMappingClaimGrid").find("input.claim-checkbox-editflow:checked").each(function () {
+                        selectedClaimIds.push($(this).data("claim-id"));
                     });
                     var claimIdsString = selectedClaimIds.join(",");
                     utility().makeAjaxRequest(
@@ -636,9 +763,18 @@
                     );
                 }
             });
-
             kendo.bind($("#editRoleForm"), dataItem);
 
+            $(document).on("change", ".claim-checkbox-editflow", function () {
+                var allChecked = $(".claim-checkbox-editflow").length === $(".claim-checkbox-editflow:checked").length;
+                $(".select-all-checkbox-editflow").prop("checked", allChecked);
+            });
+
+            setTimeout(function () {
+                if ($("#EditFlowRoleClaimMappingClaimGrid").length) {
+                    loadAssignedClaimsAndInitializeGrid(dataItem.RoleId);
+                }
+            }, 1000);
         }
 
         // Set Role Status
@@ -653,11 +789,6 @@
                         // Find the item in the data source and update it
                         var grid = $("#RoleListContainer").data("kendoGrid");
                         var dataSource = grid.dataSource;
-                        //var model = dataSource.get(roleId); // Assuming roleId is the unique ID
-
-                        //if (model) {
-                        //   model.set("IsActive", isActive); // Update the IsActive property
-                        //}
                         dataSource.read(); // Refresh the entire grid data
 
                         Swal.fire({

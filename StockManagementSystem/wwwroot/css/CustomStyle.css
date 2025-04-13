@@ -340,6 +340,11 @@ body {
     margin-top: -1px;
 }
 
+.k-form .k-form-field > .k-label, .k-form .k-form-field > kendo-label, .k-form .k-form-label {
+    margin-bottom: 7px; 
+    font-weight: bold;
+}
+
 /*3.buttons*/
 
 /* Target the submit button specifically within the form with ID "addClaimForm" */
@@ -395,7 +400,18 @@ body {
         fill: #e0e0e0;
     }
 
-    .k-window .k-window-titlebar-action:hover .k-icon {
-        color: #e0e0e0;
-    }
+.k-window .k-window-titlebar-action:hover .k-icon {
+    color: #e0e0e0;
+}
 /*End-Grid toolbar*/
+
+.RoleClaimMappingGrid th {
+    background-color: #18187f;
+    color: white;
+}
+.RoleClaimMappingGrid .k-grid-filter-menu {
+    color: white;
+}
+.RoleClaimMappingGrid .k-grid-filter-menu:hover {
+    color: black;
+}

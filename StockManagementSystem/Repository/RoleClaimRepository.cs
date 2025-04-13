@@ -20,9 +20,13 @@ namespace StockManagementSystem.Repository
             _sqlConnect = sqlConnect;
         }
 
-        public List<Claim> GetAllClaims()
+        public List<Claim> GetAllClaims(bool excludeInActive)
         {
-            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllClaims", null);
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@ExcludeInActive", SqlDbType.Bit) { Value = excludeInActive }
+            ];
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllClaims", parameters);
             List<Claim> claims = new List<Claim>();
             foreach (DataRow row in result.Rows)
             {

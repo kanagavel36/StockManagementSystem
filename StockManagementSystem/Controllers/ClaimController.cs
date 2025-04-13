@@ -26,17 +26,17 @@ namespace StockManagementSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllClaims()
+        public IActionResult GetAllClaims(bool excludeInActive = false)
         {
             try
             {
-                var claims = _roleClaimRepository.GetAllClaims();
+                var claims = _roleClaimRepository.GetAllClaims(excludeInActive);
                 return Ok(claims);  // Return an OkObjectResult with the claims
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error occured in GetAllClaims");
-                return StatusCode(500, new { Message = "Failed to retrieve claims." }); // Return 500 on error.
+                return StatusCode(500, new { Message = "Failed to retrieve All claims." }); // Return 500 on error.
             }
         }
 
