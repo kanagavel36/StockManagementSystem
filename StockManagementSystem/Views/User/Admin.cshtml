@@ -64,13 +64,14 @@
                     $("#editUserTab").hide();
                 }
                 else if (selectedIndex === 1) {  //Add User
-                    $("#addUserForm").data("kendoForm").clear();
+                     $("#addUserForm").data("kendoForm").clear();
+                     $("#UserTypeId").data("kendoDropDownList").value(@currentUserTypeId);
                 }
                 else if (selectedIndex === 2) {  //Edit User
                 }
             }
         }).data("kendoTabStrip");
-        tabStrip.select(0); // Select the first tab initially.
+        tabStrip.select(0);
 
         var userList = $("#userListContainer").kendoGrid({
             toolbar: [
@@ -965,10 +966,10 @@
                     $(".select-all-checkbox-role").on("click", function () {
                         var checked = $(this).prop("checked");
                         $(".role-checkbox").prop("checked", checked);
-                    });
-                }
-            });
-        }
+    });
+            }
+        });
+}
 
         $(document).on("change", ".role-checkbox", function () {
             var allChecked = $(".role-checkbox").length === $(".role-checkbox:checked").length;
@@ -987,7 +988,7 @@
                 UserName: "",
                 MobileNumber: "",
                 Email: "",
-                UserTypeId: 1,
+                UserTypeId: "@currentUserTypeId",
                 CountryId:0,
                 StateId: 0,
                 CityId: 0,
@@ -1330,9 +1331,17 @@
                                     .kendoDropDownList({
                                         dataTextField: "text",
                                         dataValueField: "value",
-                                        dataSource: [
-                                            { text: "Admin", value: 1 }
-                                        ],
+                                         dataSource: {
+                                            transport: {
+                                                read: {
+                                                    url: '@Url.Action("GetUserTypes", "User")',
+                                                    dataType: "json",
+                                                    data: {
+                                                        type: "Admin"
+                                                    }
+                                                }
+                                            }
+                                        }
                                     });
                                 var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
                                 dropdownWrapper.css({
