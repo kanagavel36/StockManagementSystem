@@ -36,6 +36,7 @@ namespace StockManagementSystem.Repository
                         MobileNumber = Utility.NullToString(row["Mobile"]), // Use the correct column name
                         Password = Utility.NullToString(row["Password"]), // Use the correct column name
                         Type = Utility.NullToString(row["Type"]),       // Use the correct column name
+                        TypeId = Utility.NullToInt(row["TypeId"]),       // Use the correct column name
                         DateFormat = Utility.NullToString(row["DateFormat"]), // Use the correct column name
                         TimeZone = Utility.NullToString(row["TimeZone"]),    // Use the correct column name
                         UserAddress = Utility.NullToString(row["UserAddress"]),//Use the correct column name
@@ -48,17 +49,18 @@ namespace StockManagementSystem.Repository
                         Status = Utility.NullToBool(row["IsActive"]),
                         AddressContent = Utility.NullToString(row["AddressContent"]),       //Use the correct column name
                         Country = Utility.NullToString(row["Country"]),   //Use the correct column name
+                        State = Utility.NullToString(row["State"]),
                         City = Utility.NullToString(row["City"]),
                         CityId = Utility.NullToInt(row["CityId"]),
                         StateId = Utility.NullToInt(row["StateId"]),
                         CountryId = Utility.NullToInt(row["CountryId"]),//Use the correct column name
-                        State = Utility.NullToString(row["State"]),
+                        Pincode = Utility.NullToString(row["Pincode"]),
+                        AadharNumber = Utility.NullToString(row["AadharNumber"]),
+                        ProfileImageUrl = Utility.NullToString(row["profileImageUrl"]),
+                        PanNumber = Utility.NullToString(row["PanNumber"]),
+                        BankAccountNumber = Utility.NullToString(row["BankAccountNumber"]),
                         SelectedRoles = Utility.NullToString(row["SelectedRoles"]),
                         SelectedClaims = Utility.NullToString(row["SelectedClaims"])
-
-                        //Use the correct column name
-
-
                     };
 
                     users.Add(user);
@@ -130,7 +132,7 @@ namespace StockManagementSystem.Repository
                 return 0;
             }
         }
-        public int EditUser(User user, string RoleIds)
+        public int EditUser(User user)
         {
             SqlParameter[] parameters =
             [
@@ -138,8 +140,19 @@ namespace StockManagementSystem.Repository
                 new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
                 new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
                 new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email ?? (object)DBNull.Value },
+                new SqlParameter("@AadhaarNumber", SqlDbType.VarChar) { Value = user.AadhaarNumber ?? (object)DBNull.Value },
+                new SqlParameter("@PanNumber", SqlDbType.VarChar) { Value = user.PanNumber ?? (object)DBNull.Value },
+                new SqlParameter("@BankAccountNumber", SqlDbType.VarChar) { Value = user.BankAccountNumber ?? (object)DBNull.Value },
                 new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
-                new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value },
+                new SqlParameter("@CountryId", SqlDbType.Int) { Value = user.CountryId ?? (object)DBNull.Value },
+                new SqlParameter("@StateId", SqlDbType.Int) { Value = user.StateId ?? (object)DBNull.Value },
+                new SqlParameter("@CityId", SqlDbType.Int) { Value = user.CityId ?? (object)DBNull.Value },
+                new SqlParameter("@AddressContent", SqlDbType.VarChar) { Value = user.AddressContent ?? (object)DBNull.Value },
+                new SqlParameter("@Pincode", SqlDbType.VarChar) { Value =user.Pincode ?? (object)DBNull.Value },
+                new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = user.RoleIds ?? (object)DBNull.Value },
+                new SqlParameter("@ProfileImageUrl", SqlDbType.VarChar) { Size = -1,Value = user.ProfileImageUrl ?? (object)DBNull.Value },
+                new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = user.UpdatedBy ?? (object)DBNull.Value },
+                new SqlParameter("@Password", SqlDbType.VarChar) { Value = user.Password ?? (object)DBNull.Value },
                 new SqlParameter("@IsActive", SqlDbType.Bit) { Value = user.IsActive }
 
             ];

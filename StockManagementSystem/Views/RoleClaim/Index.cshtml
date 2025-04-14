@@ -724,9 +724,9 @@
 
                                 Swal.fire({
                                     icon: 'success',
-                                    title: 'Role Updated Successfully!',
+                                    title: response.message,
                                     showConfirmButton: true,
-                                    timer: 2000
+                                    timer: 3000
                                 }).then(function () {
                                     window.location.href = '@Url.Action("Index", "RoleClaim")'; 
                                 });
@@ -790,7 +790,7 @@
                             icon: 'success',
                             title: successMessage,
                             showConfirmButton: false,
-                            timer: 1500
+                            timer: 3000
                         });
                     } else {
                         Swal.fire({

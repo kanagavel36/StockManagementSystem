@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Data;
+using CommonUtility;
 
 
 namespace StockManagementSystem.Controllers
@@ -20,11 +22,13 @@ namespace StockManagementSystem.Controllers
     {
         private readonly IWebHostEnvironment _env; // Declare the field
         private readonly IUserRepository _userRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public UserController(IWebHostEnvironment env, IUserRepository userRepository, IHttpContextAccessor httpContextAccessor) : base(userRepository, httpContextAccessor)// Add the constructor
         {
             _env = env; // Initialize the field
             _userRepository = userRepository;
+            _httpContextAccessor = httpContextAccessor;
         }
         [HttpGet]
         public IActionResult Index()
@@ -222,6 +226,8 @@ namespace StockManagementSystem.Controllers
         {
             try
             {
+                int currentUserTypeId = GetUserTypeIdByName(type);
+                _httpContextAccessor.HttpContext?.Session.SetString("CurrentUserTypeId", JsonConvert.SerializeObject(currentUserTypeId) + "");
                 var a = _userRepository.GetAllUser(type);
                 return a;
             }
@@ -355,12 +361,28 @@ namespace StockManagementSystem.Controllers
                 return StatusCode(500, "An error occurred while retrieving cities.");
             }
         }
+        private int GetUserTypeIdByName(string type)
+        {
+            var userTypes = _userRepository.GetAllUserTypes();
+            var match = userTypes.FirstOrDefault(x => x.Value.Equals(type, StringComparison.OrdinalIgnoreCase));
+            return match.Key != 0 ? match.Key : (int)0;
+        }
         [HttpGet]
-        public IActionResult GetUserTypes()
+        public IActionResult GetUserTypes(string type = null)
         {
             try
             {
                 List<KeyValuePair<int, string>> userTypes = _userRepository.GetAllUserTypes();
+
+                if (!Utility.IsNullOrEmpty(type))
+                {
+                    userTypes = userTypes
+                        .Where(ut => ut.Value.Equals(type, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+
+                    if (!userTypes.Any())
+                        return NotFound($"User type '{type}' not found.");
+                }
 
                 // Convert to a format Kendo UI expects (an array of objects with text/value properties)
                 var result = userTypes.Select(ut => new { text = ut.Value, value = ut.Key }).ToList();
@@ -391,29 +413,43 @@ namespace StockManagementSystem.Controllers
             catch (Exception ex)
             {
                 // Log the exception properly
-                Console.Error.WriteLine($"Error in UserController.GetUserTypes: {ex}");
+                Console.Error.WriteLine($"Error in UserController.GetCountries: {ex}");
                 return StatusCode(500, "An error occurred while retrieving user types."); // Return a 500 error
             }
         }
         [HttpPost]
-        public IActionResult EditUser(User user, string RoleIds)
+        public IActionResult EditUser(User user)
         {
-            if (string.IsNullOrEmpty(user.Name) || string.IsNullOrEmpty(user.MobileNumber) || string.IsNullOrEmpty(user.Email))
+            if (user == null)
             {
-                return Ok(new { isUpdated = false, Message = "Name, MobileNumber, and Email are required." });
+                return BadRequest(new { isUpdated = false, Message = "Request payload is empty." });
             }
-
             try
             {
-                int userId = _userRepository.EditUser(user, RoleIds);
+                user.UpdatedBy = CurrentUserDetails?.Email;
+                int result = _userRepository.EditUser(user);
 
-                return userId > 0
-                    ? Ok(new { isUpdated = true, Message = "User updated successfully" })
-                    : Ok(new { isUpdated = false, Message = "User update failed" });
+                if (result > 0)
+                {
+                    return Ok(new { isUpdated = true, message = "User updated successfully", UserId = user.Id }); // Return success.
+                }
+                else if (result == -1)
+                {
+                    return NotFound(new { isUpdated = false, message = "User not found", result = -1 });  // Return 404 if not found.
+                }
+                else if (result == -2)
+                {
+                    return BadRequest(new { isUpdated = false, message = "The User email you've entered already exists. Please modify it.", result = -2 }); // Return 400 if name exists.
+                }
+                else
+                {
+                    return StatusCode(500, new { isUpdated = false, message = "Failed to update user." });  // Return 500 on error.
+                }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { isUpdated = false, Message = ex.Message });
+                Log.Error(ex, "Error occurred in EditUser");
+                return StatusCode(500, new { isUpdated = false, Message = "Failed to update user." });
             }
         }
     }

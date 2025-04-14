@@ -93,6 +93,7 @@
 </script>
 
 <style>
+
     .claim-details {
         padding: 15px;
     }
@@ -405,7 +406,7 @@
                         icon: 'success',
                         title: successMessage,
                         showConfirmButton: true,
-                        timer: 2000
+                        timer: 3000
                     })
                 },
                 function (xhr, status, error) {
@@ -495,9 +496,9 @@
 
                                 Swal.fire({
                                     icon: 'success',
-                                    title: 'Claim Updated Successfully!',
+                                    title: response.message,
                                     showConfirmButton: true,
-                                    timer: 2000
+                                    timer: 3000
                                 }).then(function () {
                                     // Redirect to the claim List
                                     window.location.href = '@Url.Action("Index", "Claim")';  // replace ClaimController with your actual controller name and  Index with your action result

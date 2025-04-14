@@ -1,5 +1,9 @@
 ﻿@model List<User>
 @using Newtonsoft.Json
+@inject IHttpContextAccessor _httpContextAccessor;
+@{
+    string currentUserTypeId = _httpContextAccessor.HttpContext?.Session.GetString("CurrentUserTypeId");
+}
 
 <div class="container-fluid">
     <div class="row mt-3">
@@ -8,7 +12,7 @@
             <div id="userTabstrip" class="AllTabstrip">
                 <ul>
                     <li>User List</li>
-                    <li>Add User</li>
+                    <li id="addUserTab">Add User</li>
                     <li id="editUserTab" style="display:none;">Edit User</li>
                 </ul>
                 <div>
@@ -52,8 +56,21 @@
 
 <script>
     $(document).ready(function () {
-        var tabStrip = $("#userTabstrip").kendoTabStrip().data("kendoTabStrip");
-        tabStrip.select(0);
+        var tabStrip = $("#userTabstrip").kendoTabStrip({
+            select: function (e) {
+                var selectedIndex = $(e.item).index();
+                if (selectedIndex === 0) {  //User List
+                    $("#addUserTab").show();
+                    $("#editUserTab").hide();
+                }
+                else if (selectedIndex === 1) {  //Add User
+                    $("#addUserForm").data("kendoForm").clear();
+                }
+                else if (selectedIndex === 2) {  //Edit User
+                }
+            }
+        }).data("kendoTabStrip");
+        tabStrip.select(0); // Select the first tab initially.
 
         var userList = $("#userListContainer").kendoGrid({
             toolbar: [
@@ -275,17 +292,21 @@
 
         // Show Edit Tab
         function showEditTab(dataItem) {
-            tabStrip.select(2);  // Change to the correct tab index
-            $("#editUserTab").show();
-            var formContainer = $("#editUserForm");
+            debugger
+            var tabStrip = $("#userTabstrip").data("kendoTabStrip");
+            tabStrip.select(2); 
 
+            $("#editUserTab").show();
+            $("#editUser").show();
+            $("#addUserTab").hide();
+
+            // Destroy and replace the form element
+            var formContainer = $("#editUserForm");
             if (formContainer.data("kendoForm")) {
                 formContainer.data("kendoForm").destroy();
             }
             formContainer.empty(); // Clear old content
-
-            // OPTIONAL: recreate the element to be 100% sure
-            formContainer.replaceWith('<form id="editUserForm"></form>');
+            formContainer.replaceWith('<form id="editUserForm" class="AllKendoForm"></form>');
 
             var editUserForm = $("#editUserForm").kendoForm({
                 size: 'large',
@@ -299,10 +320,82 @@
                     UserName: dataItem.UserName,
                     MobileNumber: dataItem.Mobilenumber,
                     Email: dataItem.Email,
+                    UserTypeId: dataItem.typeId,
+                    CountryId: dataItem.countryId,
+                    StateId: dataItem.stateId,
+                    CityId: dataItem.cityId,
+                    AddressContent: dataItem.addressContent,
+                    Pincode: dataItem.pincode,
+                    ProfileImage: dataItem.profileImageUrl,
+                    AadhaarNumber: dataItem.aadharNumber,
+                    PanNumber: dataItem.panNumber,
+                    BankAccountNumber: dataItem.bankAccountNumber,
+                    Password: dataItem.password,
                     Roles: JSON.parse(dataItem.selectedRoles.replace(/\\"/g, '"')),
-                    Status: dataItem.Status
                 },
                 items: [
+                    {
+                        // Add this section at the *beginning* of the `items` array
+                        type: "group",
+                        label: "",  // No label needed
+                        layout: "grid",
+                        items: [
+                            {
+                                field: "ProfileImage",
+                                label: "", // You can remove the label if you only want the image.
+                                editor: function (container, options) {
+                                    // Image preview area
+                                    var imageUrl = options.model.ProfileImage || "#";
+                                    var imageVisible = imageUrl !== "#";
+
+                                    var imagePreview = $('<div style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; margin: 0 auto; border: 1px solid #ccc; position: relative;">' +
+                                        `<img id="profileImagePreview-editflow" src="${imageUrl}" alt="Profile Image" style="width: 100%; height: 100%; object-fit: cover; ${imageVisible ? '' : 'display: none;'}">` +
+                                        '</div>').appendTo(container);
+                                    $('<span id="profileImageUploadError-editflow" style="position: absolute;left: 50%;transform: translateX(-50%);margin-top: 2px;"></span>').appendTo(container);
+                                    // File input (hidden initially)
+                                    var fileInput = $('<input type="file" id="profileImageUpload-editflow" name="profileImageUpload-editflow" accept="image/*" style="display: none;">').appendTo(container);
+
+                                    // Upload button
+                                    var uploadButton = $('<button type="button" class="k-button custom-upload-btn mt-4"><i class="k-icon k-i-upload"></i> Upload Profile</button>').appendTo(container);
+
+                                    // Position the upload button at the bottom
+                                    uploadButton.css({
+                                        'position': 'absolute',
+                                        'left': '50%',
+                                        'transform': 'translateX(-50%)',
+                                    });
+
+                                    // Event listener for upload button click
+                                    uploadButton.on("click", function () {
+                                        fileInput.click(); // Trigger the file input
+                                    });
+
+                                    // Event listener for file selection (same as before)
+                                    fileInput.on("change", function () {
+                                        var file = this.files[0];
+
+                                        if (file) {
+                                            var reader = new FileReader();
+
+                                            reader.onload = function (e) {
+                                                $("#profileImagePreview-editflow").attr("src", e.target.result).show();
+                                            };
+
+                                            reader.readAsDataURL(file);
+                                        } else {
+                                            $("#profileImagePreview-editflow").attr("src", "#").hide(); // Clear preview if no file
+                                        }
+                                    });
+
+                                    // Hidden input to hold the base64 string
+                                    $('<input type="hidden" id="ProfileImageBase64" name="ProfileImageBase64" />').appendTo(container);
+                                },
+                                validation: {
+                                    required: { message: "Profile Image is required" }
+                                }
+                            }
+                        ]
+                    },
                     {
                         field: "UserId",
                         label: "",
@@ -310,9 +403,282 @@
                             $('<input type="hidden" id="' + options.field + '" name="' + options.field + '" data-bind="value:' + options.field + '"/>').appendTo(container);
                         }
                     },
-                    { field: "UserName", label: "User Name", validation: { required: { message: "User Name is required" } } },
-                    { field: "MobileNumber", label: "MobileNumber", validation: { required: { message: "User MobileNumber is required" } } },
-                    { field: "Email", label: "Email", validation: { required: { message: "User Email is required" } } },
+                    {
+                        type: "group",
+                        label: "",
+                        layout: "grid",
+                        grid: { cols: 2, gutter: 10 },
+                        items: [
+                            {
+                                field: "UserName",
+                                label: "User Name :",
+                                validation: { required: { message: "User Name is required" } }
+                            },
+                            {
+                                field: "Email",
+                                label: "Email :",
+                                validation: {
+                                    required: { message: "Email is required" },
+                                    email: { message: "Invalid email format" }
+                                }
+                            },
+                        ]
+                    },
+                    {
+                        type: "group",
+                        label: "",
+                        layout: "grid",
+                        grid: { cols: 3, gutter: 10 },
+                        items: [
+                            {
+                                field: "AadhaarNumber",
+                                label: "Aadhaar Number :",
+                                validation: {
+                                    required: true,
+                                    pattern: "^[2-9][0-9]{11}$", // Aadhaar regex
+                                    validationMessage: "Invalid Aadhaar number format (12 digits, cannot start with 0 or 1)."
+                                },
+                            },
+                            {
+                                field: "PanNumber",
+                                label: "PAN Number :",
+                                validation: {
+                                    required: true,
+                                    pattern: "^[A-Z]{5}[0-9]{4}[A-Z]{1}$", // PAN regex
+                                    validationMessage: "Invalid PAN number format (e.g., ABCDE1234F)."
+                                },
+                            },
+                            {
+                                field: "BankAccountNumber",
+                                label: "Bank Account Number :",
+                                validation: {
+                                    required: true,
+                                    pattern: "^[0-9]{9,18}$",
+                                    validationMessage: "Account number must be between 9 and 18 digits."
+                                },
+                            }
+                        ]
+                    },
+                    {
+                        type: "group",
+                        label: "",
+                        layout: "grid",
+                        grid: { cols: 3, gutter: 10 },
+                        items: [
+                            {
+                                field: "MobileNumber",
+                                label: "Mobile Number :",
+                                validation: {
+                                    required: { message: "Mobile Number is required" },
+                                    number: { message: "Mobile Number must be a number" },
+                                    min: { value: 1000000000, message: "Mobile Number must be 10 digits" },
+                                    max: { value: 9999999999, message: "Mobile Number must be 10 digits" }
+                                }
+                            },
+                            {
+                                field: "Pincode",
+                                label: "Pincode",
+                                validation: {
+                                    required: { message: "Pincode is required" },
+                                    number: { message: "Pincode must be a number" },
+                                    min: { value: 100000, message: "Pincode must be 6 digits" },
+                                    max: { value: 999999, message: "Pincode must be 6 digits" }
+                                }
+                            },
+                            {
+                                field: "Password",
+                                label: "Password :",
+                                // hint: "Hint: enter alphanumeric characters only.",
+                                editor: function (container, options) {
+                                    $('<input type="password" id="Password" name="' + options.field + '" title="Password" required="required" autocomplete="off" aria-labelledby="Password-form-label" data-bind="value: Password" aria-describedby="Password-form-hint" style="height: 40px;"/>')
+                                        .appendTo(container)
+                                        .kendoTextBox();
+                                }
+                            },
+                        ]
+                    },
+                    {
+                        type: "group",
+                        label: "Address :",
+                        layout: "grid",
+                        grid: { cols: 3, gutter: 10 },
+                        items: [
+                            {
+                                field: "CountryId",
+                                validation: { required: { message: "Country is required" } },
+                                label: "Country :",
+                                colSpan: 1,
+                                validation: { required: { message: "Country is required" } },
+                                editor: function (container, options) {
+                                    var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                        .appendTo(container)
+                                        .kendoDropDownList({
+                                            dataTextField: "text",
+                                            dataValueField: "value",
+                                            dataSource: {
+                                                transport: {
+                                                    read: {
+                                                        url: '@Url.Action("GetCountries", "User")',
+                                                        dataType: "json"
+                                                    }
+                                                }
+                                            },
+                                            optionLabel: "Select Country",
+                                            change: function (e) {
+                                                var countryId = this.value();
+                                                var stateDropDownList = $("#StateId").data("kendoDropDownList");
+
+                                                if (countryId) {
+                                                    stateDropDownList.enable(true);
+                                                    stateDropDownList.dataSource.read({ countryId: countryId });
+                                                } else {
+                                                    stateDropDownList.value(null);
+                                                    stateDropDownList.enable(false);
+                                                }
+
+                                                stateDropDownList.value(null);
+                                                var cityDropDownList = $("#CityId").data("kendoDropDownList");
+                                                cityDropDownList.value(null);
+                                                cityDropDownList.enable(false);
+                                            }
+                                        });
+                                    var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                    dropdownWrapper.css({
+                                        "height": "40px"
+                                    });
+                                    dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                    $('<span id="CountryError"></span>').appendTo(container);
+                                }
+                            },
+                            {
+                                field: "StateId",
+                                label: "State :",
+                                colSpan: 1,
+                                validation: { required: { message: "State is required" } },
+                                editor: function (container, options) {
+                                    var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                        .appendTo(container)
+                                        .kendoDropDownList({
+                                            autoBind: false,
+                                            dataTextField: "text",
+                                            dataValueField: "value",
+                                            dataSource: {
+                                                transport: {
+                                                    read: {
+                                                        url: '@Url.Action("GetStates", "User")',
+                                                        dataType: "json",
+                                                        data: function () {
+                                                            var countryId = $("#CountryId").data("kendoDropDownList").value();
+                                                            return { countryId: countryId ? countryId : null };
+                                                        }
+                                                    }
+                                                },
+                                                schema: {
+                                                    data: function (response) {
+                                                        return response;
+                                                    }
+                                                }
+                                            },
+                                            enable: false,
+                                            optionLabel: "Select State",
+                                            change: function (e) {
+                                                var stateId = this.value();
+                                                var cityDropDownList = $("#CityId").data("kendoDropDownList");
+                                                if (stateId) {
+                                                    cityDropDownList.enable(true);
+                                                    cityDropDownList.dataSource.read({ stateId: stateId });
+                                                } else {
+                                                    cityDropDownList.value(null);
+                                                    cityDropDownList.enable(false);
+                                                }
+                                                cityDropDownList.value(null);
+                                            }
+                                        });
+                                    var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                    dropdownWrapper.css({
+                                        "height": "40px"
+                                    });
+                                    dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                    $('<span id="StateError"></span>').appendTo(container);
+                                }
+                            },
+                            {
+                                field: "CityId",
+                                label: "City :",
+                                colSpan: 1,
+                                validation: { required: { message: "City is required" } },
+                                editor: function (container, options) {
+                                    var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                        .appendTo(container)
+                                        .kendoDropDownList({
+                                            autoBind: false,
+                                            dataTextField: "text",
+                                            dataValueField: "value",
+                                            dataSource: {
+                                                transport: {
+                                                    read: {
+                                                        url: '@Url.Action("GetCities", "User")',
+                                                        dataType: "json",
+                                                        data: function () {
+                                                            var stateId = $("#StateId").data("kendoDropDownList").value();
+                                                            return { stateId: stateId ? stateId : null };
+                                                        }
+                                                    }
+                                                },
+                                                schema: {
+                                                    data: function (response) {
+                                                        return response;
+                                                    }
+                                                }
+                                            },
+                                            enable: false,
+                                            optionLabel: "Select City"
+                                        });
+                                    var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                    dropdownWrapper.css({
+                                        "height": "40px"
+                                    });
+                                    dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                    $('<span id="CityError"></span>').appendTo(container);
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        type: "group",
+                        label: "",
+                        layout: "grid",
+                        grid: { cols: 3, gutter: 10 },
+                        items: [
+                            {
+                                field: "AddressContent",
+                                label: "Address",
+                                colSpan: 2,
+                                validation: { required: { message: "Address is required" } }
+                            },
+                            {
+                                field: "UserTypeId",
+                                label: "User Type :",
+                                colSpan: 1,
+                                editor: function (container, options) {
+                                    var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                        .appendTo(container)
+                                        .kendoDropDownList({
+                                            dataTextField: "text",
+                                            dataValueField: "value",
+                                            dataSource: [
+                                                { text: "Admin", value: 1 }
+                                            ],
+                                        });
+                                    var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                    dropdownWrapper.css({
+                                        "height": "40px"
+                                    });
+                                    dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                }
+                            },
+                        ]
+                    },
                     {
                         field: "Roles",
                         label: "Roles",
@@ -340,65 +706,99 @@
                                     value: dataItem.Roles ? dataItem.Roles.split(',') : [] // Set initially selected values
                                 });
                         }
+                    },
+                    {
+                        field: "EditFlowRoleUserMappingRoleGridField",
+                        label: "Assign User Roles :",
+                        editor: function (container, options) {
+                            var claimGridDiv = $('<div id="EditFlowRoleUserMappingRoleGrid" class="RoleUserMappingGrid"></div>')
+                                .appendTo(container);
+                        }
                     }
                 ],
                 submit: function (e) {
                     e.preventDefault();
-                    Swal.fire({
-                        title: 'Are you sure?',
-                        text: "Do you want to update this user?",
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, update it!'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            var selectedRoles = $("#EditRoles").data("kendoMultiSelect").value().join(",");
 
-                            utility().makeAjaxRequest(
-                                '@Url.Action("EditUser", "User")',
-                                'POST',
-                                {
-                                    id: e.model.UserId,
-                                    name: e.model.UserName,
-                                    mobileNumber: e.model.MobileNumber,
-                                    email: e.model.Email,
-                                    RoleIds: selectedRoles, // Corrected parameter name to match controller
-                                    user: {
-                                        Id: e.model.UserId,
-                                        Name: e.model.UserName,
-                                        MobileNumber: e.model.MobileNumber,
-                                        Email: e.model.Email,
-                                        IsActive: e.model.IsActive
-                                    }
-                                },
-                                function (response) {
-                                    if (response && response.isUpdated) {
-                                        userList.dataSource.read(); //Refresh Grid
-                                        window.location.href = '@Url.Action("Admin", "User")'; // Select User List Tab
-                                        $("#editUserTab").hide();//Hide edit Menu item
+                    if (!validateFormFields(e.model)) {
+                        return;
+                    }
+                    
+                var selectedRoles = [];
+                    $("#EditFlowRoleUserMappingRoleGrid").find("input.role-checkbox-editflow:checked").each(function () {
+                    selectedRoles.push($(this).data("role-id"));
+                });
+                var selectedRolesString = selectedRoles.join(",");
 
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'User Updated Successfully!',
-                                            showConfirmButton: false,
-                                            timer: 1500
-                                        });
-                                    }
-                                },
-                                function (xhr, status, error) {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Error!',
-                                        text: 'Error updating User: ' + xhr.responseText,
-                                    });
+                var fileInput = document.getElementById("profileImageUpload-editflow");
+                var file = fileInput.files[0];
+
+                    var formData = new FormData();
+                    formData.append("Name", e.model?.UserName);
+                    formData.append("MobileNumber", e.model?.MobileNumber);
+                    formData.append("Email", e.model?.Email);
+                    formData.append("UserTypeId", e.model?.UserTypeId);
+                    formData.append("CountryId", e.model?.CountryId?.value);
+                    formData.append("StateId", e.model?.StateId?.value);
+                    formData.append("CityId", e.model?.CityId?.value);
+                    formData.append("AddressContent", e.model?.AddressContent);
+                    formData.append("Pincode", e.model?.Pincode);
+                    formData.append("RoleIds", selectedRolesString);
+                    formData.append("AadhaarNumber", e.model?.AadhaarNumber);
+                    formData.append("PanNumber", e.model?.PanNumber);
+                    formData.append("BankAccountNumber", e.model?.BankAccountNumber);
+                    formData.append("Password", e.model?.Password);
+
+                    if (file) {
+                        formData.append("ProfileImage", file);
+                    }
+
+                 utility().makeAjaxRequest(
+                        '@Url.Action("EditUser", "User")',
+                        'POST',
+                        formData,
+                        function (response) {
+                            if (response && response.isUpdated) {
+                                $("#editUserTab").hide();
+                                $("#addUserTab").show();
+
+                                var grid = $("#userListContainer").data("kendoGrid");
+                                grid.dataSource.read();
+                                grid.refresh();
+
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: response.message,
+                                    showConfirmButton: true,
+                                    timer: 3000
+                                }).then(function () {
+                                    window.location.href = '@Url.Action("Admin", "User")';
+                                });
+                            }
+                        },
+                        function (xhr, status, error) {
+                            var userFailedAlertMsg;
+                            if (xhr.responseJSON.result == -1 || xhr.responseJSON.result == -2) {
+                                userFailedAlertMsg = xhr.responseJSON.message;
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Information!',
+                                    text: userFailedAlertMsg,
+                                });
+                            }
+                            else {
+                                userFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: userFailedAlertMsg,
+                                }).then(function () {
+                                    window.location.href = '@Url.Action("Admin", "User")';
                                     $("#editUserTab").hide();
-                                }
-                            );
+                                });
+                            }
+                            console.error("Error updating user:", xhr, status, error);
                         }
-                    });
-
+                    );
                 }
             }).data("kendoForm");
 
@@ -511,7 +911,7 @@
         });
 
         function initializeRoleGrid() {
-            $("#RoleUserMappingClaimGrid").kendoGrid({
+            $("#RoleUserMappingRoleGrid").kendoGrid({
                 dataSource: {
                     transport: {
                         read: {
@@ -752,9 +1152,9 @@
                         {
                             field: "Password",
                             label: "Password :",
-                            hint: "Hint: enter alphanumeric characters only.",
+                            // hint: "Hint: enter alphanumeric characters only.",
                             editor: function (container, options) {
-                                $('<input type="password" id="Password" name="' + options.field + '" title="Password" required="required" autocomplete="off" aria-labelledby="Password-form-label" data-bind="value: Password" aria-describedby="Password-form-hint"/>')
+                                $('<input type="password" id="Password" name="' + options.field + '" title="Password" required="required" autocomplete="off" aria-labelledby="Password-form-label" data-bind="value: Password" aria-describedby="Password-form-hint" style="height: 40px;"/>')
                                     .appendTo(container)
                                     .kendoTextBox();
                             }
@@ -944,10 +1344,10 @@
                     ]
                 },
                 {
-                    field: "RoleUserMappingClaimGridField",
-                    label: "Assign Roles to User :",
+                    field: "RoleUserMappingRoleGridField",
+                    label: "Assign User Roles :",
                     editor: function (container, options) {
-                        var claimGridDiv = $('<div id="RoleUserMappingClaimGrid" class="RoleUserMappingGrid"></div>')
+                        var claimGridDiv = $('<div id="RoleUserMappingRoleGrid" class="RoleUserMappingGrid"></div>')
                             .appendTo(container);
                     }
                 }
@@ -960,7 +1360,7 @@
                  }
 
                 var selectedRoles = [];
-                $("#RoleUserMappingClaimGrid").find("input.role-checkbox:checked").each(function () {
+                $("#RoleUserMappingRoleGrid").find("input.role-checkbox:checked").each(function () {
                     selectedRoles.push($(this).data("role-id"));
                 });
                 var selectedRolesString = selectedRoles.join(",");
@@ -993,31 +1393,50 @@
                     formData,
                     function (response) {
                         if (response && response.isAdded) {
-                            userList.dataSource.read();
-                            window.location.href = '@Url.Action("Admin", "User")'; 
+                            $("#addUserForm").data("kendoForm").clear();
+
+                            var grid = $("#userListContainer").data("kendoGrid");
+                            grid.dataSource.read();
+                            grid.refresh();
+
                             Swal.fire({
                                 icon: 'success',
-                                title: 'User Added Successfully!',
-                                showConfirmButton: false,
-                                timer: 1500
+                                title: response.message,
+                                showConfirmButton: true,
+                                timer: 3000
+                            }).then(function () {
+                                window.location.href = '@Url.Action("Admin", "User")';
                             });
-
                         }
                     },
                     function (xhr, status, error) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: 'Error adding User: ' + xhr.responseText,
-                        });
+                        var userFailedAlertMsg;
+                        if (xhr.responseJSON.isExists) {
+                            userFailedAlertMsg = xhr.responseJSON.message;
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Information!',
+                                text: userFailedAlertMsg,
+                            });
+                        }
+                        else {
+                            userFailedAlertMsg = xhr.responseJSON.message + 'Please contact the Administrator.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: userFailedAlertMsg,
+                            }).then(function () {
+                                tabStrip.select(0);
+                            });
+                        }
+                        console.error("Error in Adding user:", xhr, status, error);
                     }
                 );
-
             }
         }).data("kendoForm");
 
         setTimeout(function () {
-            if ($("#RoleUserMappingClaimGrid").length) {
+            if ($("#RoleUserMappingRoleGrid").length) {
                 initializeRoleGrid();
             }
         }, 1000);
@@ -1034,7 +1453,7 @@
                         icon: 'success',
                         title: 'User status updated successfully!',
                         showConfirmButton: false,
-                        timer: 1500
+                        timer: 3000
                     });
                 },
                 function (xhr, status, error) {

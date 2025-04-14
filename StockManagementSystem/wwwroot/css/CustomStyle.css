@@ -395,10 +395,10 @@ body {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-    .k-window .k-window-titlebar-action:hover .k-svg-icon {
-        color: #e0e0e0;
-        fill: #e0e0e0;
-    }
+.k-window .k-window-titlebar-action:hover .k-svg-icon {
+    color: #e0e0e0;
+    fill: #e0e0e0;
+}
 
 .k-window .k-window-titlebar-action:hover .k-icon {
     color: #e0e0e0;
@@ -407,16 +407,20 @@ body {
 
 
 .RoleClaimMappingGrid th,
-.RoleUserMappingGrid th{
+.RoleClaimMappingGrid th.k-sorted,
+.RoleUserMappingGrid th,
+.RoleUserMappingGrid th.k-sorted {
     background-color: #18187f;
     color: white;
 }
+
 .RoleClaimMappingGrid .k-grid-filter-menu,
 .RoleUserMappingGrid .k-grid-filter-menu {
     color: white;
 }
+
 .RoleClaimMappingGrid .k-grid-filter-menu:hover,
-.RoleUserMappingGrid .k-grid-filter-menu:hover{
+.RoleUserMappingGrid .k-grid-filter-menu:hover {
     color: black;
 }
 

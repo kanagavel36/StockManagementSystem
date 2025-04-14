@@ -1,48 +1,52 @@
-﻿CREATE PROCEDURE EditUser
-@UserId INT,
-@Name VARCHAR(255),
-@MobileNumber VARCHAR(20),
-@Email VARCHAR(255),
-@UserTypeId INT,
-@CountryId INT = NULL,
-@StateId INT = NULL,
-@CityId INT = NULL,
-@AddressContent VARCHAR(255) = NULL,
-@Pincode VARCHAR(20) = NULL,
-@RoleIds VARCHAR(MAX) = NULL,
-@UpdatedBy VARCHAR(255) = NULL -- Add this to track who updated the user.
+﻿CREATE OR ALTER PROCEDURE EditUser
+    @UserId INT,
+    @Name VARCHAR(255),
+    @MobileNumber VARCHAR(20),
+    @Email VARCHAR(255),
+    @UserTypeId INT,
+    @CountryId INT = NULL,
+    @StateId INT = NULL,
+    @CityId INT = NULL,
+    @AddressContent VARCHAR(255) = NULL,
+    @Pincode VARCHAR(20) = NULL,
+    @RoleIds VARCHAR(MAX) = NULL,
+    @ProfileImageUrl VARCHAR(MAX) = NULL,
+    @LastUpdatedBy VARCHAR(255) = NULL,
+    @AadhaarNumber VARCHAR(12) = NULL,
+    @PanNumber VARCHAR(10) = NULL,
+    @BankAccountNumber VARCHAR(20) = NULL,
+    @Password VARCHAR(300) = NULL,
+    @IsActive BIT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Check if the User exists
+    -- Check if the user exists
     IF NOT EXISTS (SELECT 1 FROM [User] WHERE Id = @UserId)
     BEGIN
-        RAISERROR('User not found.', 16, 1);
+        SELECT -1 AS Result; -- User not found
         RETURN;
     END
 
-    -- Check if the email is already used by another user (excluding the current user)
+    -- Check for email conflict
     IF EXISTS (SELECT 1 FROM [User] WHERE Email = @Email AND Id <> @UserId)
     BEGIN
-        RAISERROR('Email already exists for another user.', 16, 1);
+        SELECT -2 AS Result; -- Email conflict
         RETURN;
     END
 
     BEGIN TRANSACTION;
-
     BEGIN TRY
         DECLARE @AddressId INT;
 
-        -- Address Handling Logic
+        -- Address logic
         IF @AddressContent IS NOT NULL AND @CityId IS NOT NULL AND @StateId IS NOT NULL AND @CountryId IS NOT NULL AND @Pincode IS NOT NULL
         BEGIN
-            -- Check if an address already exists
             SELECT @AddressId = AddressId FROM [User] WHERE Id = @UserId;
 
             IF @AddressId IS NOT NULL
             BEGIN
-                --Update the existing Address record
+                -- Update existing address
                 UPDATE Address
                 SET Content = @AddressContent,
                     CityId = @CityId,
@@ -53,33 +57,29 @@ BEGIN
             END
             ELSE
             BEGIN
-                --Insert a new address record
+                -- Insert new address
                 INSERT INTO Address (Content, CityId, StateId, CountryId, Pincode)
                 VALUES (@AddressContent, @CityId, @StateId, @CountryId, @Pincode);
-
                 SET @AddressId = SCOPE_IDENTITY();
             END
         END
         ELSE IF @AddressContent IS NULL AND @CityId IS NULL AND @StateId IS NULL AND @CountryId IS NULL AND @Pincode IS NULL
         BEGIN
-            -- Set AddressId to NULL if all address parameters are null
-             SELECT @AddressId = AddressId FROM [User] WHERE Id = @UserId;
-
-             IF @AddressId IS NOT NULL
-             BEGIN
-                -- Address exists, need to remove it
-                 DELETE FROM Address WHERE Id = @AddressId;
-             END
-
+            -- Remove address if it exists
+            SELECT @AddressId = AddressId FROM [User] WHERE Id = @UserId;
+            IF @AddressId IS NOT NULL
+            BEGIN
+                DELETE FROM Address WHERE Id = @AddressId;
+            END
             SET @AddressId = NULL;
         END
         ELSE
         BEGIN
-            RAISERROR('If providing address information, all fields (AddressContent, CityId, StateId, CountryId, Pincode) are required.', 16, 1);
+            SELECT 0 AS Result; -- Address validation error
             RETURN;
         END
 
-        -- Update the User Table
+        -- Update User record
         UPDATE [User]
         SET Name = @Name,
             MobileNumber = @MobileNumber,
@@ -87,39 +87,33 @@ BEGIN
             UserTypeId = @UserTypeId,
             AddressId = @AddressId,
             UpdatedDate = GETUTCDATE(),
-            UpdatedBy = @UpdatedBy  --Record who made the update
+            UpdatedBy = @LastUpdatedBy,
+            ProfileImageUrl = @ProfileImageUrl,
+            AadharNumber = @AadhaarNumber,
+            PanNumber = @PanNumber,
+            BankAccountNumber = @BankAccountNumber,
+            Password = @Password,
+            IsActive = @IsActive
         WHERE Id = @UserId;
 
-        -- Update User_Role Table (Clear existing and add new)
+        -- Update roles
         DELETE FROM User_Role WHERE UserId = @UserId;
 
         IF @RoleIds IS NOT NULL AND @RoleIds <> ''
         BEGIN
             INSERT INTO User_Role (UserId, RoleId, IsActive)
-            SELECT @UserId, value, 1
-            FROM STRING_SPLIT(@RoleIds, ',');
+            SELECT @UserId, value, 1 FROM STRING_SPLIT(@RoleIds, ',');
         END
 
         COMMIT TRANSACTION;
-        SELECT @UserId AS UserId;  -- Return the UserId upon successful update.
-
+        SELECT @UserId AS Result; -- Success
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
 
-        -- Log the error
-        DECLARE @ErrorMessage NVARCHAR(4000);
-        DECLARE @ErrorSeverity INT;
-        DECLARE @ErrorState INT;
-
-        SELECT
-            @ErrorMessage = ERROR_MESSAGE(),
-            @ErrorSeverity = ERROR_SEVERITY(),
-            @ErrorState = ERROR_STATE();
-
-        RAISERROR (@ErrorMessage, @ErrorSeverity, @ErrorState);
-
+        -- Just return 0 on error (no RAISERROR)
+        SELECT 0 AS Result;
         RETURN;
     END CATCH
 END

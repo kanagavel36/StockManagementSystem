@@ -11,17 +11,19 @@ BEGIN
         u.IsActive AS IsActive,
         u.UpdatedDate,
         u.UpdatedBy,
+		ut.Id AS TypeId,
         ut.UserType AS Type,
         up.DateDisplayFormat AS DateFormat,
         up.TimeZone AS TimeZone,
         dbo.GetFormattedAddress(u.id) AS UserAddress,
-		     a.Content AS AddressContent,  -- Added
-			 cty.Id AS CityId,          -- Added
+		a.Content AS AddressContent,  -- Added
+		cty.Id AS CityId,          -- Added
         ste.Id AS StateId,        -- Added
         cy.Id AS CountryId,
         cty.city AS City,          -- Added
         ste.State AS State,        -- Added
         cy.country AS Country,      -- Added
+		a.Pincode,
         (
             SELECT STRING_AGG(CAST(RoleId AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY RoleId)
             FROM (SELECT DISTINCT RoleId FROM User_Role WHERE UserId = u.id) AS DistinctRoleIds
@@ -99,7 +101,11 @@ BEGIN
                     ),
                     ''
                 ) + ']'
-        ) AS SelectedClaims
+        ) AS SelectedClaims,
+		U.profileImageUrl,
+		U.AadharNumber,
+		U.PanNumber,
+		U.BankAccountNumber
 		FROM 
         [User] u 
         INNER JOIN Master_UserType ut ON ut.id = u.UserTypeId 

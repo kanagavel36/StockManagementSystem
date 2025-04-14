@@ -73,6 +73,7 @@ public class UserDetails
     public string? MobileNumber { get; set; } // Mobile
     public string? Password { get; set; } // Password - Consider security implications
     public string? Type { get; set; } // UserType (from Master_UserType)
+    public int? TypeId { get; set; } // UserType (from Master_UserType)
     public string? DateFormat { get; set; } // DateDisplayFormat (from UserPreference)
     public string? TimeZone { get; set; } // TimeZone (from UserPreference)
     public string? UserAddress { get; set; } // dbo.GetFormattedAddress(u.id)
@@ -82,9 +83,13 @@ public class UserDetails
     public string? ClaimNames { get; set; } // STRING_AGG(c.name, ',')
     public string? UpdatedBy { get; set; }
     public bool? Status { get; set; }
+    public string? Pincode { get; set; }
+    public string? ProfileImageUrl { get; set; }
+    public string? AadharNumber { get; set; }
+    public string? PanNumber { get; set; }
+    public string? BankAccountNumber { get; set; }
 
     public DateTime UpdatedDate { get; set; }
-    public string? ProfileImageUrl { get; set; }
 
     // Removed properties that weren't present in the SQL query's SELECT statement
 }
