@@ -10,6 +10,7 @@ using StockManagementSystem.Repository; // Add this using statement
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 
 namespace StockManagementSystem.Controllers
@@ -246,28 +247,53 @@ namespace StockManagementSystem.Controllers
             }
         }
         [HttpPost]
-        public IActionResult AddUser(User user, string RoleIds)
+        public IActionResult AddUser(User user)
         {
-            if (string.IsNullOrEmpty(user.Name) || string.IsNullOrEmpty(user.MobileNumber) || string.IsNullOrEmpty(user.Email))
+            if (user == null)
             {
-                return BadRequest(new { IsAdded = false, Message = "Name, MobileNumber, and Email are required." });
+                return BadRequest(new { isAdded = false, message = "Request payload is empty." });
             }
 
             try
             {
+
+                // Handle Profile Image Upload
+                if (user.ProfileImage != null && user.ProfileImage.Length > 0)
+                {
+                    string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads");
+
+                    // Create folder if not exists
+                    if (!Directory.Exists(uploadsFolder))
+                        Directory.CreateDirectory(uploadsFolder);
+
+                    // Unique file name using GUID
+                    string uniqueFileName = $"{Guid.NewGuid()}_{user.ProfileImage.FileName}";
+                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    // Save the file
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        user.ProfileImage.CopyTo(fileStream);
+                    }
+
+                    // Save the relative URL to database
+                    user.ProfileImageUrl = $"~/uploads/{uniqueFileName}";
+                }
+
                 user.UpdatedBy = CurrentUserDetails?.Email;
-                int userId = _userRepository.AddUser(user, RoleIds);
+                int userId = _userRepository.AddUser(user);
 
                 return userId switch
                 {
                     -1 => Ok(new { IsAdded = false, Message = "User already exists" }),
-                    <= 0 => Ok(new { IsAdded = false, Message = "User addition failed" }),
+                    <= 0 => Ok(new { IsAdded = false, Message = "Failed to add user." }),
                     _ => Ok(new { IsAdded = true, Message = "User added successfully" })
                 };
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { IsAdded = false, Message = ex.Message });
+                Log.Error(ex, "Error occured in AddUser");
+                return StatusCode(500, new { isAdded = false, message = "Failed to add user." });
             }
         }
 

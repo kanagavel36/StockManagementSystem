@@ -1,5 +1,6 @@
 ﻿@model List<UserRole>
 @using Newtonsoft.Json
+@inject StockManagementSystem.Helper.IUserContextHelper userContextHelper
 
 <div class="container-fluid">
     <div class="row mt-3">
@@ -22,27 +23,36 @@
                     <div id="listRole">
                         <div id="RoleListContainer" class="AllGridListContainer"></div>
                         <ul id="RoleListContextMenu">
-                            <li data-action="view">View</li>
-                            <li data-action="edit">Edit</li>
-                            <li data-action="active">Activate</li>
-                            <li data-action="inactive">Deactivate</li>
+                            @if (userContextHelper.HasClaim("VIEW_ROLECLAIM") || userContextHelper.HasClaim("MANAGE_ROLECLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                            {
+                                <li data-action="view">View</li>
+                            }
+                            @if (userContextHelper.HasClaim("MANAGE_ROLECLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                            {
+                                <li data-action="edit">Edit</li>
+                                <li data-action="active">Activate</li>
+                                <li data-action="inactive">Deactivate</li>
+                            }
                         </ul>
                     </div>
                 </div>
-                <div>
-                    <!-- Tab 2: Add Role -->
-                    <div id="addRole">
-                        <!-- Add Role form -->
-                        <form id="addRoleForm" class="AllKendoForm"></form>
+                @if (userContextHelper.HasClaim("MANAGE_ROLECLAIM") || userContextHelper.HasClaim("SUPER_USER"))
+                {
+                    <div>
+                        <!-- Tab 2: Add Role -->
+                        <div id="addRole">
+                            <!-- Add Role form -->
+                            <form id="addRoleForm" class="AllKendoForm"></form>
+                        </div>
                     </div>
-                </div>
-                <div>
-                    <!-- Tab 4: Edit Role -->
-                    <div id="editRole">
-                        <form id="editRoleForm" class="AllKendoForm"></form>
-                        <!-- Edit Role form will be loaded here by jQuery -->
+                    <div>
+                        <!-- Tab 4: Edit Role -->
+                        <div id="editRole">
+                            <form id="editRoleForm" class="AllKendoForm"></form>
+                            <!-- Edit Role form will be loaded here by jQuery -->
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </div>
     </div>
@@ -122,12 +132,12 @@
                 { name: "pdf", text: "Export to PDF" }
             ],
             excel: {
-                fileName: "All Role Details.xlsx",
+                fileName: "Role Details.xlsx",
                 filterable: true,
                 allPages: true
             },
             pdf: {
-                fileName: "All Role Details.pdf",
+                fileName: "Role Details.pdf",
                 allPages: true,
                 paperSize: "A4",
                 margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" },
@@ -197,7 +207,7 @@
                     attributes: {
                         style: "text-align: center;"
                     },
-                    width: "80px"
+                    width: "70px"
                 },
                 { field: "RoleId", hidden: true },
                 { field: "RoleName", title: "Role Name" },
@@ -343,7 +353,7 @@
                 columns: [
                     {
                         title: "Select",
-                        width: 80,
+                        width: 40,
                         headerTemplate: function () {
                             return `<input type="checkbox" class="select-all-checkbox" />`; // Add checkbox in header for "Select All"
                         },
@@ -490,80 +500,65 @@
                     title: "Role Details"
                 });
             }
-            
+
             // Load claims for the role
-            $.ajax({
-                url: "/RoleClaim/GetClaimsForRole?roleId=" + dataItem.RoleId,
-                type: "GET",
-                dataType: "json",
-                success: function (roleClaims) {
-                    $.ajax({
-                        url: "/Claim/GetAllClaims",
-                        type: "GET",
-                        dataType: "json",
-                        success: function (allClaims) {
-                            var viewContent = '<div class="container-fluid">';
-                            viewContent += '<dl class="row">';
-                            viewContent += '<dt class="col-sm-3">Role Name :</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Description :</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Status :</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Last Updated :</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Last Updated By :</dt><dd class="col-sm-9">' +dataItem.LastUpdatedBy + '</dd>';
-                            viewContent += '<dt class="col-sm-3">Claims :</dt><dd class="col-sm-9">';
-                            viewContent += '<ul style="list-style-type: square; padding-left: 0px;">';
-                            var assignedClaims = allClaims.filter(function (claim) {
-                                return roleClaims.some(rc => rc.claimId === claim.id);
-                            });
+            utility().makeAjaxRequest(
+                '@Url.Action("GetClaimsForRole", "RoleClaim")',
+                'GET',
+                { RoleId: dataItem.RoleId },
+                function (response) {
+                    if (response) {
+                        var viewContent = '<div class="container-fluid">';
+                        viewContent += '<dl class="row">';
+                        viewContent += '<dt class="col-sm-3">Role Name :</dt><dd class="col-sm-9">' + dataItem.RoleName + '</dd>';
+                        viewContent += '<dt class="col-sm-3">Description :</dt><dd class="col-sm-9">' + dataItem.RoleDescription + '</dd>';
+                        viewContent += '<dt class="col-sm-3">Status :</dt><dd class="col-sm-9">' + (dataItem.IsActive ? "Active" : "Inactive") + '</dd>';
+                        viewContent += '<dt class="col-sm-3">Last Updated :</dt><dd class="col-sm-9">' + kendo.toString(kendo.parseDate(dataItem.LastUpdated), "MM/dd/yyyy hh:mm:ss tt") + '</dd>';
+                        viewContent += '<dt class="col-sm-3">Last Updated By :</dt><dd class="col-sm-9">' + dataItem.LastUpdatedBy + '</dd>';
+                        viewContent += '<dt class="col-sm-3">Claims :</dt><dd class="col-sm-9">';
+                        viewContent += '<ul style="list-style-type: square; padding-left: 0px;">';
 
+                        $.each(response, function (i, claim) {
+                            viewContent += '<li style="list-style: none;">'
+                                + '<i class="fa-sharp-duotone fa-solid fa-caret-right me-1"></i>'
+                                + claim.name
+                                + '</li>';
+                        });
 
-                            $.each(assignedClaims, function (i, claim) {
-                                viewContent += '<li style="list-style: none;">'
-                                    + '<i class="fa-sharp-duotone fa-solid fa-caret-right me-1"></i>'
-                                    + claim.name 
-                                    + '</li>';
-                            });
+                        viewContent += '</ul>';
+                        viewContent += '</dd>';
+                        viewContent += '</dl>';
+                        viewContent += '</div>';
 
-                            viewContent += '</ul>';
-                            viewContent += '</dd>';
-                            viewContent += '</dl>';
-                            viewContent += '</div>';
-
-                            viewRoleWindow.content(viewContent);
-                            viewRoleWindow.center().open(); 
-                        },
-                        error: function (xhr, status, error) {
-                            console.error("Error fetching all claims:", error);
-                            viewRoleWindow.content("<p>Something went wrong, please contact the administrator.</p>");
-                            viewRoleWindow.center().open();
-                        }
-                    });
+                        viewRoleWindow.content(viewContent);
+                        viewRoleWindow.center().open();
+                    }
                 },
-                error: function (xhr, status, error) {
+                function (xhr, status, error) {
                     console.error("Error fetching claims for role details:", error);
-                    viewRoleWindow.content("<p>Something went wrong, please contact the administrator.</p>");
+                    viewRoleWindow.content("<p>" + xhr.responseJSON.message + ", please contact the administrator.< /p>");
                     viewRoleWindow.center().open();
                 }
-            });
+            );
         }
 
         function loadAssignedClaimsAndInitializeGrid(roleId) {
             if ($("#EditFlowRoleClaimMappingClaimGrid").length) {
-                $.ajax({
-                    url: "/RoleClaim/GetClaimsForRole?roleId=" + roleId,
-                    type: "GET",
-                    dataType: "json",
-                    success: function (roleClaims) {
-                        var assignedClaimIds = roleClaims.map(function (rc) {
-                            return rc.claimId;
-                        });
 
-                        initializeClaimGridEditFlow(assignedClaimIds);
+                utility().makeAjaxRequest(
+                    '@Url.Action("GetClaimsForRole", "RoleClaim")',
+                    'GET',
+                    { roleId: roleId },
+                    function (response) {
+                        if (response) {
+                            initializeClaimGridEditFlow(response.map(function (rc) { return rc.id; }));
+                        }
                     },
-                    error: function () {
-                        console.error("Failed to load assigned claims.");
-                        initializeClaimGridEditFlow([]); // fallback to empty
+                    function (xhr, status, error) {
+                     console.error("Failed to load assigned claims.");
+                     initializeClaimGridEditFlow([]);
                     }
-                });
+                );
             }
         }
 
@@ -608,7 +603,7 @@
                 columns: [
                     {
                         title: "Select",
-                        width: 80,
+                        width: "40",
                         headerTemplate: function () {
                             return `<input type="checkbox" class="select-all-checkbox-editflow" />`; // Add checkbox in header for "Select All"
                         },

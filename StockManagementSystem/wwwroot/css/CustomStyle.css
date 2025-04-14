@@ -176,8 +176,8 @@ ul {
 }
 
 .profile-icon {
-    width: 2em;
-    height: 2em;
+    width: 4em;
+    height: 4em;
     object-fit: contain;
     border-radius: 50%;
     cursor: pointer;
@@ -405,13 +405,46 @@ body {
 }
 /*End-Grid toolbar*/
 
-.RoleClaimMappingGrid th {
+
+.RoleClaimMappingGrid th,
+.RoleUserMappingGrid th{
     background-color: #18187f;
     color: white;
 }
-.RoleClaimMappingGrid .k-grid-filter-menu {
+.RoleClaimMappingGrid .k-grid-filter-menu,
+.RoleUserMappingGrid .k-grid-filter-menu {
     color: white;
 }
-.RoleClaimMappingGrid .k-grid-filter-menu:hover {
+.RoleClaimMappingGrid .k-grid-filter-menu:hover,
+.RoleUserMappingGrid .k-grid-filter-menu:hover{
     color: black;
 }
+
+/*User start*/
+.custom-upload-btn {
+    background-color: #18187f !important;
+    color: #fff !important;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.custom-upload-btn:hover {
+    background-color: #0f0f6f !important;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    transform: scale(1.02);
+}
+
+.AllKendoForm #UserName-form-label, .AllKendoForm #Email-form-label {
+    margin-top: 45px;
+}
+
+.AllKendoForm .k-form-legend {
+    display: none;
+}
+/*User end*/

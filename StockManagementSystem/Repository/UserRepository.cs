@@ -42,7 +42,7 @@ namespace StockManagementSystem.Repository
                         RoleIds = Utility.NullToString(row["RoleIds"]),       //Use the correct column name
                         RoleNames = Utility.NullToString(row["RoleNames"]),   //Use the correct column name
                         ClaimIds = Utility.NullToString(row["ClaimIds"]),      //Use the correct column name
-                        ClaimNames = Utility.NullToString(row["ClaimNames"]) ,
+                        ClaimNames = Utility.NullToString(row["ClaimNames"]),
                         UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
                         UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
                         Status = Utility.NullToBool(row["IsActive"]),
@@ -89,37 +89,47 @@ namespace StockManagementSystem.Repository
                      ];
             _sqlConnect.ExecuteStoredProcedureNonQuery("SetUserStatus", parameters);
         }
-        public int AddUser(User user, string RoleIds)
+        public int AddUser(User user)
         {
+            try
+            {
                 SqlParameter[] parameters =
                 [
-            new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
-            new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
-            new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email ?? (object)DBNull.Value },
-            new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
-            new SqlParameter("@CountryId", SqlDbType.Int) { Value = user.CountryId ?? (object)DBNull.Value },
-            new SqlParameter("@StateId", SqlDbType.Int) { Value = user.StateId ?? (object)DBNull.Value },
-            new SqlParameter("@CityId", SqlDbType.Int) { Value = user.CityId ?? (object)DBNull.Value },
-            new SqlParameter("@AddressContent", SqlDbType.VarChar) { Value = user.AddressContent ?? (object)DBNull.Value },
-            new SqlParameter("@Pincode", SqlDbType.VarChar) { Value =user.Pincode ?? (object)DBNull.Value },
-            new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = RoleIds ?? (object)DBNull.Value },
-            new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = user.UpdatedBy ?? (object)DBNull.Value }
+                    new SqlParameter("@Name", SqlDbType.VarChar) { Value = user.Name ?? (object)DBNull.Value },
+                    new SqlParameter("@MobileNumber", SqlDbType.VarChar) { Value = user.MobileNumber ?? (object)DBNull.Value },
+                    new SqlParameter("@Email", SqlDbType.VarChar) { Value = user.Email ?? (object)DBNull.Value },
+                    new SqlParameter("@AadhaarNumber", SqlDbType.VarChar) { Value = user.AadhaarNumber ?? (object)DBNull.Value },
+                    new SqlParameter("@PanNumber", SqlDbType.VarChar) { Value = user.PanNumber ?? (object)DBNull.Value },
+                    new SqlParameter("@BankAccountNumber", SqlDbType.VarChar) { Value = user.BankAccountNumber ?? (object)DBNull.Value },
+                    new SqlParameter("@UserTypeId", SqlDbType.Int) { Value = user.UserTypeId ?? (object)DBNull.Value },
+                    new SqlParameter("@CountryId", SqlDbType.Int) { Value = user.CountryId ?? (object)DBNull.Value },
+                    new SqlParameter("@StateId", SqlDbType.Int) { Value = user.StateId ?? (object)DBNull.Value },
+                    new SqlParameter("@CityId", SqlDbType.Int) { Value = user.CityId ?? (object)DBNull.Value },
+                    new SqlParameter("@AddressContent", SqlDbType.VarChar) { Value = user.AddressContent ?? (object)DBNull.Value },
+                    new SqlParameter("@Pincode", SqlDbType.VarChar) { Value =user.Pincode ?? (object)DBNull.Value },
+                    new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = user.RoleIds ?? (object)DBNull.Value },
+                    new SqlParameter("@ProfileImageUrl", SqlDbType.VarChar) { Size = -1,Value = user.ProfileImageUrl ?? (object)DBNull.Value },
+                    new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = user.UpdatedBy ?? (object)DBNull.Value },
+                     new SqlParameter("@Password", SqlDbType.VarChar) { Value = user.Password ?? (object)DBNull.Value }
                 ];
                 DataTable result = _sqlConnect.ExecuteStoredProcedure("AddUser", parameters);
 
                 if (result != null && result.Rows.Count > 0)
                 {
-                    // Extract the RoleId from the DataTable
                     DataRow row = result.Rows[0];
-                    int roleId = Utility.NullToInt(row["UserId"]); //
-                    return roleId;
+                    return Utility.NullToInt(row["UserId"]);
                 }
                 else
                 {
-               
-                    return -2; // Or another appropriate error code
+                    return 0;
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in AddClaim: {ex.Message}");
+                return 0;
+            }
+        }
         public int EditUser(User user, string RoleIds)
         {
             SqlParameter[] parameters =
@@ -324,7 +334,7 @@ namespace StockManagementSystem.Repository
             }
         }
 
-        public UserDetails GetUserByIdOrEmail(int userId =0,string email="")
+        public UserDetails GetUserByIdOrEmail(int userId = 0, string email = "")
         {
             try
             {
@@ -363,7 +373,8 @@ namespace StockManagementSystem.Repository
                         ClaimNames = Utility.NullToString(row["ClaimNames"]),
                         UpdatedDate = Utility.NullToDateTime(row["UpdatedDate"]),
                         UpdatedBy = Utility.NullToString(row["UpdatedBy"]),
-                        Status = Utility.NullToBool(row["IsActive"])
+                        Status = Utility.NullToBool(row["IsActive"]),
+                        ProfileImageUrl = Utility.NullToString(row["ProfileImageUrl"])
 
                         //Use the correct column name
 

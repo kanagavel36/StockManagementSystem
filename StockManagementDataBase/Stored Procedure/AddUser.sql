@@ -3,13 +3,18 @@
     @MobileNumber VARCHAR(20),  
     @Email VARCHAR(255),  
     @UserTypeId INT,  
-    @CountryId INT = NULL,  
-    @StateId INT = NULL,  
-    @CityId INT = NULL,  
-    @AddressContent VARCHAR(255) = NULL,  
-    @Pincode VARCHAR(20) = NULL,  
+    @CountryId INT,  
+    @StateId INT,  
+    @CityId INT,  
+    @AddressContent VARCHAR(255),  
+    @Pincode VARCHAR(20),  
     @RoleIds VARCHAR(MAX) = NULL,
-	@LastUpdatedBy VARCHAR(MAX) = 'System'
+	@ProfileImageUrl VARCHAR(MAX),
+	@LastUpdatedBy VARCHAR(MAX),
+    @AadhaarNumber VARCHAR(12),
+    @PanNumber VARCHAR(10),
+    @BankAccountNumber VARCHAR(20),
+	@Password VARCHAR(300)
 AS  
 BEGIN  
     SET NOCOUNT ON;  
@@ -43,8 +48,16 @@ BEGIN
           RETURN;  
        END  
   
-        INSERT INTO [User] (Name, MobileNumber, Email, UserTypeId, AddressId,UpdatedBy, UpdatedDate, IsActive)  
-        VALUES (@Name, @MobileNumber, @Email, @UserTypeId, @AddressId, @LastUpdatedBy,GETUTCDATE(), 1);  
+        INSERT INTO [User] (
+            Name, MobileNumber, Email, UserTypeId, AddressId,
+            UpdatedBy, UpdatedDate, IsActive, ProfileImageUrl,
+            AadharNumber, PanNumber, BankAccountNumber,Password
+        )  
+        VALUES (
+            @Name, @MobileNumber, @Email, @UserTypeId, @AddressId,
+            @LastUpdatedBy, GETUTCDATE(), 1, @ProfileImageUrl,
+            @AadhaarNumber, @PanNumber, @BankAccountNumber,@Password
+        );  
   
         DECLARE @UserId INT;  
         SET @UserId = SCOPE_IDENTITY();  

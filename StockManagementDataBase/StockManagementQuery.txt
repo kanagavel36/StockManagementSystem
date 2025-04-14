@@ -164,9 +164,13 @@ CREATE TABLE [User] (
     MobileNumber VARCHAR(20),
     Email VARCHAR(255),
     Salary DECIMAL(18,2),
+    AadharNumber VARCHAR(12),
+    PanNumber VARCHAR(10),
+    BankAccountNumber VARCHAR(20);
     UserTypeId INT FOREIGN KEY REFERENCES Master_UserType(Id),
     PreferenceId INT FOREIGN KEY REFERENCES UserPreference(Id),
     AddressId INT FOREIGN KEY REFERENCES Address(Id),
+    ProfileImageUrl VARCHAR(MAX), 
     [UpdatedBy] VARCHAR(255),
     UpdatedDate DATETIME NOT NULL DEFAULT GETUTCDATE(),
     [Password] VARCHAR(255),

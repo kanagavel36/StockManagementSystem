@@ -47,6 +47,13 @@ public partial class User
     public string AddressContent { get; set; } = null!;
     public int? CityId { get;  set; } 
     public int? Pincode { get; set; }
+    public string? ProfileImageUrl { get; set; }
+    public IFormFile? ProfileImage { get; set; }
+    public string? RoleIds { get; set; }
+    public string? AadhaarNumber { get; set; }
+    public string? PanNumber { get; set; }
+    public string? BankAccountNumber { get; set; }
+
 }
 public class UserDetails
 {
@@ -77,6 +84,7 @@ public class UserDetails
     public bool? Status { get; set; }
 
     public DateTime UpdatedDate { get; set; }
+    public string? ProfileImageUrl { get; set; }
 
     // Removed properties that weren't present in the SQL query's SELECT statement
 }

@@ -5,7 +5,7 @@
     <div class="row mt-3">
         <div class="col-1"></div>
         <div class="col-10">
-            <div id="userTabstrip">
+            <div id="userTabstrip" class="AllTabstrip">
                 <ul>
                     <li>User List</li>
                     <li>Add User</li>
@@ -13,7 +13,7 @@
                 </ul>
                 <div>
                     <div id="listUser">
-                        <div id="userListContainer"></div>
+                        <div id="userListContainer" class="AllGridListContainer"></div>
                         <ul id="userListContextMenu">
                             <li data-action="view">View</li>
                             <li data-action="edit">Edit</li>
@@ -24,12 +24,12 @@
                 </div>
                 <div>
                     <div id="addUser">
-                        <form id="addUserForm"></form>
+                        <form id="addUserForm" class="AllKendoForm"></form>
                     </div>
                 </div>
                 <div>
                     <div id="editUser">
-                        <form id="editUserForm"></form>
+                        <form id="editUserForm" class="AllKendoForm"></form>
                     </div>
                 </div>
             </div>
@@ -44,6 +44,11 @@
         </div>
     </div>
 </div>
+<style>
+
+
+
+</style>
 
 <script>
     $(document).ready(function () {
@@ -51,6 +56,26 @@
         tabStrip.select(0);
 
         var userList = $("#userListContainer").kendoGrid({
+            toolbar: [
+                {
+                    name: "excel",
+                    text: "Export to Excel"
+                },
+                { name: "pdf", text: "Export to PDF" }
+            ],
+            excel: {
+                fileName: "Admin User Details.xlsx",
+                filterable: true,
+                allPages: true
+            },
+            pdf: {
+                fileName: "Admin User Details.pdf",
+                allPages: true,
+                paperSize: "A4",
+                margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" },
+                landscape: true,
+                scale: 0.5
+            },
             dataSource: {
                 transport: {
                     read: {
@@ -69,7 +94,6 @@
                             Email: { from: "email", type: "string" },
                             Mobilenumber: { from: "mobileNumber", type: "string" },
                             Address: { from: "userAddress", type: "string" },
-                            Roles: { from: "roleNames", type: "string" },
                             Status: { from: "status", type: "boolean" },
                             Updatedby: { from: "updatedBy", type: "string" },
                             UpdatedDate: {
@@ -110,15 +134,13 @@
                     attributes: {
                         style: "text-align: center;"
                     },
-                    width: "80px"
+                    width: "70px"
                 },
                 { field: "UserId", hidden: true },
                 { field: "UserName", title: "User Name" },
                 { field: "Email", title: "email" },
                 { field: "Mobilenumber", title: "mobilenumber" },
-
                 { field: "Address", title: "address" },
-                { field: "Roles", title: "roles" },
                 { field: "Updatedby", title: "updatedby" },
                 {
                     field: "UpdatedDate", title: "Last Updated", format: "{0:MM/dd/yyyy hh:mm:ss tt}",
@@ -131,7 +153,7 @@
                         }
                     }
                 },
-                { field: "Status", title: "Status", template: "# if(Status) { # Active # } else { # Inactive # } #" }
+                { field: "Status", title: "Status", template: "# if(Status) { # Active # } else { # Inactive # } #", width: "90px" }
 
             ],
             dataBound: function (e) {
@@ -388,13 +410,177 @@
             kendo.bind($("#editUserForm"), dataItem);
         }
 
+        // Helper functions
+        function setDropdownError(fieldId, errorMsgFieldId, message) {
+            $("#" + fieldId + "-form-label")
+                .closest(".k-form-field")
+                .find("span[role='combobox']")
+                .addClass("k-invalid");
+
+            $("#" + errorMsgFieldId)
+                .addClass("k-form-error k-invalid-msg")
+                .text(message)
+                .show();
+        }
+
+        function clearDropdownError(fieldId, errorMsgFieldId) {
+            $("#" + fieldId + "-form-label")
+                .closest(".k-form-field")
+                .find("span[role='combobox']")
+                .removeClass("k-invalid");
+
+            $("#" + errorMsgFieldId)
+                .removeClass("k-form-error k-invalid-msg")
+                .text("")
+                .hide();
+        }
+
+
+        function bindBlurValidation() {
+            const dropdownFields = [
+                { fieldId: "CountryId", errorId: "CountryError", message: "Country is required" },
+                { fieldId: "StateId", errorId: "StateError", message: "State is required" },
+                { fieldId: "CityId", errorId: "CityError", message: "City is required" }
+            ];
+
+            dropdownFields.forEach(({ fieldId, errorId, message }) => {
+                const dropdown = $(`#${fieldId}`).data("kendoDropDownList");
+
+                if (dropdown) {
+                    dropdown.bind("change", function () {
+                        const value = this.value();
+                        if (!value || value === "0") {
+                            setDropdownError(fieldId, errorId, message);
+                        } else {
+                            clearDropdownError(fieldId, errorId);
+                        }
+                    });
+                }
+            });
+        }
+
+
+        function validateFormFields(model) {
+            let isValid = true;
+
+            // Country
+            if (!model.CountryId?.value || model.CountryId?.value == "0") {
+                setDropdownError("CountryId", "CountryError", "Country is required");
+                isValid = false;
+            } else {
+                clearDropdownError("CountryId", "CountryError");
+            }
+
+            // State
+            if (!model.StateId?.value || model.StateId?.value == "0") {
+                setDropdownError("StateId", "StateError", "State is required");
+                isValid = false;
+            } else {
+                clearDropdownError("StateId", "StateError");
+            }
+
+            // City
+            if (!model.CityId?.value || model.CityId?.value == "0") {
+                setDropdownError("CityId", "CityError", "City is required");
+                isValid = false;
+            } else {
+                clearDropdownError("CityId", "CityError");
+            }
+
+            // Profile Image
+            const file = $("#profileImageUpload")[0].files[0];
+            const $profileError = $("#profileImageUploadError");
+
+            if (!file) {
+                $profileError
+                    .addClass("k-form-error k-invalid-msg")
+                    .text("Please upload a profile image.")
+                    .show();
+                isValid = false;
+            } else {
+                $profileError
+                    .removeClass("k-form-error k-invalid-msg")
+                    .text("")
+                    .hide();
+            }
+
+            return isValid;
+        }
+        $(document).ready(function () {
+            bindBlurValidation();
+        });
+
+        function initializeRoleGrid() {
+            $("#RoleUserMappingClaimGrid").kendoGrid({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: '@Url.Action("GetAllRoles", "RoleClaim")',
+                            data: function () {
+                                return {
+                                    excludeInActive: true
+                                };
+                            },
+                            dataType: "json"
+                        }
+                    },
+                    schema: {
+                        model: {
+                            id: "Id",
+                            fields: {
+                                Id: { from: "id", type: "number" },
+                                Name: { from: "name", type: "string" },
+                                Description: { from: "description", type: "string" }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 300,
+                sortable: true,
+                pageable: {
+                    buttonCount: 1,
+                    numeric: true,
+                    pageSizes: [5, 10, 20, 50, 100, "all"],
+                    previousNext: true,
+                    refresh: true
+                },
+                filterable: true,
+                selectable: false,
+                columns: [
+                    {
+                        title: "Select",
+                        width: 40,
+                        headerTemplate: function () {
+                            return `<input type="checkbox" class="select-all-checkbox-role" />`; // Add checkbox in header for "Select All"
+                        },
+                        template: function (dataItem) {
+                            return `<input type="checkbox" class="role-checkbox" data-role-id="${dataItem.Id}" />`;
+                        }
+                    },
+                    { field: "Name", title: "Role Name" },
+                    { field: "Description", title: "Role Description" }
+                ],
+                dataBound: function () {
+                    $(".select-all-checkbox-role").on("click", function () {
+                        var checked = $(this).prop("checked");
+                        $(".role-checkbox").prop("checked", checked);
+                    });
+                }
+            });
+        }
+
+        $(document).on("change", ".role-checkbox", function () {
+            var allChecked = $(".role-checkbox").length === $(".role-checkbox:checked").length;
+            $(".select-all-checkbox-role").prop("checked", allChecked);
+        });
 
         var addUserForm = $("#addUserForm").kendoForm({
             size: 'large',
             orientation: "Vertical",
             validatable: {
                 validateOnBlur: true,
-                validationSummary: true
+                validationSummary: false
             },
             formData: {
                 UserId: 0,
@@ -408,16 +594,13 @@
                 AddressContent: "",
                 Pincode: "",
                 Roles: [],
-                ProfileImage: null // Add this property
+                ProfileImage: null,
+                AadhaarNumber:"",
+                PanNumber: "",
+                BankAccountNumber:"",
+                Password:""
             },
             items: [
-                {
-                    field: "UserId",
-                    label: "",
-                    editor: function (container, options) {
-                        $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
-                    }
-                },
                 {
                     // Add this section at the *beginning* of the `items` array
                     type: "group",
@@ -432,12 +615,12 @@
                                 var imagePreview = $('<div style="width: 200px; height: 200px; border-radius: 50%; overflow: hidden; margin: 0 auto; border: 1px solid #ccc; position: relative;">' +
                                     '<img id="profileImagePreview" src="#" alt="Profile Image" style="width: 100%; height: 100%; object-fit: cover; display: none;">' +
                                     '</div>').appendTo(container);
-
+                                $('<span id="profileImageUploadError" style="position: absolute;left: 50%;transform: translateX(-50%);margin-top: 2px;"></span>').appendTo(container);
                                 // File input (hidden initially)
                                 var fileInput = $('<input type="file" id="profileImageUpload" name="profileImageUpload" accept="image/*" style="display: none;">').appendTo(container);
 
                                 // Upload button
-                                var uploadButton = $('<button type="button" class="k-button">Upload Profile</button>').appendTo(container);
+                                var uploadButton = $('<button type="button" class="k-button custom-upload-btn mt-4"><i class="k-icon k-i-upload"></i> Upload Profile</button>').appendTo(container);
 
                                 // Position the upload button at the bottom
                                 uploadButton.css({
@@ -470,46 +653,128 @@
 
                                 // Hidden input to hold the base64 string
                                 $('<input type="hidden" id="ProfileImageBase64" name="ProfileImageBase64" />').appendTo(container);
+                            },
+                            validation: {
+                                required: { message: "Profile Image is required" }
                             }
                         }
                     ]
                 },
                 {
-                    field: "UserName",
-                    label: "User Name",
-                    validation: { required: { message: "User Name is required" } }
-                },
-                {
-                    field: "MobileNumber",
-                    label: "Mobile Number",
-                    validation: {
-                        required: { message: "Mobile Number is required" },
-                        number: { message: "Mobile Number must be a number" },
-                        min: { value: 1000000000, message: "Mobile Number must be 10 digits" },
-                        max: { value: 9999999999, message: "Mobile Number must be 10 digits" }
-                    }
-                },
-                {
-                    field: "Email",
-                    label: "Email",
-                    validation: {
-                        required: { message: "Email is required" },
-                        email: { message: "Invalid email format" }
+                    field: "UserId",
+                    label: "",
+                    editor: function (container, options) {
+                        $('<input type="hidden" id="' + options.field + '" name="' + options.field + '"/>').appendTo(container);
                     }
                 },
                 {
                     type: "group",
-                    label: "Address",
+                    label: "",
+                    layout: "grid",
+                    grid: { cols: 2, gutter: 10 },
+                    items: [
+                        {
+                            field: "UserName",
+                            label: "User Name :",
+                            validation: { required: { message: "User Name is required" } }
+                        },
+                        {
+                            field: "Email",
+                            label: "Email :",
+                            validation: {
+                                required: { message: "Email is required" },
+                                email: { message: "Invalid email format" }
+                            }
+                        },
+                    ]
+                },
+                {
+                    type: "group",
+                    label: "",
+                    layout: "grid",
+                    grid: { cols: 3, gutter: 10 },
+                    items: [
+                        {
+                            field: "AadhaarNumber",
+                            label: "Aadhaar Number :",
+                            validation: {
+                                required: true,
+                                pattern: "^[2-9][0-9]{11}$", // Aadhaar regex
+                                validationMessage: "Invalid Aadhaar number format (12 digits, cannot start with 0 or 1)."
+                            },
+                        },
+                        {
+                            field: "PanNumber",
+                            label: "PAN Number :",
+                            validation: {
+                                required: true,
+                                pattern: "^[A-Z]{5}[0-9]{4}[A-Z]{1}$", // PAN regex
+                                validationMessage: "Invalid PAN number format (e.g., ABCDE1234F)."
+                            },
+                        },
+                        {
+                            field: "BankAccountNumber",
+                            label: "Bank Account Number :",
+                            validation: {
+                                required: true, 
+                                pattern: "^[0-9]{9,18}$",
+                                validationMessage: "Account number must be between 9 and 18 digits."
+                            },
+                        }
+                    ]
+                },
+                {
+                    type: "group",
+                    label: "",
+                    layout: "grid",
+                    grid: { cols: 3, gutter: 10 },
+                    items: [
+                        {
+                            field: "MobileNumber",
+                            label: "Mobile Number :",
+                            validation: {
+                                required: { message: "Mobile Number is required" },
+                                number: { message: "Mobile Number must be a number" },
+                                min: { value: 1000000000, message: "Mobile Number must be 10 digits" },
+                                max: { value: 9999999999, message: "Mobile Number must be 10 digits" }
+                            }
+                        },
+                        {
+                            field: "Pincode",
+                            label: "Pincode",
+                            validation: {
+                                required: { message: "Pincode is required" },
+                                number: { message: "Pincode must be a number" },
+                                min: { value: 100000, message: "Pincode must be 6 digits" },
+                                max: { value: 999999, message: "Pincode must be 6 digits" }
+                            }
+                        },
+                        {
+                            field: "Password",
+                            label: "Password :",
+                            hint: "Hint: enter alphanumeric characters only.",
+                            editor: function (container, options) {
+                                $('<input type="password" id="Password" name="' + options.field + '" title="Password" required="required" autocomplete="off" aria-labelledby="Password-form-label" data-bind="value: Password" aria-describedby="Password-form-hint"/>')
+                                    .appendTo(container)
+                                    .kendoTextBox();
+                            }
+                        },
+                    ]
+                },
+                {
+                    type: "group",
+                    label: "Address :",
                     layout: "grid",
                     grid: { cols: 3, gutter: 10 },
                     items: [
                         {
                             field: "CountryId",
-                            label: "Country",
+                            validation: { required: { message: "Country is required" } },
+                            label: "Country :",
                             colSpan: 1,
                             validation: { required: { message: "Country is required" } },
                             editor: function (container, options) {
-                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
                                     .kendoDropDownList({
                                         dataTextField: "text",
@@ -541,15 +806,21 @@
                                             cityDropDownList.enable(false);
                                         }
                                     });
+                                var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                dropdownWrapper.css({
+                                    "height": "40px"
+                                });
+                                dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                $('<span id="CountryError"></span>').appendTo(container);
                             }
                         },
                         {
                             field: "StateId",
-                            label: "State",
+                            label: "State :",
                             colSpan: 1,
                             validation: { required: { message: "State is required" } },
                             editor: function (container, options) {
-                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
                                     .kendoDropDownList({
                                         autoBind: false,
@@ -587,15 +858,21 @@
                                             cityDropDownList.value(null);
                                         }
                                     });
+                                var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                dropdownWrapper.css({
+                                    "height": "40px"
+                                });
+                                dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                $('<span id="StateError"></span>').appendTo(container);
                             }
                         },
                         {
                             field: "CityId",
-                            label: "City",
+                            label: "City :",
                             colSpan: 1,
                             validation: { required: { message: "City is required" } },
                             editor: function (container, options) {
-                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
                                     .kendoDropDownList({
                                         autoBind: false,
@@ -621,8 +898,22 @@
                                         enable: false,
                                         optionLabel: "Select City"
                                     });
+                                var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                dropdownWrapper.css({
+                                    "height": "40px"
+                                });
+                                dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
+                                $('<span id="CityError"></span>').appendTo(container);
                             }
-                        },
+                        }  
+                    ]
+                },
+                {
+                    type: "group",
+                    label: "",
+                    layout: "grid",
+                    grid: { cols: 3, gutter: 10 },
+                    items: [
                         {
                             field: "AddressContent",
                             label: "Address",
@@ -630,22 +921,11 @@
                             validation: { required: { message: "Address is required" } }
                         },
                         {
-                            field: "Pincode",
-                            label: "Pincode",
-                            colSpan: 1,
-                            validation: {
-                                required: { message: "Pincode is required" },
-                                number: { message: "Pincode must be a number" },
-                                min: { value: 100000, message: "Pincode must be 6 digits" },
-                                max: { value: 999999, message: "Pincode must be 6 digits" }
-                            }
-                        },
-                        {
                             field: "UserTypeId",
-                            label: "User Type",
-                            colSpan: 3,
+                            label: "User Type :",
+                            colSpan: 1,
                             editor: function (container, options) {
-                                $('<select id="' + options.field + '" name="' + options.field + '"/>')
+                                var selectElement = $('<select id="' + options.field + '" name="' + options.field + '"/>')
                                     .appendTo(container)
                                     .kendoDropDownList({
                                         dataTextField: "text",
@@ -654,100 +934,93 @@
                                             { text: "Admin", value: 1 }
                                         ],
                                     });
+                                var dropdownWrapper = selectElement.data("kendoDropDownList").wrapper;
+                                dropdownWrapper.css({
+                                    "height": "40px"
+                                });
+                                dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
                             }
                         },
-                        {
-                            field: "Roles",
-                            label: "Roles",
-                            colSpan: 3,
-                            validation: { required: { message: "At least one role is required" } },
-                            editor: function (container, options) {
-                                $('<input id="Roles" name="Roles" multiple="multiple" data-bind="value:Roles"/>')
-                                    .appendTo(container)
-                                    .kendoMultiSelect({
-                                        dataTextField: "name",
-                                        dataValueField: "id",
-                                        dataSource: {
-                                            transport: {
-                                                read: {
-                                                    url: '@Url.Action("GetAllRoles", "RoleClaim")',
-                                                    dataType: "json"
-                                                }
-                                            },
-                                            schema: {
-                                                data: function (response) {
-                                                    return response;
-                                                }
-                                            }
-                                        },
-                                        placeholder: "Select Roles..."
-                                    });
-                            }
-                        }
                     ]
+                },
+                {
+                    field: "RoleUserMappingClaimGridField",
+                    label: "Assign Roles to User :",
+                    editor: function (container, options) {
+                        var claimGridDiv = $('<div id="RoleUserMappingClaimGrid" class="RoleUserMappingGrid"></div>')
+                            .appendTo(container);
+                    }
                 }
             ],
             submit: function (e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "Do you want to add this user?",
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, add it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        var selectedRoles = $("#Roles").data("kendoMultiSelect").value().join(",");
+                e.preventDefault(); 
 
-                          // Get the base64 image data
-                        var profileImageBase64 = $("#profileImagePreview").attr("src");
-                        if (profileImageBase64 === "#" || profileImageBase64 === undefined) {
-                            profileImageBase64 = null;
-                        }
+                 if (!validateFormFields(e.model)) {
+                    return;
+                 }
 
-                        utility().makeAjaxRequest(
-                            '@Url.Action("AddUser", "User")',
-                            'POST',
-                            {
-                                Name: e.model.UserName,
-                                MobileNumber: e.model.MobileNumber,
-                                Email: e.model.Email,
-                                UserTypeId: e.model.UserTypeId,
-                                CountryId: e.model.CountryId.value,
-                                StateId: e.model.StateId.value,
-                                CityId: e.model.CityId.value,
-                                RoleIds: selectedRoles,
-                                AddressContent: e.model.AddressContent,
-                                Pincode: e.model.Pincode,
-                                ProfileImageBase64: profileImageBase64
-                            },
-                            function (response) {
-                                if (response && response.isAdded) {
-                                    userList.dataSource.read();
-                                    window.location.href = '@Url.Action("Admin", "User")'; // Select User List Tab
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'User Added Successfully!',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    });
-
-                                }
-                            },
-                            function (xhr, status, error) {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error!',
-                                    text: 'Error adding User: ' + xhr.responseText,
-                                });
-                            }
-                        );
-                    }
+                var selectedRoles = [];
+                $("#RoleUserMappingClaimGrid").find("input.role-checkbox:checked").each(function () {
+                    selectedRoles.push($(this).data("role-id"));
                 });
+                var selectedRolesString = selectedRoles.join(",");
+
+                var fileInput = document.getElementById("profileImageUpload");
+                var file = fileInput.files[0];
+
+                var formData = new FormData();
+                formData.append("Name", e.model?.UserName);
+                formData.append("MobileNumber", e.model?.MobileNumber);
+                formData.append("Email", e.model?.Email);
+                formData.append("UserTypeId", e.model?.UserTypeId);
+                formData.append("CountryId", e.model?.CountryId?.value);
+                formData.append("StateId", e.model?.StateId?.value);
+                formData.append("CityId", e.model?.CityId?.value);
+                formData.append("AddressContent", e.model?.AddressContent);
+                formData.append("Pincode", e.model?.Pincode);
+                formData.append("RoleIds", selectedRolesString);
+                formData.append("AadhaarNumber", e.model?.AadhaarNumber);
+                formData.append("PanNumber", e.model?.PanNumber);
+                formData.append("BankAccountNumber", e.model?.BankAccountNumber);
+                formData.append("Password", e.model?.Password);
+
+                if (file) {
+                    formData.append("ProfileImage", file);
+                }
+                utility().makeAjaxRequestForFileUpload(
+                    '@Url.Action("AddUser", "User")',
+                    'POST',
+                    formData,
+                    function (response) {
+                        if (response && response.isAdded) {
+                            userList.dataSource.read();
+                            window.location.href = '@Url.Action("Admin", "User")'; 
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'User Added Successfully!',
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+
+                        }
+                    },
+                    function (xhr, status, error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Error adding User: ' + xhr.responseText,
+                        });
+                    }
+                );
+
             }
         }).data("kendoForm");
+
+        setTimeout(function () {
+            if ($("#RoleUserMappingClaimGrid").length) {
+                initializeRoleGrid();
+            }
+        }, 1000);
 
         // Function to set user status
         function setUserStatus(UserId) {

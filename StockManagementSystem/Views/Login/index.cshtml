@@ -20,7 +20,7 @@
     }
 }
 
-<form method="post" asp-controller="Login" asp-action="Index" enctype="multipart/form-data" novalidate>
+<form id="loginForm" method="post" asp-controller="Login" asp-action="Index" enctype="multipart/form-data" novalidate>
     @Html.AntiForgeryToken()
     <div asp-validation-summary="ModelOnly" class="text-danger" style="-ms-overflow-style:hidden"></div>
     <div class="container-fluid">
@@ -118,8 +118,7 @@
                             <div class="col-lg-12 mb-3">
                                 <div class="row form-group">
                                     <div class="col-lg-6 offset-lg-3">
-                                        <input type="submit" class="btn btn-primary btnlogin" name="officeLogin"
-                                               value="Login" />
+                                        <input id="loginBtn" type="submit" class="btn btn-primary btnlogin" name="officeLogin" value="Login" />
                                     </div>
                                 </div>
                             </div>
@@ -202,6 +201,13 @@
 
             return valid;
 
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                $('#loginBtn').click();
+            }
         });
     });
 </script>

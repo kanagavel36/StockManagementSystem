@@ -47,7 +47,7 @@
             <b class="mt-5">LogiStock</b>
             </a>
         <div class="me-lg-5">
-            <img id="profileIcon" src="~/images/icon.png" alt="Profile" class="profile-icon" style="cursor: pointer;" />
+            <img id="profileIcon" src="@currentUser.ProfileImageUrl" alt="Profile" class="profile-icon" style="cursor: pointer;" />
 
             <div id="userPopup" class="user-popup" style="display: none;">
                 <p><strong>Name:</strong> @currentUser.Name</p>
@@ -165,7 +165,7 @@
 
                 // Calculate when the warning popup should display
                 var warningTime = sessionTimeoutSeconds - warningTimeSeconds;
-                // console.log("a:" + remainingTimeBeforeLogout + ";b:" + warningTime);
+                 console.log("a:" + remainingTimeBeforeLogout + ";b:" + warningTime);
 
 
                 if (idleTime >= warningTime && !warningPopupDisplayed) {

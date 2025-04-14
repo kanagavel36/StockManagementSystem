@@ -148,9 +148,13 @@ namespace StockManagementSystem.Repository
             }
         }
 
-        public List<Role> GetAllRoles()
+        public List<Role> GetAllRoles(bool excludeInActive)
         {
-            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllRoles", null);
+            SqlParameter[] parameters =
+            [
+                new SqlParameter("@ExcludeInActive", SqlDbType.Bit) { Value = excludeInActive }
+            ];
+            DataTable result = _sqlConnect.ExecuteStoredProcedure("GetAllRoles", parameters);
             List<Role> roles = new List<Role>();
             foreach (DataRow row in result.Rows)
             {
@@ -275,31 +279,35 @@ namespace StockManagementSystem.Repository
             }
         }
 
-        public List<int> GetClaimIdsForRole(int roleId)  //Implement this new method
+        public List<Claim> GetClaimIdsForRole(int roleId)  //Implement this new method
         {
             try
             {
-                string procedureName = "GetClaimIdsForRole";
-
                 SqlParameter[] parameters = new SqlParameter[]
                 {
-            new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId }
+                   new SqlParameter("@RoleId", SqlDbType.Int) { Value = roleId }
                 };
-
-                DataTable result = _sqlConnect.ExecuteStoredProcedure(procedureName, parameters);
-
-                List<int> claimIds = new List<int>();
+                DataTable result = _sqlConnect.ExecuteStoredProcedure("GetClaimsByRoleId", parameters);
+                List<Claim> claims = new List<Claim>();
                 foreach (DataRow row in result.Rows)
                 {
-                    claimIds.Add(Convert.ToInt32(row["ClaimId"]));
+                    var claim = new Claim
+                    {
+                        Id = Utility.NullToInt(row["Id"]),
+                        Name = Utility.NullToString(row["Name"]),
+                        Description = Utility.NullToString(row["Description"]),
+                        IsActive = Utility.NullToBool(row["IsActive"]),
+                        LastUpdated = Utility.NullToDateTime(row["LastUpdated"]),
+                        LastUpdatedBy = Utility.NullToString(row["LastUpdatedBy"])
+                    };
+                    claims.Add(claim);
                 }
-
-                return claimIds;
+                return claims;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetClaimIdsForRole: {ex.Message}");
-                return new List<int>(); // Return empty list in case of error
+                return new List<Claim>(); 
             }
         }
     }

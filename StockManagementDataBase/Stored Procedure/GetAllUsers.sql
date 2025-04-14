@@ -108,6 +108,5 @@ BEGIN
     LEFT JOIN city_master cty ON cty.id = a.CityId  -- Added for city details
     LEFT JOIN state_master ste ON ste.id = a.StateId  -- Added for state details
     LEFT JOIN country_master cy ON cy.id = a.countryid 
-    ORDER BY 
-        u.id; -- Optional: Order the results by UserId
+ORDER BY UpdatedDate desc;
 END;

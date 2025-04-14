@@ -26,6 +26,7 @@ BEGIN
         u.MobileNumber AS Mobile,
         u.[Password] AS Password,
         u.IsActive AS IsActive,
+		u.ProfileImageUrl,
         u.UpdatedDate,
         u.UpdatedBy,
         ut.UserType AS Type,

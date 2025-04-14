@@ -30,11 +30,11 @@ namespace StockManagementSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllRoles()
+        public IActionResult GetAllRoles(bool excludeInActive = false)
         {
             try
             {
-                return Ok(_roleClaimRepository.GetAllRoles());
+                return Ok(_roleClaimRepository.GetAllRoles(excludeInActive));
             }
             catch (Exception ex)
             {
@@ -145,8 +145,8 @@ namespace StockManagementSystem.Controllers
         {
             try
             {
-                var claimIds = _roleClaimRepository.GetClaimIdsForRole(roleId);
-                return Ok(claimIds.Select(id => new { claimId = id })); //Format as array of objects
+                List<Claim> claims = _roleClaimRepository.GetClaimIdsForRole(roleId);
+                return Ok(claims); 
             }
             catch (Exception ex)
             {

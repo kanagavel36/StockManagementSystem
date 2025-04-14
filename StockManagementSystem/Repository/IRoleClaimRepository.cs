@@ -9,13 +9,13 @@ namespace StockManagementSystem.Repository
         public void SetClaimStatus(int ClaimId,string LastUpdatedBy);
         public int AddClaim(Claim claim);
         public Claim GetClaimById(int claimId);
-        public List<Role> GetAllRoles();
+        public List<Role> GetAllRoles(bool excludeInActive);
         public void SetRoleStatus(int roleId, string LastUpdatedBy);
         public int EditClaim(Claim claim);
         public Role GetRoleById(int roleId);
         public int AddRole(Role role); // Modified
        public  int EditRole(Role role); // Modified
-        List<int> GetClaimIdsForRole(int roleId);
+        List<Claim> GetClaimIdsForRole(int roleId);
     }
 }
 
