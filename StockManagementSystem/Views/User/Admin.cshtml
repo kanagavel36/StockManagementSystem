@@ -331,7 +331,7 @@
                     PanNumber: dataItem.panNumber,
                     BankAccountNumber: dataItem.bankAccountNumber,
                     Password: dataItem.password,
-                    Roles: JSON.parse(dataItem.selectedRoles.replace(/\\"/g, '"')),
+                    Roles: JSON.parse(dataItem.selectedRoles.replace(/\\"/g, '"'))
                 },
                 items: [
                     {
@@ -988,13 +988,13 @@
                 MobileNumber: "",
                 Email: "",
                 UserTypeId: 1,
-                CountryId:null,
-                StateId: null,
-                CityId: null,
+                CountryId:0,
+                StateId: 0,
+                CityId: 0,
                 AddressContent: "",
                 Pincode: "",
                 Roles: [],
-                ProfileImage: null,
+                ProfileImage: "",
                 AadhaarNumber:"",
                 PanNumber: "",
                 BankAccountNumber:"",
@@ -1340,7 +1340,7 @@
                                 });
                                 dropdownWrapper.find(".k-input-inner").css("line-height", "30px");
                             }
-                        },
+                        }
                     ]
                 },
                 {

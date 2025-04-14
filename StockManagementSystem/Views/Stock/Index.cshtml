@@ -1,382 +1,659 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <base href="https://demos.telerik.com/kendo-ui/grid/index">
-    <style>        html {
-            font-size: 14px;
-            font-family: Arial, Helvetica, sans-serif;
-        }</style>
-    <title></title>
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-
-
-
-    <script src="https://kendo.cdn.telerik.com/2023.2.829/js/kendo.all.min.js"></script>
-
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/6.7.0/default/default-ocean-blue.css">
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2023.2.829/js/kendo.all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            color: #2196F3;
+            margin: 0;
+        }
+
+        .k-grid {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background-color: #fff;
+        }
+
+        .low-stock { background-color: rgba(255, 152, 0, 0.1) !important; }
+        .out-of-stock { background-color: rgba(244, 67, 54, 0.1) !important; }
+        
+        .product-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 5px;
+        }
+        
+        .badge-masala { background-color: #FFE0B2; color: #E65100; }
+        .badge-sampoo { background-color: #BBDEFB; color: #0D47A1; }
+        .badge-cake { background-color: #FFCDD2; color: #C62828; }
+        
+        .product-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        .k-tabstrip .k-content {
+            padding: 10px 0;
+        }
+        
+        .management-tab {
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+      
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            
+        }
+    </style>
 </head>
 <body>
-    <script src="https://kendo.cdn.telerik.com/2023.2.829/js/jszip.min.js"></script>
-
-    <div id="example">
-        <div id="grid"></div>
-        <script>
-            $(document).ready(function () {
-                var crudServiceBaseUrl = "https://demos.telerik.com/kendo-ui/service",
-                    dataSource = new kendo.data.DataSource({
-                        transport: {
-                            read: {
-                                url: crudServiceBaseUrl + "/detailproducts",
-                                dataType: "jsonp"
-                            },
-                            update: {
-                                url: crudServiceBaseUrl + "/detailproducts/Update",
-                                dataType: "jsonp"
-                            },
-                            destroy: {
-                                url: crudServiceBaseUrl + "/detailproducts/Destroy",
-                                dataType: "jsonp"
-                            },
-                            parameterMap: function (options, operation) {
-                                if (operation !== "read" && options.models) {
-                                    return { models: kendo.stringify(options.models) };
-                                }
-                            }
-                        },
-                        batch: true,
-                        pageSize: 20,
-                        autoSync: true,
-                        aggregate: [{
-                            field: "TotalSales",
-                            aggregate: "sum"
-                        }],
-                        group: {
-                            field: "Category.CategoryName",
-                            dir: "desc",
-                            aggregates: [
-                                { field: "TotalSales", aggregate: "sum" }
-                            ]
-                        },
-                        schema: {
-                            model: {
-                                id: "ProductID",
-                                fields: {
-                                    ProductID: { editable: false, nullable: true },
-                                    Discontinued: { type: "boolean", editable: false },
-                                    TotalSales: { type: "number", editable: false },
-                                    TargetSales: { type: "number", editable: false },
-                                    LastSupply: { type: "date" },
-                                    UnitPrice: { type: "number" },
-                                    UnitsInStock: { type: "number" },
-                                    Category: {
-                                        defaultValue: {
-                                            CategoryID: 8,
-                                            CategoryName: "Seafood"
-                                        }
-                                    },
-                                    Country: {
-                                        defaultValue: {
-                                            CountryNameLong: "Bulgaria",
-                                            CountryNameShort: "bg"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    });
-
-                $("#grid").kendoGrid({
-                    dataSource: dataSource,
-                    columnMenu: {
-                        filterable: false
-                    },
-                    height: 680,
-                    editable: "incell",
-                    pageable: true,
-                    sortable: true,
-                    navigatable: true,
-                    resizable: true,
-                    reorderable: true,
-                    groupable: true,
-                    filterable: true,
-                    dataBound: onDataBound,
-                    toolbar: ["excel", "pdf", "search"],
-                    pdfExport: function (e) {
-                        const width = e.sender.wrapper.width();
-                        e.sender.wrapperClone.width(width);
-                        e.sender.wrapperClone.addClass('k-clone');
-                    },
-                    columns: [{
-                        selectable: true,
-                        width: 75,
-                        attributes: {
-                            "class": "checkbox-align",
-                        },
-                        headerAttributes: {
-                            "class": "checkbox-align",
-                        }
-                    }, {
-                        field: "ProductName",
-                        title: "Product Name",
-                        template: "<div class='product-photo' style='background-image: url(../content/web/foods/#:data.ProductID#.jpg);'></div><div class='product-name'>#: ProductName #</div>",
-                        width: 300
-                    }, {
-                        field: "UnitPrice",
-                        title: "Price",
-                        format: "{0:c}",
-                        width: 105
-                    }, {
-                        field: "Discontinued",
-                        title: "In Stock",
-                        template: "<span id='badge_#=ProductID#' class='badgeTemplate'></span>",
-                        width: 130,
-                    }, {
-                        field: "Category.CategoryName",
-                        title: "Category",
-                        editor: clientCategoryEditor,
-                        groupHeaderTemplate: "Category: #=data.value#, Total Sales: #=kendo.format('{0:c}', aggregates.TotalSales.sum)#",
-                        width: 125
-                    }, {
-                        field: "CustomerRating",
-                        title: "Rating",
-                        template: "<input id='rating_#=ProductID#' data-bind='value: CustomerRating' class='rating'/>",
-                        editable: returnFalse,
-                        width: 200
-                    }, {
-                        field: "Country.CountryNameLong",
-                        title: "Country",
-                        template: "<div class='k-text-center'><img src='../content/web/country-flags/#:data.Country.CountryNameShort#.png' alt='Kendo UI for jQuery Grid #: data.Country.CountryNameLong# Flag' title='#: data.Country.CountryNameLong#' width='30' /></div>",
-                        editor: clientCountryEditor,
-                        width: 120
-                    }, {
-                        field: "UnitsInStock",
-                        title: "Units",
-                        width: 105
-                    }, {
-                        field: "TotalSales",
-                        title: "Total Sales",
-                        format: "{0:c}",
-                        width: 140,
-                        aggregates: ["sum"],
-                    }, {
-                        field: "TargetSales",
-                        title: "Target Sales",
-                        format: "{0:c}",
-                        template: "<span id='chart_#= ProductID#' class='sparkline-chart'></span>",
-                        width: 220
-                    },
-                    { command: "destroy", title: "&nbsp;", width: 120 }],
-                });
-            });
-
-            function onDataBound(e) {
-                var grid = this;
-                grid.table.find("tr").each(function () {
-                    var dataItem = grid.dataItem(this);
-                    var themeColor = dataItem.Discontinued ? 'success' : 'error';
-                    var text = dataItem.Discontinued ? 'available' : 'not available';
-
-                    $(this).find(".badgeTemplate").kendoBadge({
-                        themeColor: themeColor,
-                        text: text,
-                    });
-
-                    $(this).find(".rating").kendoRating({
-                        min: 1,
-                        max: 5,
-                        label: false,
-                        value: dataItem.CustomerRating,
-                        selection: "continuous"
-                    });
-
-                    $(this).find(".sparkline-chart").kendoSparkline({
-                        legend: {
-                            visible: false
-                        },
-                        data: [dataItem.TargetSales],
-                        type: "bar",
-                        chartArea: {
-                            margin: 0,
-                            width: 180,
-                            background: "transparent"
-                        },
-                        seriesDefaults: {
-                            labels: {
-                                visible: true,
-                                format: '{0}%',
-                                background: 'none'
-                            }
-                        },
-                        categoryAxis: {
-                            majorGridLines: {
-                                visible: false
-                            },
-                            majorTicks: {
-                                visible: false
-                            }
-                        },
-                        valueAxis: {
-                            type: "numeric",
-                            min: 0,
-                            max: 130,
-                            visible: false,
-                            labels: {
-                                visible: false
-                            },
-                            minorTicks: { visible: false },
-                            majorGridLines: { visible: false }
-                        },
-                        tooltip: {
-                            visible: false
-                        }
-                    });
-
-                    kendo.bind($(this), dataItem);
-                });
-            }
-
-            function returnFalse() {
-                return false;
-            }
-
-            function clientCategoryEditor(container, options) {
-                $('<input required name="Category">')
-                    .appendTo(container)
-                    .kendoDropDownList({
-                        autoBind: false,
-                        dataTextField: "CategoryName",
-                        dataValueField: "CategoryID",
-                        dataSource: {
-                            data: categories
-                        }
-                    });
-            }
-
-            function clientCountryEditor(container, options) {
-                $('<input required name="Country">')
-                    .appendTo(container)
-                    .kendoDropDownList({
-                        dataTextField: "CountryNameLong",
-                        dataValueField: "CountryNameShort",
-                        template: "<div class='dropdown-country-wrap'><img src='../content/web/country-flags/#:CountryNameShort#.png' alt='Kendo UI for jQuery Grid #: CountryNameLong# Flag' title='#: CountryNameLong#' width='30' /><span>#:CountryNameLong #</span></div>",
-                        dataSource: {
-                            transport: {
-                                read: {
-                                    url: " https://demos.telerik.com/kendo-ui/service/countries",
-                                    dataType: "jsonp"
-                                }
-                            }
-                        },
-                        autoWidth: true
-                    });
-            }
-
-            var categories = [{
-                "CategoryID": 1,
-                "CategoryName": "Beverages"
-            }, {
-                "CategoryID": 2,
-                "CategoryName": "Condiments"
-            }, {
-                "CategoryID": 3,
-                "CategoryName": "Confections"
-            }, {
-                "CategoryID": 4,
-                "CategoryName": "Dairy Products"
-            }, {
-                "CategoryID": 5,
-                "CategoryName": "Grains/Cereals"
-            }, {
-                "CategoryID": 6,
-                "CategoryName": "Meat/Poultry"
-            }, {
-                "CategoryID": 7,
-                "CategoryName": "Produce"
-            }, {
-                "CategoryID": 8,
-                "CategoryName": "Seafood"
-            }];
-        </script>
-
-        <style type="text/css">
-            .k-pdf-export .k-clone,
-            .k-pdf-export .k-loader-container {
-                display: none;
-            }
-
-            .customer-photo {
-                display: inline-block;
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                background-size: 32px 35px;
-                background-position: center center;
-                vertical-align: middle;
-                line-height: 32px;
-                box-shadow: inset 0 0 1px #999, inset 0 0 10px rgba(0,0,0,.2);
-                margin-left: 5px;
-            }
-
-            .customer-name {
-                display: inline-block;
-                vertical-align: middle;
-                line-height: 32px;
-                padding-left: 3px;
-            }
-
-            .k-grid tr .checkbox-align {
-                text-align: center;
-                vertical-align: middle;
-            }
-
-            .product-photo {
-                display: inline-block;
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                background-size: 32px 35px;
-                background-position: center center;
-                vertical-align: middle;
-                line-height: 32px;
-                box-shadow: inset 0 0 1px #999, inset 0 0 10px rgba(0,0,0,.2);
-                margin-right: 5px;
-            }
-
-            .product-name {
-                display: inline-block;
-                vertical-align: middle;
-                line-height: 32px;
-                padding-left: 3px;
-            }
-
-            .k-rating-container .k-rating-item {
-                padding: 4px 0;
-            }
-
-                .k-rating-container .k-rating-item .k-icon {
-                    font-size: 16px;
-                }
-
-            .dropdown-country-wrap {
-                display: flex;
-                flex-wrap: nowrap;
-                align-items: center;
-                white-space: nowrap;
-            }
-
-                .dropdown-country-wrap img {
-                    margin-right: 10px;
-                }
-
-            #grid .k-grid-edit-row > td > .k-rating {
-                margin-left: 0;
-                width: 100%;
-            }
-        </style>
+    <div class="header">
+        <h1>Inventory Management System</h1>
     </div>
 
+    <div id="tabstrip">
+        <ul>
+            <li class="k-active">Inventory</li>
+            <li>Manage Products</li>
+            <li>Manage Categories</li>
+        </ul>
+        <div>
+            <div id="grid"></div>
+        </div>
+        <div>
+            <div class="management-tab">
+                <div id="productForm"></div>
+                <div id="productsGrid"></div>
+            </div>
+        </div>
+        <div>
+            <div class="management-tab">
+                <div id="categoryForm"></div>
+                <div id="categoriesGrid"></div>
+            </div>
+        </div>
+    </div>
 
+    <script>
+        $(document).ready(function () {
+            // Initialize TabStrip
+            $("#tabstrip").kendoTabStrip({
+                animation: {
+                    open: { effects: "fadeIn" }
+                }
+            });
 
+            // Sample Data
+            let categories = [
+                { CategoryID: 1, CategoryName: "Masala" },
+                { CategoryID: 2, CategoryName: "Sampoo" },
+                { CategoryID: 3, CategoryName: "Cake Items" },
+                { CategoryID: 4, CategoryName: "Beverages" }
+            ];
+
+            let brands = [
+                { BrandID: 1, BrandName: "Aachi" },
+                { BrandID: 2, BrandName: "Sakthi" },
+                { BrandID: 3, BrandName: "Dove" },
+                { BrandID: 4, BrandName: "Britannia" },
+                { BrandID: 5, BrandName: "Pepsi" }
+            ];
+
+            let users = [
+                { UserID: 1, UserName: "Admin" },
+                { UserID: 2, UserName: "Manager" },
+                { UserID: 3, UserName: "Staff" }
+            ];
+
+            let products = [
+                { 
+                    ProductID: 1, 
+                    ProductName: "Aachi Chicken Masala", 
+                    CategoryID: 1, 
+                    CategoryName: "Masala", 
+                    BrandID: 1, 
+                    BrandName: "Aachi", 
+                    Weight: "100g", 
+                    UnitPrice: 120, 
+                    QuantityInStock: 15,
+                    UpdatedBy: "Admin",
+                    UpdatedDate: new Date(2024, 5, 15),
+                    ImageUrl: "https://via.placeholder.com/100?text=Aachi"
+                },
+                { 
+                    ProductID: 2, 
+                    ProductName: "Dove Shampoo", 
+                    CategoryID: 2, 
+                    CategoryName: "Sampoo", 
+                    BrandID: 3, 
+                    BrandName: "Dove", 
+                    Weight: "180ml", 
+                    UnitPrice: 145, 
+                    QuantityInStock: 22,
+                    UpdatedBy: "Manager",
+                    UpdatedDate: new Date(2024, 5, 10),
+                    ImageUrl: "https://via.placeholder.com/100?text=Dove"
+                },
+                { 
+                    ProductID: 3, 
+                    ProductName: "Britannia Cake", 
+                    CategoryID: 3, 
+                    CategoryName: "Cake Items", 
+                    BrandID: 4, 
+                    BrandName: "Britannia", 
+                    Weight: "500g", 
+                    UnitPrice: 90, 
+                    QuantityInStock: 5,
+                    UpdatedBy: "Staff",
+                    UpdatedDate: new Date(2024, 5, 5),
+                    ImageUrl: "https://via.placeholder.com/100?text=Britannia"
+                }
+            ];
+
+            // Main Inventory Grid with enhanced filtering
+            const grid = $("#grid").kendoGrid({
+                dataSource: {
+                    data: products,
+                    schema: {
+                        model: {
+                            id: "ProductID",
+                            fields: {
+                                ProductID: { editable: false },
+                                ProductName: { validation: { required: true } },
+                                CategoryID: { type: "number" },
+                                BrandID: { type: "number" },
+                                Weight: { validation: { required: true } },
+                                UnitPrice: { type: "number", validation: { required: true, min: 1 } },
+                                QuantityInStock: { type: "number", validation: { required: true, min: 0 } },
+                                UpdatedBy: { type: "string" },
+                                UpdatedDate: { type: "date" },
+                                ImageUrl: { type: "string" }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 550,
+                filterable: {
+                    mode: "menu",
+                    operators: {
+                        string: {
+                            contains: "Contains",
+                            startswith: "Starts with",
+                            eq: "Equal to",
+                            neq: "Not equal to"
+                        },
+                        number: {
+                            eq: "Equal to",
+                            neq: "Not equal to",
+                            gte: "Greater than or equal to",
+                            gt: "Greater than",
+                            lte: "Less than or equal to",
+                            lt: "Less than"
+                        },
+                        date: {
+                            eq: "Equal to",
+                            neq: "Not equal to",
+                            gte: "After or equal to",
+                            gt: "After",
+                            lte: "Before or equal to",
+                            lt: "Before"
+                        }
+                    }
+                },
+                sortable: true,
+                editable: {
+                    mode: "popup",
+                    template: kendo.template($("#editTemplate").html())
+                },
+                toolbar: [
+                    { name: "create", text: "Add Product" },
+                    { name: "save", text: "Save Changes" },
+                    { name: "cancel", text: "Cancel" },
+                    { template: "<input id='searchBox' style='width: 200px;' placeholder='Search products...'>" },
+                    "excel"
+                ],
+                excel: { 
+                    fileName: "Inventory_Report.xlsx", 
+                    allPages: true,
+                    filterable: true
+                },
+                columns: [
+                    { 
+                        field: "ImageUrl",
+                        title: "Image",
+                        width: 80,
+                        template: "<img src='#: ImageUrl #' class='product-image' alt='Product Image'>",
+                        editable: false,
+                        filterable: false
+                    },
+                    { 
+                        field: "ProductName", 
+                        title: "Product Name", 
+                        width: 200,
+                        template: "#: ProductName # <span class='product-badge badge-#= CategoryName.toLowerCase().replace(' ', '-') #'>#: CategoryName #</span>"
+                    },
+                    { field: "BrandName", title: "Brand", width: 120 },
+                    { field: "Weight", title: "Weight", width: 100 },
+                    { 
+                        field: "UnitPrice", 
+                        title: "Price (₹)", 
+                        format: "{0:n2}",
+                        width: 100 
+                    },
+                    { 
+                        field: "QuantityInStock", 
+                        title: "Stock", 
+                        width: 100,
+                        attributes: { 
+                            class: "#= QuantityInStock <= 5 ? 'out-of-stock' : (QuantityInStock <= 10 ? 'low-stock' : '') #" 
+                        }
+                    },
+                    { 
+                        field: "UpdatedBy", 
+                        title: "Updated By", 
+                        width: 120 
+                    },
+                    { 
+                        field: "UpdatedDate", 
+                        title: "Updated Date", 
+                        format: "{0:dd-MMM-yyyy}",
+                        width: 120 
+                    },
+                    { 
+                        command: [
+                            { 
+                                name: "edit", 
+                                text: { 
+                                    edit: "<span class='k-icon k-i-edit'></span> Edit",
+                                    update: "Update",
+                                    cancel: "Cancel"
+                                } 
+                            },
+                            { 
+                                name: "destroy", 
+                                text: "<span class='k-icon k-i-delete'></span>" 
+                            }
+                        ], 
+                        title: "Actions",
+                        width: 150 
+                    }
+                ]
+            }).data("kendoGrid");
+
+            // Search functionality
+            $("#searchBox").keyup(function() {
+                const value = this.value.toLowerCase();
+                if (value) {
+                    grid.dataSource.filter({
+                        logic: "or",
+                        filters: [
+                            { field: "ProductName", operator: "contains", value: value },
+                            { field: "BrandName", operator: "contains", value: value },
+                            { field: "CategoryName", operator: "contains", value: value },
+                            { field: "UpdatedBy", operator: "contains", value: value }
+                        ]
+                    });
+                } else {
+                    grid.dataSource.filter({});
+                }
+            });
+
+            // Products Management Grid
+            const productsGrid = $("#productsGrid").kendoGrid({
+                dataSource: {
+                    data: products,
+                    schema: {
+                        model: {
+                            id: "ProductID",
+                            fields: {
+                                ProductID: { editable: false },
+                                ProductName: { validation: { required: true } },
+                                CategoryID: { type: "number" },
+                                BrandID: { type: "number" },
+                                Weight: { validation: { required: true } },
+                                UnitPrice: { type: "number", validation: { required: true, min: 1 } },
+                                QuantityInStock: { type: "number", validation: { required: true, min: 0 } },
+                                UpdatedBy: { type: "string" },
+                                UpdatedDate: { type: "date" },
+                                ImageUrl: { type: "string" }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 400,
+                filterable: true,
+                sortable: true,
+                editable: "popup",
+                toolbar: [
+                    { name: "create", text: "Add Product" },
+                    { name: "save", text: "Save Changes" },
+                    { name: "cancel", text: "Cancel" }
+                ],
+                columns: [
+                    { field: "ProductID", title: "ID", width: 80 },
+                    { field: "ProductName", title: "Product Name", width: 200 },
+                    { field: "CategoryName", title: "Category", width: 120 },
+                    { field: "BrandName", title: "Brand", width: 120 },
+                    { field: "Weight", title: "Weight", width: 100 },
+                    { field: "UnitPrice", title: "Price (₹)", format: "{0:n2}", width: 100 },
+                    { field: "QuantityInStock", title: "Stock", width: 100 },
+                    { field: "UpdatedBy", title: "Updated By", width: 120 },
+                    { field: "UpdatedDate", title: "Updated Date", format: "{0:dd-MMM-yyyy}", width: 120 },
+                    { command: ["edit", "destroy"], title: "Actions", width: 150 }
+                ]
+            }).data("kendoGrid");
+
+            // Categories Management Grid
+            const categoriesGrid = $("#categoriesGrid").kendoGrid({
+                dataSource: {
+                    data: categories,
+                    schema: {
+                        model: {
+                            id: "CategoryID",
+                            fields: {
+                                CategoryID: { editable: false },
+                                CategoryName: { validation: { required: true } }
+                            }
+                        }
+                    },
+                    pageSize: 10
+                },
+                height: 400,
+                filterable: true,
+                sortable: true,
+                editable: "popup",
+                toolbar: [
+                    { name: "create", text: "Add Category" },
+                    { name: "save", text: "Save Changes" },
+                    { name: "cancel", text: "Cancel" }
+                ],
+                columns: [
+                    { field: "CategoryID", title: "ID", width: 80 },
+                    { field: "CategoryName", title: "Category Name", width: 200 },
+                    { command: ["edit", "destroy"], title: "Actions", width: 150 }
+                ]
+            }).data("kendoGrid");
+
+            // Product Form
+            $("#productForm").kendoForm({
+                orientation: "vertical",
+                formData: {
+                    ProductID: "",
+                    ProductName: "",
+                    CategoryID: "",
+                    BrandID: "",
+                    Weight: "",
+                    UnitPrice: "",
+                    QuantityInStock: "",
+                    UpdatedBy: "Admin",
+                    UpdatedDate: new Date(),
+                    ImageUrl: ""
+                },
+                items: [
+                    {
+                        field: "ProductName",
+                        label: "Product Name:",
+                        validation: { required: true }
+                    },
+                    {
+                        field: "CategoryID",
+                        label: "Category:",
+                        editor: "DropDownList",
+                        editorOptions: {
+                            dataTextField: "CategoryName",
+                            dataValueField: "CategoryID",
+                            dataSource: categories
+                        },
+                        validation: { required: true }
+                    },
+                    {
+                        field: "BrandID",
+                        label: "Brand:",
+                        editor: "DropDownList",
+                        editorOptions: {
+                            dataTextField: "BrandName",
+                            dataValueField: "BrandID",
+                            dataSource: brands
+                        },
+                        validation: { required: true }
+                    },
+                    {
+                        field: "Weight",
+                        label: "Weight:",
+                        validation: { required: true }
+                    },
+                    {
+                        field: "UnitPrice",
+                        label: "Unit Price (₹):",
+                        validation: { required: true, min: 1 }
+                    },
+                    {
+                        field: "QuantityInStock",
+                        label: "Quantity in Stock:",
+                        validation: { required: true, min: 0 }
+                    },
+                    {
+                        field: "UpdatedBy",
+                        label: "Updated By:",
+                        editor: "DropDownList",
+                        editorOptions: {
+                            dataTextField: "UserName",
+                            dataValueField: "UserName",
+                            dataSource: users
+                        },
+                        validation: { required: true }
+                    },
+                    {
+                        field: "UpdatedDate",
+                        label: "Updated Date:",
+                        editor: "DatePicker",
+                        editorOptions: {
+                            format: "dd-MMM-yyyy",
+                            value: new Date()
+                        }
+                    },
+                    {
+                        field: "ImageUrl",
+                        label: "Image URL:"
+                    }
+                ],
+                buttonsTemplate: `
+                    <div class="form-actions">
+                        <button class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-base" id="saveProduct">
+                            <span class="k-icon k-i-save"></span> Save
+                        </button>
+                        <button class="k-button k-button-md k-rounded-md k-button-solid" id="clearProduct">
+                            <span class="k-icon k-i-reset"></span> Clear
+                        </button>
+                    </div>
+                `
+            });
+
+            // Category Form
+            $("#categoryForm").kendoForm({
+                orientation: "vertical",
+                formData: {
+                    CategoryID: "",
+                    CategoryName: ""
+                },
+                items: [
+                    {
+                        field: "CategoryName",
+                        label: "Category Name:",
+                        validation: { required: true }
+                    }
+                ],
+                buttonsTemplate: `
+                    <div class="form-actions">
+                        <button class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-base" id="saveCategory">
+                            <span class="k-icon k-i-save"></span> Save
+                        </button>
+                        <button class="k-button k-button-md k-rounded-md k-button-solid" id="clearCategory">
+                            <span class="k-icon k-i-reset"></span> Clear
+                        </button>
+                    </div>
+                `
+            });
+
+            // Initialize dropdowns in edit template
+            kendo.init($("#grid"));
+            
+            $("#grid").on("click", ".k-grid-edit", function() {
+                setTimeout(function() {
+                    $("#CategoryID").kendoDropDownList({
+                        dataTextField: "CategoryName",
+                        dataValueField: "CategoryID",
+                        dataSource: categories
+                    });
+                    
+                    $("#BrandID").kendoDropDownList({
+                        dataTextField: "BrandName",
+                        dataValueField: "BrandID",
+                        dataSource: brands
+                    });
+                    
+                    $("#UpdatedBy").kendoDropDownList({
+                        dataTextField: "UserName",
+                        dataValueField: "UserName",
+                        dataSource: users
+                    });
+                    
+                    $("#UpdatedDate").kendoDatePicker({
+                        format: "dd-MMM-yyyy",
+                        value: new Date()
+                    });
+                }, 100);
+            });
+        });
+    </script>
+
+    <!-- Custom Edit Template -->
+    <script id="editTemplate" type="text/x-kendo-template">
+        <div class="k-edit-form-container">
+            <div class="k-edit-label">
+                <label for="ProductName">Product Name</label>
+            </div>
+            <div class="k-edit-field">
+                <input type="text" class="k-input k-textbox" name="ProductName" required="required" data-bind="value:ProductName">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="CategoryID">Category</label>
+            </div>
+            <div class="k-edit-field">
+                <input id="CategoryID" name="CategoryID" required="required" data-bind="value:CategoryID">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="BrandID">Brand</label>
+            </div>
+            <div class="k-edit-field">
+                <input id="BrandID" name="BrandID" required="required" data-bind="value:BrandID">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="Weight">Weight</label>
+            </div>
+            <div class="k-edit-field">
+                <input type="text" class="k-input k-textbox" name="Weight" required="required" data-bind="value:Weight">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="UnitPrice">Unit Price (₹)</label>
+            </div>
+            <div class="k-edit-field">
+                <input type="number" class="k-input k-textbox" name="UnitPrice" min="1" required="required" data-bind="value:UnitPrice">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="QuantityInStock">Quantity in Stock</label>
+            </div>
+            <div class="k-edit-field">
+                <input type="number" class="k-input k-textbox" name="QuantityInStock" min="0" required="required" data-bind="value:QuantityInStock">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="UpdatedBy">Updated By</label>
+            </div>
+            <div class="k-edit-field">
+                <input id="UpdatedBy" name="UpdatedBy" required="required" data-bind="value:UpdatedBy">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="UpdatedDate">Updated Date</label>
+            </div>
+            <div class="k-edit-field">
+                <input id="UpdatedDate" name="UpdatedDate" data-bind="value:UpdatedDate">
+            </div>
+            
+            <div class="k-edit-label">
+                <label for="ImageUrl">Image URL</label>
+            </div>
+            <div class="k-edit-field">
+                <input type="text" class="k-input k-textbox" name="ImageUrl" data-bind="value:ImageUrl">
+            </div>
+        </div>
+    </script>
 </body>
 </html>
