@@ -84,10 +84,11 @@ namespace StockManagementSystem.Repository
                 throw new Exception("Error retrieving users", ex);
             }
         }
-        public void SetUserStatus(int UserId)
+        public void SetUserStatus(int UserId, string UpdatedBy)
         {
             SqlParameter[] parameters = [
-                         new SqlParameter("@UserId", SqlDbType.VarChar) { Value = Utility.NullToInt(UserId) }
+                         new SqlParameter("@UserId", SqlDbType.VarChar) { Value = Utility.NullToInt(UserId) },
+                          new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = UpdatedBy ?? (object)DBNull.Value },
                      ];
             _sqlConnect.ExecuteStoredProcedureNonQuery("SetUserStatus", parameters);
         }
@@ -152,8 +153,7 @@ namespace StockManagementSystem.Repository
                 new SqlParameter("@RoleIds", SqlDbType.VarChar) { Value = user.RoleIds ?? (object)DBNull.Value },
                 new SqlParameter("@ProfileImageUrl", SqlDbType.VarChar) { Size = -1,Value = user.ProfileImageUrl ?? (object)DBNull.Value },
                 new SqlParameter("@LastUpdatedBy", SqlDbType.VarChar) { Value = user.UpdatedBy ?? (object)DBNull.Value },
-                new SqlParameter("@Password", SqlDbType.VarChar) { Value = user.Password ?? (object)DBNull.Value },
-                new SqlParameter("@IsActive", SqlDbType.Bit) { Value = user.IsActive }
+                new SqlParameter("@Password", SqlDbType.VarChar) { Value = user.Password ?? (object)DBNull.Value }
 
             ];
             DataTable result = _sqlConnect.ExecuteStoredProcedure("EditUser", parameters);
@@ -162,13 +162,11 @@ namespace StockManagementSystem.Repository
             {
                 // Extract the RoleId from the DataTable
                 DataRow row = result.Rows[0];
-                int userId = Utility.NullToInt(row["UserId"]); //
-                return userId;
+                return Utility.NullToInt(row["Result"]); //
             }
             else
             {
-
-                return -2; // Or another appropriate error code
+                return 0; // Or another appropriate error code
             }
         }
         public User GetUserById(int UserId)

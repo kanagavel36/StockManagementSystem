@@ -15,8 +15,7 @@
     @AadhaarNumber VARCHAR(12) = NULL,
     @PanNumber VARCHAR(10) = NULL,
     @BankAccountNumber VARCHAR(20) = NULL,
-    @Password VARCHAR(300) = NULL,
-    @IsActive BIT
+    @Password VARCHAR(300) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -92,8 +91,7 @@ BEGIN
             AadharNumber = @AadhaarNumber,
             PanNumber = @PanNumber,
             BankAccountNumber = @BankAccountNumber,
-            Password = @Password,
-            IsActive = @IsActive
+            Password = @Password
         WHERE Id = @UserId;
 
         -- Update roles

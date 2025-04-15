@@ -1,268 +1,889 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <base href="https://demos.telerik.com/kendo-ui/chip/index">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Product Cards - Add to Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/6.7.0/default/default-ocean-blue.css">
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2023.2.829/js/kendo.all.min.js"></script>
     <style>
-        html {
-            font-size: 14px;
-            font-family: Arial, Helvetica, sans-serif;
-        }</style>
-    <title></title>
-</head>
-<body>
-    <div class="k-d-flex k-justify-content-center" style="padding-top: 54px;">
-        <div class="demo-section auto">
-            <script src="../content/shared/js/sushi-menu.js"></script>
-            <div class="food-filters">
-                <div>
-                    <input type="text" id="categories">
-                </div>
-                <div>
-                    <label class="k-label" for="filter-chips">Filter: </label>
-                    <div id="filter-chips" class="filter-chips-container"></div>
-                </div>
-            </div>
-            <div id="listView"></div>
-            <script>
-                $(function () {
-                    var sushiDataSource = new kendo.data.DataSource({
-                        data: sushiMenu,
-                        schema: {
-                            model: {
-                                fields: {
-                                    name: { type: "string" },
-                                    price: { type: "number" },
-                                    tags: { type: "array" },
-                                    image: { type: "string" },
-                                    category: { type: "string" },
-                                    description: { type: "string" },
-                                    featured: { type: "boolean" }
-                                }
-                            }
-                        },
-                        filter: {
-                            logic: "and",
-                            filters: [
-                                { field: "tags", value: "Hot", operator: containsTagOperatorFunc },
-                                { field: "tags", value: "Meat", operator: containsTagOperatorFunc }
-                            ]
-                        }
-                    });
-                    function containsTagOperatorFunc(itemValue, filterValue) {
-                        return itemValue.map((x) => x.toLowerCase()).indexOf(filterValue.toLowerCase()) > -1;
-                    }
-
-                    function renderFilterChips(filterValues) {
-                        var filterChipsContainer = $("#filter-chips");
-                        kendo.destroy(filterChipsContainer);
-                        filterChipsContainer.empty();
-
-                        if (filterValues && filterValues.length > 0) {
-                            filterValues
-                                .forEach((filterValue) => $("<span></span>")
-                                    .appendTo(filterChipsContainer)
-                                    .kendoChip({
-                                        label: filterValue,
-                                        fillMode: "outline",
-                                        removable: true,
-                                        remove: function (ev) {
-                                            var label = ev.sender.options.label;
-                                            var filterOptions = sushiDataSource.filter();
-                                            filterOptions.filters = filterOptions.filters.filter(x => x.value.toLowerCase() != label.toLowerCase());
-                                            sushiDataSource.filter(filterOptions);
-                                        }
-                                    }
-                                    ));
-                        }
-                    }
-
-                    function listViewDataBound(e) {
-                        var grid = this;
-                        var filterValues = grid.dataSource.filter() ? grid.dataSource.filter().filters.map((filter) => filter.value) : null;
-                        renderFilterChips(filterValues)
-
-                        this.element.find(".k-listview-item").each(function () {
-                            var dataItem = grid.dataItem(this);
-                            var tagsContainer = $(this).find(".tags-container");
-
-                            if (dataItem.tags) {
-                                dataItem.tags.forEach((item) =>
-                                    $("<span></span>")
-                                        .appendTo(tagsContainer)
-                                        .kendoChip({
-                                            fillMode: "outline",
-                                            label: item
-                                        })
-                                );
-                            }
-
-                            $(this).find(".buy-chip").kendoChip({
-                                icon: "cart",
-                                size: "large",
-                                label: "Buy",
-                                fillMode: "outline",
-                                themeColor: "success",
-                                selectable: true,
-                                select: function (ev) {
-                                    ev.sender.setOptions({
-                                        label: ev.sender.select() ? "Buy" : "In Cart",
-                                    })
-                                },
-                            });
-
-                            $(this).find(".favourites-chip").kendoChip({
-                                icon: "heart-outline",
-                                size: "large",
-                                label: "Favorite",
-                                fillMode: "outline",
-                                themeColor: "warning",
-                                selectable: true,
-                                select: function (ev) {
-                                    ev.sender.setOptions({
-                                        icon: ev.sender.select() ? "heart-outline" : "heart",
-                                    })
-                                },
-                            });
-                        });
-                    }
-
-                    $("#listView").kendoListView({
-                        dataSource: sushiDataSource,
-                        height: 550,
-                        template: ({ image, name, description, price, tags }) =>
-                            '<div class="k-card k-card-vertical">' +
-                            `<img class="k-card-media main-image" src='../content/integration/sushi/images/200/${image}' alt="${kendo.htmlEncode(name)}" title="${kendo.htmlEncode(name)}" />` +
-                            '<div class="k-card-header">' +
-                            `<h3 class="k-card-title"><span>${name}</span> <span class="price"><span>$</span><span>${kendo.toString(price, "n")}</span></span></h3>` +
-                            '<div class="k-card-subtitle k-no-click tags-container"></div>' +
-                            '</div>' +
-                            '<div class="k-card-body">' +
-                            `<p class="description">${description}</p>` +
-                            '</div>' +
-                            '<div class="k-actions k-card-actions k-actions-horizontal">' +
-                            '<span class="k-card-action">' +
-                            '<span class="buy-chip"></span>' +
-                            '</span>' +
-                            '<span class="k-card-action">' +
-                            '<span class="favourites-chip"></span>' +
-                            '</span>' +
-                            '</div>' +
-                            '</div>',
-                        dataBound: listViewDataBound
-                    });
-
-                    $("#categories").kendoAutoComplete({
-                        placeholder: "Search dishes by tags",
-                        filter: "contains",
-                        dataSource: [... new Set(sushiMenu.flatMap((item) => item.tags))].sort(),
-                        select: function (ev) {
-                            var label = ev.dataItem;
-                            var filterOptions = sushiDataSource.filter();
-                            if (!filterOptions.filters.find(f => f.value == label)) {
-                                filterOptions.filters.push({ field: 'tags', value: label, operator: containsTagOperatorFunc });
-                            }
-
-                            sushiDataSource.filter(filterOptions);
-                        }
-                        // add the search icon to the autocomplete
-                    }).getKendoAutoComplete().wrapper.prepend('<span class="k-input-icon search"></span>');
-
-                    kendo.ui.icon($(".search"), { icon: 'search' });
-
-                });
-            </script>
-        </div>
-    </div>
-    <style>
-        .demo-section {
-            width: 900px;
-            max-width: 900px;
+        :root {
+            --primary-color: #3f51b5;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #f9f9f9;
+            --card-bg: #fff;
+            --border-radius: 8px;
+            --box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --box-shadow-hover: 0 8px 15px rgba(0,0,0,0.15);
+            --transition: all 0.3s ease;
         }
 
-        .food-filters {
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 9px;
-            gap: 8px;
-            border-width: 1px 1px 0px 1px;
-            border-style: solid;
-            border-color: rgba(0, 0, 0, 0.08);
+            align-items: center;
         }
 
-            .food-filters .k-chip-content {
-                margin-inline-start: 4px;
-            }
-
-        .filter-chips-container {
-            display: inline-flex;
-            gap: 8px
+        .container {
+            width: 100%;
+            max-width: 1400px;
         }
 
-        .k-listview {
-            overflow: auto;
-            padding: 31px 23px 31px 23px;
-        }
-
-        .k-listview-content {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: start;
-            gap: 20px;
-        }
-
-        .k-listview-item.k-card {
-            border-width: 1px;
-            width: 228px;
-            box-sizing: border-box;
-        }
-
-        .tags-container {
-            display: flex;
-            gap: 8px;
-        }
-
-        .k-card-title {
-            font-size: 16px;
+        /* Header Section */
+        .header-section {
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        .k-card-actions .k-chip {
-            font-size: 16px;
-            padding: 9px 5px;
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
         }
 
-        .k-card-footer {
-            text-align: center;
+        .cart-summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-icon {
+            position: relative;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Search Bar Styling */
+        .search-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        #productSearch {
+            flex-grow: 1;
+        }
+
+        .k-input-icon {
+            margin-right: 5px;
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-dropdown {
+            min-width: 180px;
+        }
+
+        /* ListView and Card Styling */
+        .k-listview {
+            border: none;
+            background-color: transparent;
+            overflow: visible;
             padding: 0;
         }
 
-        .k-card-actions {
-            gap: 8px;
-            padding: 8px;
+        .k-listview-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 5px;
         }
 
-            .k-card-actions .k-chip {
-                font-size: 16px;
-                padding: 9px 5px;
-            }
 
-        .k-card-action > .k-button {
+
+        .k-listview-item {
+            padding: 0;
+            border: none;
+            background-color: transparent;
+        }
+
+        .product-card {
             width: 100%;
             box-sizing: border-box;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            background-color: var(--card-bg);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
         }
 
-        .price {
-            font-size: 17px;
-            font-weight: bold;
-            position: relative;
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .product-card .k-card-media {
+            height: 180px;
+            width: 100%;
+            object-fit: contain;
+            background-color: #f5f5f5;
+            padding: 15px;
+        }
+
+        .product-card .k-card-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-card .k-card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-card .k-card-subtitle {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        /* Category/Brand Badges */
+        .product-badge {
             display: inline-block;
-            line-height: 1em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-right: 5px;
+            margin-top: 5px;
         }
-    </style>
 
+        .badge-category {
+            background-color: #E0E0E0;
+            color: #424242;
+        }
+
+        .badge-brand {
+            background-color: #C5CAE9;
+            color: #303F9F;
+        }
+
+        .product-card .k-card-body {
+            padding: 15px;
+            font-size: 0.9em;
+            flex-grow: 1;
+        }
+
+        .product-card .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .product-card .detail-label {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .product-card .detail-value {
+            font-weight: 400;
+            text-align: right;
+        }
+
+        /* Stock Status Styling */
+        .stock-status-chip {
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .stock-status-chip .k-chip-content {
+            font-weight: 500;
+        }
+
+        /* Specific overrides for status colors */
+        .stock-low .k-chip-content, .stock-low .k-icon {
+            color: var(--warning-color) !important;
+        }
+
+        .stock-out .k-chip-content, .stock-out .k-icon {
+            color: var(--danger-color) !important;
+        }
+
+        .stock-ok .k-chip-content, .stock-ok .k-icon {
+            color: var(--success-color) !important;
+        }
+
+        .k-listview .k-card.card-low-stock-border {
+            border-left: 5px solid var(--warning-color);
+        }
+
+        .k-listview .k-card.card-out-of-stock-border {
+            border-left: 5px solid var(--danger-color);
+        }
+
+        /* Action Area Styling */
+        .k-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+            background-color: #fafafa;
+        }
+
+        .k-card-actions .quantity-input {
+            width: 80px;
+        }
+
+        .k-card-actions .add-to-cart-button {
+            margin-left: 10px;
+            flex-grow: 1;
+        }
+
+        /* Style for button after adding */
+        .k-button.item-added {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .k-button.item-added:hover {
+            background-color: #43a047;
+            border-color: #43a047;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .empty-state-text {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            padding: 15px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            margin-bottom: 10px;
+        }
+
+        .toast-error {
+            background-color: var(--danger-color);
+        }
+
+        .toast-warning {
+            background-color: var(--warning-color);
+        }
+
+        /* Loading Indicator */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            font-size: 3rem;
+            color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1 class="page-title">Product Inventory</h1>
+            <div class="cart-summary">
+                <button id="viewCartBtn" class="k-button k-button-solid-primary">
+                    <span class="k-icon k-i-cart"></span> View Cart
+                </button>
+                <div class="cart-icon">
+                    <span class="k-icon k-i-cart" style="font-size: 1.5rem;"></span>
+                    <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <span class="k-icon k-i-search"></span>
+            <input type="text" id="productSearch" class="k-input k-textbox" placeholder="Search by Product Name, Brand, or Category...">
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="filter-controls">
+            <input id="categoryFilter" class="filter-dropdown" placeholder="Filter by Category" />
+            <input id="brandFilter" class="filter-dropdown" placeholder="Filter by Brand" />
+            <input id="stockFilter" class="filter-dropdown" placeholder="Filter by Stock Status" />
+        </div>
+
+        <!-- Product Cards List -->
+        <div id="productListView"></div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <span class="loading-spinner k-icon k-i-loading"></span>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // --- Sample Data ---
+            let categories = [
+                { CategoryID: 1, CategoryName: "Masala" }, 
+                { CategoryID: 2, CategoryName: "Shampoo" }, 
+                { CategoryID: 3, CategoryName: "Cake Items" }, 
+                { CategoryID: 4, CategoryName: "Beverages" },
+                { CategoryID: 5, CategoryName: "Snacks" },
+                { CategoryID: 6, CategoryName: "Dairy" }
+            ];
+            
+            let brands = [
+                { BrandID: 1, BrandName: "Aachi" }, 
+                { BrandID: 2, BrandName: "Sakthi" }, 
+                { BrandID: 3, BrandName: "Dove" }, 
+                { BrandID: 4, BrandName: "Britannia" }, 
+                { BrandID: 5, BrandName: "Pepsi" },
+                { BrandID: 6, BrandName: "Nestle" },
+                { BrandID: 7, BrandName: "Haldiram's" }
+            ];
+            
+            let stockStatusOptions = [
+                { value: "all", text: "All Stock Status" },
+                { value: "in-stock", text: "In Stock" },
+                { value: "low-stock", text: "Low Stock" },
+                { value: "out-of-stock", text: "Out of Stock" }
+            ];
+            
+            let products = [
+                { 
+                    ProductID: 1, 
+                    ProductName: "Aachi Chicken Masala", 
+                    CategoryID: 1, 
+                    CategoryName: "Masala", 
+                    BrandID: 1, 
+                    BrandName: "Aachi", 
+                    Weight: "100g", 
+                    UnitPrice: 120, 
+                    QuantityInStock: 15, 
+                    UpdatedBy: "Admin", 
+                    UpdatedDate: new Date(2024, 5, 15), 
+                    ImageUrl: "https://www.aachifoods.com/media/catalog/product/cache/3d6835f77d1bfbf8f13187f963d8eda7/c/h/chicken_masala_100g.png" 
+                },
+                { 
+                    ProductID: 2, 
+                    ProductName: "Dove Intense Repair Shampoo", 
+                    CategoryID: 2, 
+                    CategoryName: "Shampoo", 
+                    BrandID: 3, 
+                    BrandName: "Dove", 
+                    Weight: "180ml", 
+                    UnitPrice: 145, 
+                    QuantityInStock: 8, 
+                    UpdatedBy: "Manager", 
+                    UpdatedDate: new Date(2024, 5, 10), 
+                    ImageUrl: "https://www.dove.com/content/dam/unilever/dove/india/pack_shot/8901030977450-3091884-png.png" 
+                },
+                { 
+                    ProductID: 3, 
+                    ProductName: "Britannia Fruit Cake", 
+                    CategoryID: 3, 
+                    CategoryName: "Cake Items", 
+                    BrandID: 4, 
+                    BrandName: "Britannia", 
+                    Weight: "120g", 
+                    UnitPrice: 40, 
+                    QuantityInStock: 3, 
+                    UpdatedBy: "Staff", 
+                    UpdatedDate: new Date(2024, 5, 5), 
+                    ImageUrl: "https://www.jiomart.com/images/product/original/490001116/britannia-gobbles-fruit-cake-120-g-product-images-o490001116-p490001116-0-202209291413.jpg" 
+                },
+                { 
+                    ProductID: 4, 
+                    ProductName: "Pepsi Black Can", 
+                    CategoryID: 4, 
+                    CategoryName: "Beverages", 
+                    BrandID: 5, 
+                    BrandName: "Pepsi", 
+                    Weight: "300ml", 
+                    UnitPrice: 35, 
+                    QuantityInStock: 50, 
+                    UpdatedBy: "Admin", 
+                    UpdatedDate: new Date(2024, 5, 18), 
+                    ImageUrl: "https://5.imimg.com/data5/SELLER/Default/2022/6/KA/TU/FP/3001155/pepsi-black-slim-can-300-ml-500x500.png" 
+                },
+                { 
+                    ProductID: 5, 
+                    ProductName: "Sakthi Garam Masala", 
+                    CategoryID: 1, 
+                    CategoryName: "Masala", 
+                    BrandID: 2, 
+                    BrandName: "Sakthi", 
+                    Weight: "50g", 
+                    UnitPrice: 55, 
+                    QuantityInStock: 0, 
+                    UpdatedBy: "Manager", 
+                    UpdatedDate: new Date(2024, 5, 12), 
+                    ImageUrl: "https://sakthimasala.com/wp-content/uploads/2022/10/sakthi-garam-masala.png" 
+                },
+                { 
+                    ProductID: 6, 
+                    ProductName: "Nestle Maggi Noodles", 
+                    CategoryID: 5, 
+                    CategoryName: "Snacks", 
+                    BrandID: 6, 
+                    BrandName: "Nestle", 
+                    Weight: "70g", 
+                    UnitPrice: 15, 
+                    QuantityInStock: 25, 
+                    UpdatedBy: "Staff", 
+                    UpdatedDate: new Date(2024, 5, 20), 
+                    ImageUrl: "https://www.nestle.in/sites/g/files/fawtmp311/files/styles/scale_992/public/2023-03/maggi-masala-70g.png" 
+                },
+                { 
+                    ProductID: 7, 
+                    ProductName: "Haldiram's Aloo Bhujia", 
+                    CategoryID: 5, 
+                    CategoryName: "Snacks", 
+                    BrandID: 7, 
+                    BrandName: "Haldiram's", 
+                    Weight: "200g", 
+                    UnitPrice: 65, 
+                    QuantityInStock: 12, 
+                    UpdatedBy: "Admin", 
+                    UpdatedDate: new Date(2024, 5, 18), 
+                    ImageUrl: "https://www.haldirams.com/media/catalog/product/cache/8f5f8c0f0d4f9e5201b9f8b6f1e8c3a8/a/l/aloo-bhujia-200g.png" 
+                },
+                { 
+                    ProductID: 8, 
+                    ProductName: "Amul Butter", 
+                    CategoryID: 6, 
+                    CategoryName: "Dairy", 
+                    BrandID: 8, 
+                    BrandName: "Amul", 
+                    Weight: "100g", 
+                    UnitPrice: 50, 
+                    QuantityInStock: 7, 
+                    UpdatedBy: "Manager", 
+                    UpdatedDate: new Date(2024, 5, 14), 
+                    ImageUrl: "https://www.amul.com/products/images/amul-butter.png" 
+                }
+            ];
+
+            // --- Cart Simulation ---
+            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+            // --- Helper Functions ---
+            function showToast(message, type = 'success') {
+                const toast = $(`
+                    <div class="toast ${type === 'error' ? 'toast-error' : type === 'warning' ? 'toast-warning' : ''}">
+                        <span class="k-icon ${type === 'error' ? 'k-i-error' : type === 'warning' ? 'k-i-warning' : 'k-i-check'}"></span>
+                        ${message}
+                    </div>
+                `);
+                
+                $('#toastContainer').append(toast);
+                
+                setTimeout(() => {
+                    toast.fadeOut(300, () => toast.remove());
+                }, 3000);
+            }
+
+            function updateCartBadge() {
+                const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+                const badge = $('#cartBadge');
+                
+                if (totalItems > 0) {
+                    badge.text(totalItems).show();
+                } else {
+                    badge.hide();
+                }
+            }
+
+            function getStockStatusInfo(quantity) {
+                if (quantity <= 0) {
+                    return { 
+                        class: 'stock-out', 
+                        borderClass: 'card-out-of-stock-border', 
+                        chip: `<span class="k-chip k-chip-md k-chip-filled k-chip-filled-error stock-status-chip">
+                                  <span class="k-chip-content">
+                                      <span class="k-icon k-i-x-circle"></span> Out of Stock
+                                  </span>
+                               </span>`, 
+                        canAddToCart: false 
+                    };
+                } else if (quantity <= 10) {
+                    return { 
+                        class: 'stock-low', 
+                        borderClass: 'card-low-stock-border', 
+                        chip: `<span class="k-chip k-chip-md k-chip-filled k-chip-filled-warning stock-status-chip">
+                                  <span class="k-chip-content">
+                                      <span class="k-icon k-i-warning-circle"></span> Low Stock
+                                  </span>
+                               </span>`, 
+                        canAddToCart: true 
+                    };
+                } else {
+                    return { 
+                        class: 'stock-ok', 
+                        borderClass: '', 
+                        chip: `<span class="k-chip k-chip-md k-chip-filled k-chip-filled-success stock-status-chip">
+                                  <span class="k-chip-content">
+                                      <span class="k-icon k-i-check-circle"></span> In Stock
+                                  </span>
+                               </span>`, 
+                        canAddToCart: true 
+                    };
+                }
+            }
+
+            function showLoading(show) {
+                $('#loadingOverlay').toggle(show);
+            }
+
+            // --- Initialize Filter Dropdowns ---
+            $('#categoryFilter').kendoDropDownList({
+                dataTextField: "CategoryName",
+                dataValueField: "CategoryID",
+                dataSource: categories,
+                optionLabel: "All Categories",
+                change: applyFilters
+            });
+
+            $('#brandFilter').kendoDropDownList({
+                dataTextField: "BrandName",
+                dataValueField: "BrandID",
+                dataSource: brands,
+                optionLabel: "All Brands",
+                change: applyFilters
+            });
+
+            $('#stockFilter').kendoDropDownList({
+                dataTextField: "text",
+                dataValueField: "value",
+                dataSource: stockStatusOptions,
+                value: "all",
+                change: applyFilters
+            });
+
+            // --- Initialize View Cart Button ---
+            $('#viewCartBtn').kendoButton({
+                click: function() {
+                    if (cartItems.length > 0) {
+                        alert(`Cart Contents:\n${cartItems.map(item => {
+                            const product = products.find(p => p.ProductID === item.productId);
+                            return `${item.quantity} x ${product.ProductName} - ₹${product.UnitPrice * item.quantity}`;
+                        }).join('\n')}\n\nTotal: ₹${cartItems.reduce((sum, item) => {
+                            const product = products.find(p => p.ProductID === item.productId);
+                            return sum + (product.UnitPrice * item.quantity);
+                        }, 0)}`);
+                    } else {
+                        showToast('Your cart is empty', 'warning');
+                    }
+                }
+            });
+
+            // --- Kendo UI ListView Initialization ---
+            const productDataSource = new kendo.data.DataSource({
+                data: products,
+                schema: {
+                    model: {
+                        id: "ProductID",
+                        fields: {
+                            ProductID: { type: "number" },
+                            ProductName: { type: "string" },
+                            CategoryName: { type: "string" },
+                            BrandName: { type: "string" },
+                            Weight: { type: "string" },
+                            UnitPrice: { type: "number" },
+                            QuantityInStock: { type: "number" },
+                            ImageUrl: { type: "string" }
+                        }
+                    }
+                },
+                pageSize: 12
+            });
+
+            const productListView = $("#productListView").kendoListView({
+                dataSource: productDataSource,
+                height: "auto",
+                template: (dataItem) => {
+                    const stockInfo = getStockStatusInfo(dataItem.QuantityInStock);
+                    const imageUrl = dataItem.ImageUrl || 'https://via.placeholder.com/280x150?text=No+Image';
+                    const isOutOfStock = !stockInfo.canAddToCart;
+                    const cartItem = cartItems.find(item => item.productId === dataItem.ProductID);
+                    const initialQuantity = cartItem ? cartItem.quantity : 1;
+
+                    return `
+                        <div class="k-listview-item">
+                            <div class="k-card product-card ${stockInfo.borderClass}">
+                                <img class="k-card-media" src='${imageUrl}' alt="${kendo.htmlEncode(dataItem.ProductName)}" 
+                                     onerror="this.onerror=null;this.src='https://via.placeholder.com/280x150?text=Image+Error';" />
+                                <div class="k-card-header">
+                                    <h3 class="k-card-title" title="${kendo.htmlEncode(dataItem.ProductName)}">${kendo.htmlEncode(dataItem.ProductName)}</h3>
+                                    <div class="k-card-subtitle">
+                                        <span class="product-badge badge-category">${kendo.htmlEncode(dataItem.CategoryName)}</span>
+                                        <span class="product-badge badge-brand">${kendo.htmlEncode(dataItem.BrandName)}</span>
+                                    </div>
+                                </div>
+                                <div class="k-card-body">
+                                    <div class="detail-row">
+                                        <span class="detail-label">Weight:</span>
+                                        <span class="detail-value">${kendo.htmlEncode(dataItem.Weight)}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">Price:</span>
+                                        <span class="detail-value">₹ ${kendo.toString(dataItem.UnitPrice, "n2")}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                       <span class="detail-label">Stock:</span>
+                                       <span class="detail-value ${stockInfo.class}">${dataItem.QuantityInStock} units</span>
+                                    </div>
+                                    ${stockInfo.chip}
+                                </div>
+                                <!-- Actions Area -->
+                                <div class="k-actions k-card-actions">
+                                    <input class="quantity-input" data-product-id="${dataItem.ProductID}" 
+                                           ${isOutOfStock ? 'disabled' : ''} value="${initialQuantity}" />
+                                    <button class="add-to-cart-button" data-product-id="${dataItem.ProductID}" 
+                                            ${isOutOfStock ? 'disabled' : ''}>
+                                        ${cartItem ? '<span class="k-icon k-i-check"></span> In Cart' : 
+                                          isOutOfStock ? 'Out of Stock' : '<span class="k-icon k-i-cart"></span> Add'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                dataBound: function (e) {
+                    const listView = this;
+                    listView.items().each(function () {
+                        const itemElement = $(this);
+                        const dataItem = listView.dataItem(itemElement);
+                        const quantityInput = itemElement.find(".quantity-input");
+                        const addButton = itemElement.find(".add-to-cart-button");
+                        const cartItem = cartItems.find(item => item.productId === dataItem.ProductID);
+
+                        if (dataItem.QuantityInStock > 0) {
+                            quantityInput.kendoNumericTextBox({
+                                format: "n0",
+                                min: 1,
+                                max: dataItem.QuantityInStock,
+                                value: cartItem ? cartItem.quantity : 1,
+                                spinners: true,
+                                change: function() {
+                                    // If this product is already in cart, update the button state
+                                    if (cartItem) {
+                                        const newQty = this.value();
+                                        if (newQty !== cartItem.quantity) {
+                                            addButton.data("kendoButton").element.html('<span class="k-icon k-i-cart"></span> Update');
+                                            addButton.removeClass('item-added').addClass('k-button-solid-primary');
+                                        }
+                                    }
+                                }
+                            });
+
+                            addButton.kendoButton({
+                                themeColor: cartItem ? "success" : "primary",
+                                enable: true
+                            });
+                        } else {
+                            addButton.kendoButton({ enable: false });
+                        }
+                    });
+                }
+            }).data("kendoListView");
+
+            // --- Add to Cart Click Handler ---
+            $("#productListView").on("click", ".add-to-cart-button", function (e) {
+                const button = $(this);
+                const productId = button.data("product-id");
+                const actionsContainer = button.closest(".k-card-actions");
+                const quantityInput = actionsContainer.find(".quantity-input");
+                const numericTextBox = quantityInput.data("kendoNumericTextBox");
+                const quantity = numericTextBox.value();
+                const productData = products.find(p => p.ProductID === productId);
+                const kendoButton = button.data("kendoButton");
+                const existingCartItemIndex = cartItems.findIndex(item => item.productId === productId);
+
+                if (!productData) {
+                    showToast("Product not found", "error");
+                    return;
+                }
+
+                if (quantity <= 0) {
+                    showToast("Please enter a valid quantity", "warning");
+                    return;
+                }
+
+                if (quantity > productData.QuantityInStock) {
+                    showToast(`Only ${productData.QuantityInStock} units available`, "warning");
+                    numericTextBox.value(productData.QuantityInStock);
+                    return;
+                }
+
+                // Update or add to cart
+                if (existingCartItemIndex > -1) {
+                    cartItems[existingCartItemIndex].quantity = quantity;
+                    showToast(`Updated quantity for ${productData.ProductName} in cart`);
+                } else {
+                    cartItems.push({ productId: productId, quantity: quantity });
+                    showToast(`Added ${productData.ProductName} to cart`);
+                }
+
+                // Update UI
+                kendoButton.element.html('<span class="k-icon k-i-check"></span> In Cart');
+                kendoButton.element.removeClass('k-button-solid-primary').addClass('item-added');
+
+                // Save to localStorage
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                updateCartBadge();
+            });
+
+            // --- Search Functionality ---
+            $("#productSearch").on("input", function () {
+                const searchTerm = $(this).val().toLowerCase();
+                if (searchTerm) {
+                    productDataSource.filter({
+                        logic: "or",
+                        filters: [
+                            { field: "ProductName", operator: "contains", value: searchTerm },
+                            { field: "BrandName", operator: "contains", value: searchTerm },
+                            { field: "CategoryName", operator: "contains", value: searchTerm }
+                        ]
+                    });
+                } else {
+                    productDataSource.filter([]);
+                }
+            });
+
+            // --- Filter Functionality ---
+            function applyFilters() {
+                const categoryFilter = $("#categoryFilter").data("kendoDropDownList").value();
+                const brandFilter = $("#brandFilter").data("kendoDropDownList").value();
+                const stockFilter = $("#stockFilter").data("kendoDropDownList").value();
+
+                let filters = [];
+
+                if (categoryFilter) {
+                    filters.push({ field: "CategoryID", operator: "eq", value: parseInt(categoryFilter) });
+                }
+
+                if (brandFilter) {
+                    filters.push({ field: "BrandID", operator: "eq", value: parseInt(brandFilter) });
+                }
+
+                if (stockFilter !== "all") {
+                    if (stockFilter === "in-stock") {
+                        filters.push({ field: "QuantityInStock", operator: "gt", value: 10 });
+                    } else if (stockFilter === "low-stock") {
+                        filters.push({ 
+                            field: "QuantityInStock", 
+                            operator: "gte", 
+                            value: 1 
+                        }, { 
+                            field: "QuantityInStock", 
+                            operator: "lte", 
+                            value: 10 
+                        });
+                    } else if (stockFilter === "out-of-stock") {
+                        filters.push({ field: "QuantityInStock", operator: "eq", value: 0 });
+                    }
+                }
+
+                productDataSource.filter(filters.length > 0 ? filters : []);
+            }
+
+            // --- Simulate Loading Data ---
+            function simulateDataLoading() {
+                showLoading(true);
+                setTimeout(() => {
+                    productDataSource.read();
+                    showLoading(false);
+                    updateCartBadge();
+                }, 800);
+            }
+
+            // Initial load
+            simulateDataLoading();
+        });
+    </script>
 
 </body>
 </html>

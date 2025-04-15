@@ -7,7 +7,7 @@ namespace StockManagementSystem.Repository
         public List<UserDetails> GetAllUser(string userType);
         public UserDetails GetUserByIdOrEmail(int userId = 0, string email = "");
 
-        public void SetUserStatus(int UserId);
+        public void SetUserStatus(int UserId,string UpdatedBy);
         public int AddUser(User User);
         public User GetUserById(int UserId);
         List<KeyValuePair<int, string>> GetAllUserTypes();

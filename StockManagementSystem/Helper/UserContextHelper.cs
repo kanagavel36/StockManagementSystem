@@ -23,8 +23,8 @@ namespace StockManagementSystem.Helper
         {
             UserDetails currentUser = GetCurrentUser();
             HashSet<string> claimsSet = new HashSet<string>(currentUser?.ClaimNames?.Split(',') ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
-            //return claimsSet.Contains(claimToCheck);
-            return true;
+            return claimsSet.Contains(claimToCheck);
+            //return true;
         }
     }
 }

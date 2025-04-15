@@ -239,11 +239,11 @@ namespace StockManagementSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult SetUserStatus(int UserId)
+        public IActionResult SetUserStatus(int UserId,string UpdatedBy)
         {
             try
             {
-                _userRepository.SetUserStatus(UserId);
+                _userRepository.SetUserStatus(UserId, CurrentUserDetails?.Email);
                 return Ok(new { Message = "User status updated successfully", IsSuccess = true });
             }
             catch (Exception ex)
@@ -283,7 +283,7 @@ namespace StockManagementSystem.Controllers
                     }
 
                     // Save the relative URL to database
-                    user.ProfileImageUrl = $"~/uploads/{uniqueFileName}";
+                    user.ProfileImageUrl = $"/uploads/{uniqueFileName}";
                 }
 
                 user.UpdatedBy = CurrentUserDetails?.Email;
@@ -384,11 +384,8 @@ namespace StockManagementSystem.Controllers
                         return NotFound($"User type '{type}' not found.");
                 }
 
-                // Convert to a format Kendo UI expects (an array of objects with text/value properties)
-                var result = userTypes.Select(ut => new { text = ut.Value, value = ut.Key }).ToList();
-
-
-                return Json(result);
+                var result = userTypes.Select(ut => new { text = ut.Value, value = ut.Key.ToString() }).ToList();
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -426,6 +423,29 @@ namespace StockManagementSystem.Controllers
             }
             try
             {
+                // Handle Profile Image Upload
+                if (user.ProfileImage != null && user.ProfileImage.Length > 0)
+                {
+                    string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads");
+
+                    // Create folder if not exists
+                    if (!Directory.Exists(uploadsFolder))
+                        Directory.CreateDirectory(uploadsFolder);
+
+                    // Unique file name using GUID
+                    string uniqueFileName = $"{Guid.NewGuid()}_{user.ProfileImage.FileName}";
+                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    // Save the file
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        user.ProfileImage.CopyTo(fileStream);
+                    }
+
+                    // Save the relative URL to database
+                    user.ProfileImageUrl = $"/uploads/{uniqueFileName}";
+                }
+
                 user.UpdatedBy = CurrentUserDetails?.Email;
                 int result = _userRepository.EditUser(user);
 
