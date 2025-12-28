@@ -65,7 +65,7 @@
                 }
                 else if (selectedIndex === 1) {  //Add User
                      $("#addUserForm").data("kendoForm").clear();
-                    $("#UserTypeId").data("kendoDropDownList").value(1);
+                    $("#UserTypeId").data("kendoDropDownList").value("1");
                 }
                 else if (selectedIndex === 2) {  //Edit User
                 }
@@ -534,7 +534,7 @@
                                 label: "Aadhaar Number :",
                                 validation: {
                                     required: true,
-                                    pattern: "^[1-9][0-9]{12}$", // Aadhaar regex
+                                    pattern: "^[2-9][0-9]{11}$", // Aadhaar regex
                                     validationMessage: "Invalid Aadhaar number format (12 digits, cannot start with 0 or 1)."
                                 },
                             },
@@ -1180,7 +1180,8 @@
                 UserName: "",
                 MobileNumber: "",
                 Email: "",
-                UserTypeId: 1,
+                UserTypeId: "1",
+
                 CountryId:0,
                 StateId: 0,
                 CityId: 0,
@@ -1293,6 +1294,7 @@
                             validation: {
                                 required: true,
                                 pattern: "^[2-9][0-9]{11}$", // Aadhaar regex
+
                                 validationMessage: "Invalid Aadhaar number format (12 digits, cannot start with 0 or 1)."
                             },
                         },
@@ -1560,12 +1562,12 @@
 
                 var fileInput = document.getElementById("profileImageUpload");
                 var file = fileInput.files[0];
-
+                debugger
                 var formData = new FormData();
                 formData.append("Name", e.model?.UserName);
                 formData.append("MobileNumber", e.model?.MobileNumber);
                 formData.append("Email", e.model?.Email);
-                formData.append("UserTypeId", e.model?.UserTypeId);
+                formData.append("UserTypeId",1);
                 formData.append("CountryId", e.model?.CountryId);
                 formData.append("StateId", e.model?.StateId);
                 formData.append("CityId", e.model?.CityId);

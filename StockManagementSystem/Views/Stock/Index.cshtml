@@ -112,13 +112,11 @@
         </div>
         <div>
             <div class="management-tab">
-                <div id="productForm"></div>
                 <div id="productsGrid"></div>
             </div>
         </div>
         <div>
             <div class="management-tab">
-                <div id="categoryForm"></div>
                 <div id="categoriesGrid"></div>
             </div>
         </div>
@@ -257,9 +255,6 @@
                     template: kendo.template($("#editTemplate").html())
                 },
                 toolbar: [
-                    { name: "create", text: "Add Product" },
-                    { name: "save", text: "Save Changes" },
-                    { name: "cancel", text: "Cancel" },
                     { template: "<input id='searchBox' style='width: 200px;' placeholder='Search products...'>" },
                     "excel"
                 ],

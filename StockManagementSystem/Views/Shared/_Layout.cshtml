@@ -69,7 +69,7 @@
                     <li class="nav-item">
                         <a id="DashBoard" class="nav-link" asp-controller="DashBoard" asp-action="Index" area-selected="false"><i class="bi bi-house-fill"></i> DashBoard</a>
                     </li>
-                    @if (userContextHelper.HasClaim("MaANAGE_STOCKLIST") || userContextHelper.HasClaim("SUPER_USER")){
+                    @if (userContextHelper.HasClaim("MANAGE_STOCKLIST") || userContextHelper.HasClaim("SUPER_USER")){
                     <li class="nav-item">
                         <a id="StockList" class="nav-link" asp-controller="StockManage" asp-action="Index" area-selected="false"><i class="bi bi-shop"></i> Stock List</a>
                     </li>
@@ -118,9 +118,11 @@
                         <a id="StockManage" class="nav-link" asp-controller="Stock" asp-action="Index" area-selected="false"><i class="fa-solid fa-boxes-stacked"></i> Stock Manage</a>
                     </li>
                       }
+                       @if (userContextHelper.HasClaim("ABOUT_CLAIM") || userContextHelper.HasClaim("SUPER_USER")){
                     <li class="nav-item">   
                         <a id="About" class="nav-link" asp-controller="DashBoard" asp-action="About"><i class="fa-solid fa-circle-user"></i> About</a>
                     </li>
+                       }
                 </ul>
             </div>
         </div>
